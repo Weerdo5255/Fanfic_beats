@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon Beat Mapper</title>
+<meta name="claude:search" content="A tool for comparing fan fiction with its original story by plot beats and ideas rather than wording. Paste or load an original text or summary and any number of fanfics; Claude maps major and minor events, character traits and motivations, and the page draws each story as a transit-map line whose stations are beats, linked where a fic keeps, alters, inverts, drops or adds a beat. It keeps several comparison projects, scores similarity, compares characters, and exports PNG, SVG, HTML, Markdown, CSV and project files.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a working tool for readers and writers comparing stories: calm, exact, dense
+   IDEA a transit map of plot lines: canon is the trunk line, each fic runs beneath it, beats are numbered stations
+   PICTURE the beat map, links from each fic station up to a canon rail: kept, altered, inverted, dropped, new
+   COLOUR ink band and white ground; blue kept, amber altered, rose inverted, ink diamonds new, grey dashed dropped
+   TYPE Overpass (highway signage lettering) 800 for titles and figures, 400/600 for text
+   LAYOUT ink band with title, finding and a tile per fic; full-width map; detail strip; tabs. Phone: stacked, map scrolls sideways */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14161c);--ink:light-dark(#121418,#eceef2);--mut:light-dark(#5a606a,#a3a9b3);
+--line:light-dark(#e4e6ea,#2b2f38);--rail:light-dark(#b9bec6,#4a505b);--panel:light-dark(#f3f4f6,#1c1f27);
+--band:light-dark(#121418,#0b0c10);--fl:light-dark(#9097a1,#5c6370);
+--same:light-dark(#1f6fd1,#3d8ff0);--alt:light-dark(#e89a00,#c48a0e);--inv:light-dark(#d42a5b,#ea5a86);--om:light-dark(#9aa0a8,#6b717a);
+--onsame:light-dark(#ffffff,#0b0c10);--oninv:light-dark(#ffffff,#0b0c10);--onalt:#121418;--danger:light-dark(#b3261e,#f2867d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#f4f5f7;--same:#3d8ff0;--alt:#c48a0e;--inv:#ea5a86;--om:#6b717a;padding-bottom:clamp(20px,3vw,34px)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-right:auto;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 15px;border-radius:9px;border:1.5px solid var(--rail);background:transparent;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--panel)}
+.btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--same);outline-offset:2px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri:hover{opacity:.88;background:var(--ink)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.danger{color:var(--danger);border-color:currentColor}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero .btn{border-color:#4a505b;color:#f4f5f7}
+.hero .btn:hover{background:#262a33}
+.hero .btn.pri{background:#f4f5f7;color:#121418;border-color:#f4f5f7}
+select.proj{min-height:44px;max-width:280px;border-radius:9px;border:1.5px solid #4a505b;background:#121418;color:#f4f5f7;padding:0 12px;font-weight:600}
+.status{font-size:13px;color:#a9afb9;width:100%;text-align:right;min-height:20px}
+.head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px 36px;margin-top:18px;align-items:start}
+.pname{display:block;width:100%;font:800 clamp(30px,4vw,46px)/1.08 Overpass,"Segoe UI",sans-serif;letter-spacing:-.02em;background:transparent;border:0;border-bottom:2px dashed transparent;color:inherit;padding:2px 0;resize:none;overflow:hidden;height:auto}
+.pname:hover{border-bottom-color:#4a505b}
+.finding{margin-top:12px;font-size:18px;line-height:1.45;color:#d9dce1;text-wrap:pretty}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;align-content:start}
+.tiles.one{grid-template-columns:minmax(0,1fr)}
+.tile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;background:#1b1e25;border:1px solid #2e333d;border-radius:12px;padding:10px 14px 11px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.tile .stack,.tile .cap{grid-column:1/-1}
+.tile:hover{border-color:#5a606a}
+.tile .tn{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .big{font-weight:800;font-size:30px;line-height:1.1;white-space:nowrap}
+.tile .big small{font-size:14px;font-weight:600;color:#a9afb9;margin-left:4px}
+.tile .cap{font-size:13px;color:#a9afb9;margin-top:5px}
+.stack{display:flex;gap:2px;height:10px;margin-top:8px}
+.stack i{display:block;height:100%;border-radius:2px;min-width:3px}
+.tile.empty{display:grid;grid-template-columns:1fr;place-content:center;min-height:96px;color:#a9afb9;border-style:dashed}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend svg{flex:none}
+.tright{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lanes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
+.chip[aria-pressed=false]{color:var(--mut);text-decoration:line-through}
+.chip b{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fl)}
+.chip[aria-pressed=true] b{background:var(--ink)}
+.mapwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#map{display:block}
+#map .st{cursor:pointer;outline:none}
+#map .st:focus-visible .ring{stroke:var(--same);stroke-width:3}
+#map .lanehead{cursor:pointer}
+#map text{font-family:Overpass,Arial,sans-serif}
+.empty-map{padding:48px 20px;text-align:center;color:var(--mut)}
+.empty-map p{margin-bottom:14px}
+.detail{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
+.dhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start}
+.dnum{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3.5px solid var(--ink);font-weight:800;background:var(--bg)}
+.dnum.f{border:0;color:var(--onsame)}
+.dtit{flex:1 1 260px}
+.dtit h3{font-size:21px}
+.meta{font-size:14px;color:var(--mut);margin-top:2px}
+.dact{display:flex;flex-wrap:wrap;gap:6px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px 28px;margin-top:12px}
+.dgrid h4{font-size:14px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.dgrid p+p{margin-top:8px}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.flist li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.flist button{all:unset;cursor:pointer;display:block}
+.flist button:focus-visible{outline:3px solid var(--same)}
+.note{color:var(--mut);font-size:14px}
+.rel{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:2px 9px 1px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);vertical-align:1px}
+.rel i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.rel.new i{border-radius:1px;transform:rotate(45deg);width:9px;height:9px}
+.rel.omitted i{background:transparent;border:2px dashed var(--c)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:2px 9px 1px;border-radius:6px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.tag.lost{text-decoration:line-through;color:var(--mut)}
+.tag.add{border:1.5px solid var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);overflow-x:auto;margin-bottom:20px}
+.tab{min-height:46px;padding:0 16px;border:0;background:transparent;font-weight:600;font-size:16px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.sec{margin-top:26px}
+.sec:first-child{margin-top:0}
+.sec>h2{font-size:22px;margin-bottom:10px}
+.lede{color:var(--mut);margin-bottom:14px;max-width:72ch}
+.scroll{overflow-x:auto}
+table.tbl{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.maj td:nth-child(2){font-weight:600}
+.srow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:14px 30px;padding:18px 0;border-bottom:1px solid var(--line)}
+.srow:first-child{padding-top:0}
+.srow h3{font-size:19px}
+.srow .big{font-weight:800;font-size:44px;line-height:1;margin-top:8px}
+.srow .big small{font-size:16px;color:var(--mut);font-weight:600;margin-left:6px}
+.meters{display:grid;gap:7px}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px}
+.mtrack{height:10px;background:var(--line);border-radius:3px;overflow:hidden}
+.mtrack i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.mrow .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.seg{display:flex;gap:2px;height:14px;margin:4px 0 6px}
+.seg i{display:block;height:100%;border-radius:2px;min-width:3px}
+.cgrid{display:grid;gap:12px}
+.ccard{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ccard .cc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;margin-top:10px}
+.ccard h4{font-size:17px}
+.ccard .role{font-size:13px;color:var(--mut)}
+.ccard ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.cfoot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.minim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.minim .mtrack{width:90px;height:8px}
+.seg-ctl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.seg-ctl button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.seg-ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 36px}
+.logline{font-size:20px;font-weight:600;line-height:1.35;margin-bottom:8px}
+.blist{margin:8px 0 0;padding-left:22px}
+.blist li{margin-bottom:4px}
+.fblock{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.src{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.src h3{font-size:18px}
+.src .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.warn{color:var(--danger);font-size:14px}
+details.how{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+details.how summary{cursor:pointer;font-weight:600;min-height:32px}
+details.how p,details.how ul{max-width:76ch;margin-top:8px}
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(10,12,16,.6)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+.dlg-h{padding:18px 20px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.dlg-h h2{font-size:22px}
+.dlg-b{padding:4px 20px 12px;overflow:auto;display:grid;gap:12px}
+.dlg-f{padding:12px 20px 18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
+.dlg-f .sp{margin-right:auto}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.f span.h{font-weight:400;color:var(--mut)}
+.f input[type=text],.f input[type=number],.f select,.f textarea,textarea.out{width:100%;font-size:16px;font-weight:400;border:1.5px solid var(--rail);border-radius:9px;padding:9px 11px;background:var(--bg);min-height:44px}
+.f textarea{min-height:240px;line-height:1.5;resize:vertical}
+.frow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.radios{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.radios label{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+.radios input{width:18px;height:18px}
+.filebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mut)}
+.olist{display:grid;gap:6px;max-height:340px;overflow:auto}
+.olist label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.olist input{width:18px;height:18px;flex:none}
+.dtabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line)}
+.xlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.xlist button{display:grid;gap:2px;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;min-height:64px}
+.xlist button:hover{border-color:var(--ink)}
+.xlist b{font-size:16px}
+.xlist span{font-size:13px;color:var(--mut)}
+textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.outimg{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.job{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(660px,calc(100vw - 20px));background:#121418;color:#f4f5f7;border-radius:14px;padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.35);z-index:40}
+.job .jl{font-weight:600}
+.job .js{font-size:14px;color:#c2c6cd}
+.job .btn{border-color:#5a606a;color:#f4f5f7;grid-row:span 2}
+.job .pb{grid-column:1/-1;height:4px;border-radius:2px;background:#2b2f38;overflow:hidden;margin-top:6px}
+.job .pb i{display:block;height:100%;width:30%;background:#3d8ff0;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+@media (prefers-reduced-motion:reduce){.job .pb i{animation:none;width:100%;opacity:.5}}
+.toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 20px));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;z-index:45;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.err{background:var(--danger);color:#fff}
+.tip{position:fixed;z-index:60;pointer-events:none;max-width:320px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:9px 11px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tip b{display:block;font-size:15px}
+.tip .m{opacity:.75;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sample-note{font-size:13px;color:#a9afb9;margin-top:10px}
+@media (max-width:900px){.head{grid-template-columns:minmax(0,1fr)}.dgrid,.two{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.bar{display:grid;grid-template-columns:1fr 1fr}.brand,select.proj,.status{grid-column:1/-1}select.proj{max-width:100%}.bar .btn{padding:0 8px}.status{text-align:left}.mrow{grid-template-columns:110px minmax(0,1fr) 44px}.ccard .cc{grid-template-columns:minmax(0,1fr)}.frow{grid-template-columns:minmax(0,1fr)}.src{grid-template-columns:minmax(0,1fr)}.src .acts{justify-content:flex-start}.tbl{font-size:13px}.tbl th,.tbl td{padding:6px 5px}.tile .big{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="hero band">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M2 6h26M2 15h26" stroke="#f4f5f7" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M9 6 C9 11 20 10 20 15" stroke="#3d8ff0" stroke-width="2.5" fill="none"/><circle cx="9" cy="6" r="4" fill="#121418" stroke="#f4f5f7" stroke-width="2.5"/><circle cx="20" cy="15" r="4" fill="#3d8ff0"/></svg>Canon Beat Mapper</div>
+      <label class="sr" for="projSel">Project</label>
+      <select id="projSel" class="proj"></select>
+      <button class="btn" id="bNew" type="button">New project</button>
+      <button class="btn" id="bOpen" type="button">Open file</button>
+      <button class="btn" id="bSave" type="button">Save file</button>
+      <button class="btn pri" id="bExport" type="button">Export</button>
+      <input type="file" id="openFile" accept=".json,application/json" hidden>
+      <div class="status" id="status" role="status">Starting…</div>
+    </div>
+    <div class="head">
+      <div>
+        <label class="sr" for="pname">Project name</label>
+        <textarea id="pname" class="pname" rows="1" maxlength="90" autocomplete="off" spellcheck="false"></textarea>
+        <p class="finding" id="finding">Loading the example project…</p>
+        <p class="sample-note" id="sampleNote" hidden>Example project: the original is a summary of Shakespeare's play and the three fanfics and their analyses are samples written for this page. Edit anything to start your own copy.</p>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="mapTitle">
+  <div class="wrap">
+    <h2 class="sr" id="mapTitle">Beat map</h2>
+    <div class="tools">
+      <div class="legend" id="legend"></div>
+      <div class="tright">
+        <button class="btn sm" id="bUndo" type="button" disabled>Undo</button>
+        <button class="btn sm pri" id="bAddFic" type="button">Add fanfic</button>
+      </div>
+    </div>
+    <div class="lanes" id="laneChips"></div>
+    <div class="mapwrap" id="mapWrap"></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-tab="scores" id="t-scores">Scores</button>
+      <button class="tab" role="tab" data-tab="matrix" id="t-matrix">Beat matrix</button>
+      <button class="tab" role="tab" data-tab="characters" id="t-characters">Characters</button>
+      <button class="tab" role="tab" data-tab="analysis" id="t-analysis">Analysis</button>
+      <button class="tab" role="tab" data-tab="sources" id="t-sources">Sources</button>
+    </div>
+    <div id="tabBody" role="tabpanel"></div>
+  </div>
+</section>
+
+<div class="job" id="job" hidden><div class="jl" id="jobL"></div><button class="btn sm" id="jobStop" type="button">Stop</button><div class="js" id="jobS"></div><div class="pb"><i></i></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="tip" id="tip" hidden></div>
+
+<dialog id="dlgStory">
+  <form method="dialog" id="fStory">
+    <div class="dlg-h"><h2 id="dsTitle">Add a fanfic</h2><button class="btn sm" value="cancel" type="submit" formnovalidate>Close</button></div>
+    <div class="dtabs" id="dsTabs" style="padding:0 20px">
+      <button class="tab" type="button" data-dt="paste" aria-selected="true">Paste or load text</button>
+      <button class="tab" type="button" data-dt="other" aria-selected="false">From another project</button>
+    </div>
+    <div class="dlg-b" id="dsPaste">
+      <label class="f" id="dsNameRow">Project name<input type="text" id="dsName" maxlength="90" placeholder="e.g. My canon vs. three AUs"></label>
+      <div class="frow">
+        <label class="f"><span id="dsTitleLbl">Fanfic title</span><input type="text" id="dsStoryTitle" maxlength="120" required></label>
+        <label class="f">Author <span class="h">optional</span><input type="text" id="dsAuthor" maxlength="80"></label>
+      </div>
+      <label class="f">Text or summary <span class="h">paste the story, a chapter, or a plot summary. Drop a .txt, .md or .html file here too.</span><textarea id="dsText" spellcheck="false"></textarea></label>
+      <div class="filebar"><button class="btn sm" type="button" id="dsLoad">Load file</button><input type="file" id="dsFile" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/html,text/markdown" hidden><span id="dsWc">0 words</span></div>
+      <div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:2px">Analyse with</div>
+        <div class="radios" id="dsEng">
+          <label><input type="radio" name="dsEng" value="claude" id="dsEngC"> <span id="dsEngCl">Claude</span></label>
+          <label><input type="radio" name="dsEng" value="quick" id="dsEngQ"> Quick offline (approximate)</label>
+          <label><input type="checkbox" id="dsDeep"> Deep read (slower)</label>
+        </div>
+        <p class="note" id="dsEngNote" style="margin-top:4px"></p>
+      </div>
+    </div>
+    <div class="dlg-b" id="dsOther" hidden>
+      <p class="note">Copy a fanfic, with its text and beat analysis, from another of your projects. It is then compared with this project's original.</p>
+      <div class="olist" id="dsOtherList"></div>
+    </div>
+    <div class="dlg-f">
+      <button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+      <button class="btn" type="button" id="dsSave">Save without analysing</button>
+      <button class="btn pri" type="button" id="dsGo">Save and analyse</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgBeat">
+  <form method="dialog" id="fBeat">
+    <div class="dlg-h"><h2 id="dbTitle">Edit beat</h2><button class="btn sm" value="cancel" type="submit" formnovalidate>Close</button></div>
+    <div class="dlg-b">
+      <label class="f">Label<input type="text" id="dbLabel" maxlength="70" required></label>
+      <label class="f">What happens<textarea id="dbSum" style="min-height:90px" maxlength="400"></textarea></label>
+      <div class="frow">
+        <label class="f">Weight<select id="dbWeight"><option value="major">Major beat</option><option value="minor">Minor beat</option></select></label>
+        <label class="f">Story function<select id="dbFn"></select></label>
+      </div>
+      <label class="f">Position in the story <span class="h" id="dbPosOut">50%</span><input type="range" id="dbPos" min="0" max="100" step="1"></label>
+      <div id="dbMatchBox" class="frow">
+        <label class="f">Matches canon beat<select id="dbMatch"></select></label>
+        <label class="f">Relation<select id="dbRel"><option value="same">Same beat</option><option value="altered">Altered</option><option value="inverted">Inverted</option></select></label>
+      </div>
+      <label class="f" id="dbNoteRow">Note on the difference<input type="text" id="dbNote" maxlength="160"></label>
+    </div>
+    <div class="dlg-f">
+      <button class="btn danger sp" type="button" id="dbDel">Delete beat</button>
+      <button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+      <button class="btn pri" type="button" id="dbOk">Save beat</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConfirm">
+  <form method="dialog">
+    <div class="dlg-h"><h2 id="dcTitle">Are you sure?</h2></div>
+    <div class="dlg-b"><p id="dcMsg"></p></div>
+    <div class="dlg-f"><button class="btn" value="no" type="submit">Cancel</button><button class="btn pri" value="yes" type="submit" id="dcYes">Confirm</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgExport">
+  <form method="dialog">
+    <div class="dlg-h"><h2>Export</h2><button class="btn sm" value="cancel" type="submit">Close</button></div>
+    <div class="dlg-b">
+      <p class="note">Graphs show the lanes currently switched on. Reports cover every fanfic in the project.</p>
+      <div class="xlist" id="xList">
+        <button type="button" data-x="png"><b>Timeline image</b><span>PNG, for slides and posts</span></button>
+        <button type="button" data-x="svg"><b>Timeline vector</b><span>SVG, sharp at any size</span></button>
+        <button type="button" data-x="html"><b>Full report</b><span>HTML with graph and tables; prints to PDF</span></button>
+        <button type="button" data-x="md"><b>Report text</b><span>Markdown, for docs and forums</span></button>
+        <button type="button" data-x="csv"><b>Beat matrix</b><span>CSV for spreadsheets</span></button>
+        <button type="button" data-x="json"><b>Project file</b><span>JSON, opens again here</span></button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgOut">
+  <form method="dialog">
+    <div class="dlg-h"><h2 id="doTitle">Export</h2><button class="btn sm" value="cancel" type="submit">Close</button></div>
+    <div class="dlg-b"><p class="note" id="doNote">Downloads aren't available in this view, so here is the file's content to copy.</p><div id="doBody"></div></div>
+    <div class="dlg-f"><button class="btn pri" type="button" id="doCopy">Copy</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pct = v => Math.round((v || 0) * 100) + '%';
+const wordCount = t => (String(t || '').match(/\S+/g) || []).length;
+const nowIso = () => new Date().toISOString();
+const fmtWhen = iso => { try { return iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : ''; } catch (e) { return ''; } };
+const trunc = (s, n) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
+const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + s.length; };
+const slug = s => String(s || 'story').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'story';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+const withTimeout = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
+const sp = s => s ? s.split('|') : [];
+const FNS = ['setup', 'backstory', 'inciting incident', 'rising action', 'turning point', 'midpoint', 'crisis', 'climax', 'falling action', 'resolution', 'subplot'];
+const REL = {
+  same: { label: 'Same beat', verb: 'Keeps', c: 'same' },
+  altered: { label: 'Altered', verb: 'Alters', c: 'alt' },
+  inverted: { label: 'Inverted', verb: 'Inverts', c: 'inv' },
+  new: { label: 'New in fic', verb: 'Adds', c: 'ink' },
+  omitted: { label: 'Dropped', verb: 'Drops', c: 'om' }
+};
+const relChip = r => `<span class="rel ${r}" style="--c:var(--${REL[r].c})"><i></i>${REL[r].label}</span>`;
+const mctx = document.createElement('canvas').getContext('2d');
+const tw = (s, size = 13, wt = 600) => { mctx.font = `${wt} ${size}px Overpass, Arial, sans-serif`; return mctx.measureText(s).width; };
+const fitText = (s, max, size = 13, wt = 600) => {
+  s = String(s || ''); if (tw(s, size, wt) <= max) return s;
+  let lo = 0, hi = s.length;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (tw(s.slice(0, mid) + '…', size, wt) <= max) lo = mid; else hi = mid - 1; }
+  return lo > 1 ? s.slice(0, lo).trimEnd() + '…' : '';
+};
+
+/* ================= example project ================= */
+const CH = (id, name, role, traits, motives, arc, aliases = '') => ({ id, name, role, traits: sp(traits), motives: sp(motives), arc, aliases: sp(aliases) });
+const EV = (id, pos, major, fn, title, summary, chars = '', drivers = '', outcome = '') => ({ id, pos, weight: major ? 'major' : 'minor', fn, title, summary, chars: sp(chars), drivers: drivers ? drivers.split(';').map(d => { const [c, ...w] = d.split(':'); return { c, why: w.join(':') }; }) : [], outcome });
+const AL = (beats, omitted, chars, themes, divergence, verdict) => ({
+  beats: Object.fromEntries(beats.map(([f, o, rel, sim, note]) => [f, { o, rel, sim, note }])),
+  omitted: Object.fromEntries(omitted.map(([o, note]) => [o, note])),
+  chars: chars.map(([o, f, status, traitSim, motiveSim, kept, lost, added, note]) => ({ o, f, status, traitSim, motiveSim, kept: sp(kept), lost: sp(lost), added: sp(added), note })),
+  charMap: Object.fromEntries(chars.filter(c => c[0] && c[1]).map(c => [c[1], c[0]])),
+  themes: { shared: sp(themes[0]), dropped: sp(themes[1]), added: sp(themes[2]) }, divergence, verdict, engine: 'sample'
+});
+
+function makeSample() {
+  const T0 = '2026-12-01T10:00:00.000Z';
+  const orig = {
+    id: 'o1', role: 'original', title: 'Romeo and Juliet', author: 'William Shakespeare (summary)', engine: 'sample', analyzedAt: T0,
+    text: `In Verona, a brawl between servants of the feuding Montague and Capulet houses ends with Prince Escalus decreeing death for anyone who breaks the peace again. Young Romeo Montague is moping over Rosaline, who will not love him, so his cousin Benvolio and his friend Mercutio persuade him to slip into the Capulets' masked feast. Meanwhile Count Paris asks Lord Capulet for his daughter Juliet's hand, and Capulet tells him to win her at the feast.
+
+At the feast Romeo and Juliet meet and fall instantly in love, only learning afterwards that they belong to enemy families. Juliet's hot-headed cousin Tybalt recognises Romeo and swears revenge for the intrusion. That night Romeo climbs into the Capulet orchard and hears Juliet on her balcony confessing her love; they vow to marry. With the Nurse carrying messages, Friar Laurence marries them in secret, hoping the match will end the feud.
+
+Tybalt challenges Romeo, who refuses to fight his new kinsman. Mercutio fights in his place and is killed when Romeo tries to part them. Enraged, Romeo kills Tybalt, and the Prince banishes him to Mantua. Romeo spends one night with Juliet before he flees. Lord Capulet, unaware of the marriage, orders Juliet to marry Paris in three days and threatens to throw her out. The Nurse advises her to forget Romeo and marry Paris, and Juliet stops trusting her.
+
+Desperate, Juliet goes to Friar Laurence, who gives her a potion that will make her seem dead for two days; he promises to send word to Romeo so he can take her from the tomb. Juliet drinks it, is mourned, and is laid in the Capulet vault. The Friar's letter never reaches Romeo, who hears only that Juliet is dead. He buys poison and goes to the tomb, where he kills Paris in a fight. Believing Juliet dead, Romeo drinks the poison and dies beside her. Juliet wakes, finds Romeo dead, and stabs herself with his dagger. The Friar tells the whole story, and the grieving Montagues and Capulets end their feud.`,
+    an: {
+      summary: 'Two teenagers from feuding Verona families fall in love and marry in secret. A street fight leaves Romeo\'s friend and Juliet\'s cousin dead and Romeo banished, while Juliet\'s father forces a match with Paris. A plan to fake Juliet\'s death miscarries, both lovers die by suicide, and their deaths end the feud.',
+      logline: 'Star-crossed lovers from warring families marry in secret and die when a desperate plan goes wrong.',
+      themes: sp('love|feud|fate|haste|death|family'),
+      chars: [
+        CH('c1', 'Romeo', 'protagonist', 'passionate|impulsive|romantic|rash|loyal', 'to be with Juliet whatever the cost|to avenge Mercutio', 'From lovesick youth to a husband who will not live without Juliet.', 'Romeo Montague'),
+        CH('c2', 'Juliet', 'protagonist', 'decisive|resourceful|devoted|brave', 'to marry Romeo and escape the match with Paris|to stay loyal to Romeo against her family', 'From obedient daughter to a woman who defies her family.', 'Juliet Capulet'),
+        CH('c3', 'Friar Laurence', 'mentor', 'well-meaning|cautious|scheming|learned', 'to end the feud by uniting the two houses', 'Static: his plans unravel around him.', 'the Friar'),
+        CH('c4', 'Mercutio', 'ally', 'witty|mercurial|cynical|loyal', 'to defend Montague honour|to mock love and Romeo\'s moods', 'Static; dies cursing both houses.'),
+        CH('c5', 'Tybalt', 'antagonist', 'hot-headed|proud|vengeful|skilled', 'to punish Romeo for intruding on the Capulet feast', 'Static.'),
+        CH('c6', 'The Nurse', 'supporting', 'affectionate|bawdy|practical|talkative', 'to see Juliet happily and safely married', 'Turns from the lovers\' helper to urging Juliet to marry Paris.', 'Nurse'),
+        CH('c7', 'Lord Capulet', 'supporting', 'domineering|volatile|proud', 'to secure Juliet\'s future through marriage to Paris', 'From doting father to tyrant, then a mourner who makes peace.', 'Capulet'),
+        CH('c8', 'Paris', 'minor', 'courteous|conventional|persistent', 'to marry Juliet', 'Static.', 'Count Paris')
+      ],
+      events: [
+        EV('e1', 3, 0, 'setup', 'Street brawl', 'Montague and Capulet servants brawl; the Prince decrees death for anyone who breaks the peace again.', 'c5', '', 'The feud now carries a death sentence.'),
+        EV('e2', 8, 0, 'setup', 'Romeo pines for Rosaline', 'Lovesick over Rosaline, Romeo is talked into slipping into the Capulet feast.', 'c1|c4', 'c1:hopes to see Rosaline there', 'Romeo goes to the enemy\'s party.'),
+        EV('e3', 12, 0, 'setup', 'Paris asks for Juliet', 'Paris asks Lord Capulet for Juliet\'s hand and is told to win her at the feast.', 'c7|c8', 'c8:wants Juliet as his wife;c7:wants a good match for Juliet', 'An arranged match is set in motion.'),
+        EV('e4', 18, 1, 'inciting incident', 'Meeting at the feast', 'Romeo and Juliet meet at the masked feast and fall in love before learning they are enemies; Tybalt recognises Romeo.', 'c1|c2|c5', 'c5:swears revenge for the intrusion', 'Love across the feud; Tybalt\'s grudge begins.'),
+        EV('e5', 24, 1, 'rising action', 'Balcony vows', 'In the Capulet orchard Romeo overhears Juliet confess her love; they vow to marry.', 'c1|c2', 'c2:wants a true commitment, not words', 'They commit to marriage.'),
+        EV('e6', 32, 1, 'rising action', 'Secret wedding', 'With the Nurse carrying messages, Friar Laurence marries them in secret.', 'c1|c2|c3|c6', 'c3:hopes the match will end the feud', 'Romeo is now Tybalt\'s kinsman.'),
+        EV('e7', 42, 1, 'turning point', 'Mercutio killed', 'Romeo refuses Tybalt\'s challenge; Mercutio fights instead and is killed when Romeo intervenes.', 'c1|c4|c5', 'c4:defends Romeo\'s honour;c1:tries to keep the peace', 'Comedy turns to tragedy.'),
+        EV('e8', 45, 1, 'turning point', 'Romeo kills Tybalt', 'Enraged by Mercutio\'s death, Romeo kills Tybalt.', 'c1|c5', 'c1:avenges Mercutio', 'Romeo becomes an outlaw.'),
+        EV('e9', 49, 1, 'rising action', 'Romeo banished', 'The Prince banishes Romeo to Mantua instead of executing him.', 'c1', '', 'The lovers are separated.'),
+        EV('e10', 55, 0, 'rising action', 'Wedding night', 'Romeo spends one night with Juliet before fleeing at dawn.', 'c1|c2|c6', '', 'The marriage is consummated.'),
+        EV('e11', 61, 1, 'crisis', 'Forced match with Paris', 'Lord Capulet orders Juliet to marry Paris in three days and threatens to disown her.', 'c7|c2|c8', 'c7:wants to lift Juliet\'s grief with a wedding', 'Juliet faces bigamy or ruin.'),
+        EV('e12', 64, 0, 'crisis', 'The Nurse turns', 'The Nurse advises Juliet to forget Romeo and marry Paris; Juliet stops confiding in her.', 'c6|c2', 'c6:wants Juliet safe and well married', 'Juliet is alone.'),
+        EV('e13', 69, 1, 'rising action', 'The Friar\'s potion', 'Friar Laurence gives Juliet a potion to fake her death and promises to send word to Romeo.', 'c3|c2', 'c3:wants to reunite the lovers without bloodshed;c2:would rather die than marry Paris', 'A risky plan is set.'),
+        EV('e14', 76, 1, 'rising action', 'Juliet\'s false death', 'Juliet drinks the potion, is mourned as dead and laid in the Capulet tomb.', 'c2|c7', '', 'Verona believes Juliet is dead.'),
+        EV('e15', 81, 0, 'falling action', 'The letter fails', 'The Friar\'s letter never reaches Romeo, who hears only that Juliet is dead.', 'c3|c1', '', 'Romeo acts on false news.'),
+        EV('e16', 86, 0, 'climax', 'Romeo kills Paris', 'At the tomb Romeo fights and kills Paris.', 'c1|c8', 'c8:guards Juliet\'s grave', 'A third death.'),
+        EV('e17', 91, 1, 'climax', 'Romeo\'s suicide', 'Believing Juliet dead, Romeo drinks poison beside her.', 'c1|c2', 'c1:will not live without Juliet', 'Romeo dies.'),
+        EV('e18', 94, 1, 'climax', 'Juliet\'s suicide', 'Juliet wakes, finds Romeo dead and stabs herself with his dagger.', 'c2|c1', 'c2:will not live without Romeo', 'Both lovers are dead.'),
+        EV('e19', 98, 1, 'resolution', 'Families reconcile', 'The Friar explains everything and the grieving families end their feud.', 'c3|c7', 'c7:grieves his daughter', 'The feud ends.')
+      ]
+    }
+  };
+  const fa = {
+    id: 'fa', role: 'fanfic', title: 'Wake Before Dawn', author: 'lark_and_nightingale', engine: 'sample', analyzedAt: T0,
+    text: `Everything in Verona goes the way the old story says, right up to the vault. The servants brawl in the square, Romeo meets Juliet at the Capulet feast, and they promise themselves to each other beneath her balcony. Friar Laurence marries them in secret. Tybalt kills Mercutio, Romeo kills Tybalt, and the Prince sends Romeo into exile in Mantua. Lord Capulet promises Juliet to Paris, and the Friar gives her the sleeping potion. She is mourned and laid in the tomb.
+
+This time the news travels differently. Balthasar is riding to tell Romeo that Juliet is dead when a spring storm floods the Mantua road, and he arrives a full day late, so Romeo sets out with poison but reaches the vault only at dawn. Juliet is already stirring. She wakes as Romeo lifts the vial and knocks it from his hand. When Paris arrives with a torch, Romeo, remembering what killing Tybalt cost him, lowers his sword and lets Paris go.
+
+Juliet and Romeo leave Verona together before sunrise. From Mantua they write to both houses, and the Friar reads the letters aloud before the Prince. Shamed by how close they came to burying their children, Montague and Capulet agree to a truce, and the story ends with a wedding feast held openly for the first time.`,
+    an: {
+      summary: 'A retelling that follows the play to the tomb, then lets a storm delay Romeo so Juliet wakes in time. Romeo spares Paris, the lovers flee together, and their letters shame the families into peace.',
+      logline: 'What if Juliet woke before Romeo drank the poison?',
+      themes: sp('love|mercy|chance|feud|family'),
+      chars: [
+        CH('c1', 'Romeo', 'protagonist', 'impulsive|devoted|passionate|restrained', 'to reach Juliet|to stop answering violence with violence', 'Learns restraint after killing Tybalt.'),
+        CH('c2', 'Juliet', 'protagonist', 'decisive|brave|quick-witted|devoted', 'to escape Verona with Romeo', 'From hidden wife to a woman who leaves her family openly.'),
+        CH('c3', 'Friar Laurence', 'mentor', 'well-meaning|scheming', 'to reunite the lovers', 'Static.'),
+        CH('c4', 'Mercutio', 'ally', 'loyal', '', 'Static.'),
+        CH('c5', 'Tybalt', 'antagonist', 'hot-headed|vengeful', 'to fight Romeo', 'Static.'),
+        CH('c6', 'Lord Capulet', 'supporting', 'domineering|proud', 'to marry Juliet to Paris', 'Shamed into peace.'),
+        CH('c7', 'Paris', 'minor', 'courteous', 'to marry Juliet', 'Survives.'),
+        CH('c8', 'Balthasar', 'minor', 'loyal|unlucky', 'to bring Romeo the news', 'Static.')
+      ],
+      events: [
+        EV('e1', 3, 0, 'setup', 'Brawl in the square', 'The servants of the two houses brawl in the square, as in the old story.', ''),
+        EV('e2', 7, 1, 'inciting incident', 'Meeting at the feast', 'Romeo meets Juliet at the Capulet feast.', 'c1|c2'),
+        EV('e3', 11, 1, 'rising action', 'Balcony promise', 'They promise themselves to each other beneath her balcony.', 'c1|c2'),
+        EV('e4', 15, 1, 'rising action', 'Secret wedding', 'Friar Laurence marries them in secret.', 'c1|c2|c3'),
+        EV('e5', 19, 1, 'turning point', 'Mercutio killed', 'Tybalt kills Mercutio.', 'c4|c5'),
+        EV('e6', 22, 1, 'turning point', 'Romeo kills Tybalt', 'Romeo kills Tybalt in return.', 'c1|c5', 'c1:avenges Mercutio'),
+        EV('e7', 25, 1, 'rising action', 'Exile to Mantua', 'The Prince sends Romeo into exile in Mantua.', 'c1'),
+        EV('e8', 29, 1, 'crisis', 'Promised to Paris', 'Lord Capulet promises Juliet to Paris.', 'c6|c2|c7'),
+        EV('e9', 33, 1, 'rising action', 'The sleeping potion', 'The Friar gives Juliet the sleeping potion.', 'c3|c2'),
+        EV('e10', 37, 1, 'rising action', 'Laid in the tomb', 'Juliet is mourned and laid in the tomb.', 'c2'),
+        EV('e11', 50, 0, 'falling action', 'Storm delays Balthasar', 'A spring storm floods the Mantua road and Balthasar brings the news a day late, so Romeo reaches the vault only at dawn.', 'c8|c1', 'c8:wants to bring Romeo the news', 'Romeo arrives later than in canon.'),
+        EV('e12', 62, 1, 'climax', 'Juliet wakes in time', 'Juliet wakes as Romeo lifts the poison and knocks the vial from his hand.', 'c2|c1', 'c1:will not live without Juliet;c2:wants Romeo alive', 'The double suicide is averted.'),
+        EV('e13', 72, 0, 'climax', 'Romeo spares Paris', 'Paris arrives with a torch; remembering what killing Tybalt cost him, Romeo lowers his sword.', 'c1|c7', 'c1:refuses to kill again', 'Paris lives.'),
+        EV('e14', 82, 1, 'falling action', 'Flight from Verona', 'Romeo and Juliet leave Verona together before sunrise.', 'c1|c2', 'c2:wants a life with Romeo', 'The lovers escape together.'),
+        EV('e15', 90, 0, 'falling action', 'Letters to both houses', 'From Mantua they write to both houses, and the Friar reads the letters before the Prince.', 'c1|c2|c3'),
+        EV('e16', 97, 1, 'resolution', 'Truce and open wedding', 'Shamed by how close they came to burying their children, the families make peace and hold an open wedding feast.', 'c6', 'c6:is ashamed at nearly losing his daughter', 'The feud ends without deaths.')
+      ]
+    },
+    al: AL([
+      ['e1', 'e1', 'same', .9, 'The same brawl, told in a line.'],
+      ['e2', 'e4', 'same', .92, 'Same meeting, told in summary.'],
+      ['e3', 'e5', 'same', .9, 'Same balcony vows.'],
+      ['e4', 'e6', 'same', .94, 'Same secret wedding by the Friar.'],
+      ['e5', 'e7', 'same', .88, 'Same death; Romeo\'s attempt to part them is not shown.'],
+      ['e6', 'e8', 'same', .93, 'Same revenge killing.'],
+      ['e7', 'e9', 'same', .94, 'Same exile to Mantua.'],
+      ['e8', 'e11', 'same', .82, 'Same match with Paris; no threat to disown her.'],
+      ['e9', 'e13', 'same', .9, 'Same potion plan.'],
+      ['e10', 'e14', 'same', .93, 'Same false death and burial.'],
+      ['e11', 'e15', 'altered', .6, 'Delayed news replaces the lost letter and changes when Romeo arrives.'],
+      ['e12', 'e17', 'inverted', .55, 'Juliet wakes before Romeo drinks: his suicide is averted.'],
+      ['e13', 'e16', 'inverted', .5, 'Romeo lowers his sword and Paris lives.'],
+      ['e14', null, 'new', 0, 'The lovers escape Verona together.'],
+      ['e15', null, 'new', 0, 'Letters home replace the Friar\'s confession at the tomb.'],
+      ['e16', 'e19', 'altered', .66, 'Peace comes from shame at a near-tragedy, not from grief.']
+    ], [['e2', 'Rosaline is cut; Romeo starts the story ready to fall in love.'], ['e3', 'Paris\'s suit happens offstage.'], ['e10', 'No wedding night.'], ['e12', 'The Nurse never appears, so she cannot turn.'], ['e18', 'Juliet has no reason to take her life.']], [
+      ['c1', 'c1', 'changed', .72, .8, 'impulsive|passionate', 'rash', 'restrained', 'Still wants Juliet above all, but now refuses to kill again.'],
+      ['c2', 'c2', 'faithful', .88, .85, 'decisive|brave|devoted', 'resourceful', 'quick-witted', 'Wants a life with Romeo; escape replaces defiance unto death.'],
+      ['c3', 'c3', 'faithful', .85, .85, 'well-meaning|scheming', 'cautious|learned', '', 'Same aim: reunite the lovers and end the feud.'],
+      ['c4', 'c4', 'faithful', .7, .5, 'loyal', 'witty|mercurial|cynical', '', 'Barely characterised; his motive is not shown.'],
+      ['c5', 'c5', 'faithful', .85, .75, 'hot-headed|vengeful', 'proud|skilled', '', 'Same grudge against Romeo, stated briefly.'],
+      ['c6', null, 'absent', 0, 0, '', 'affectionate|bawdy|practical|talkative', '', 'The Nurse does not appear.'],
+      ['c7', 'c6', 'faithful', .85, .8, 'domineering|proud', 'volatile', '', 'Same wish to marry Juliet to Paris; ends ashamed rather than bereaved.'],
+      ['c8', 'c7', 'changed', .75, .9, 'courteous', 'conventional|persistent', '', 'Still wants Juliet, but survives the tomb.'],
+      [null, 'c8', 'new', 0, 0, '', '', 'loyal|unlucky', 'Romeo\'s servant gains a role: his delay changes the ending.']
+    ], ['love|feud|family', 'fate|haste|death', 'mercy|chance'],
+      'Departs at the vault, about 60% through: Balthasar\'s delay lets Juliet wake before Romeo drinks, so neither lover dies.',
+      'A fix-it fic that keeps every major beat of the first two acts almost verbatim, compressed into its first third, then inverts the tragic climax. Motivations stay close to canon; what changes the outcome is chance and Romeo\'s new restraint.')
+  };
+  const fb = {
+    id: 'fb', role: 'fanfic', title: 'The Nurse\'s Tale', author: 'angelica_writes', engine: 'sample', analyzedAt: T0,
+    text: `I nursed Juliet at my own breast after my Susan died, and I have never stopped counting her years. When Lady Capulet tells me Count Paris wants her, I tease the girl about husbands, and she only laughs. Then she meets the Montague boy at the feast and comes home lit like a lantern.
+
+It is I who carry the messages between them, I who stand watch at the orchard wall, I who walk her to Friar Laurence's cell where he marries them in secret. I tell myself it is joy I feel and not fear.
+
+The news reaches me in the street: Tybalt dead, and by Romeo's hand. I loved Tybalt; he was the only one who ever made me laugh at supper. Romeo is banished. I fetch him to her room on a rope ladder for one night anyway.
+
+When her father screams that she will marry Paris or starve in the streets, I tell her to take Paris. I say Romeo is as good as dead to her. I say it to keep her alive, because I have already buried one daughter. She looks at me as if I were a stranger.
+
+I see her come back from the Friar's cell too calm. In the morning I find her cold in her bed and wail loudest of all. Later they tell me how Romeo drank poison in the vault, and how she woke and took his dagger. At the tomb the two fathers clasp hands over the bodies. Afterwards I sit alone in the nursery with her old cradle, and no one comes to tell me what I should have done.`,
+    an: {
+      summary: 'The Nurse tells Juliet\'s story from inside the household: her grief for her own daughter, her part in the secret marriage, and her advice to marry Paris, given out of fear. The tragedy happens as in the play and she is left alone with her guilt.',
+      logline: 'The Nurse explains why she told Juliet to marry Paris.',
+      themes: sp('love|grief|motherhood|guilt|family|fate'),
+      chars: [
+        CH('c1', 'The Nurse', 'protagonist', 'affectionate|protective|earthy|grieving|pragmatic', 'to keep Juliet alive at any cost|to make up for losing her own daughter', 'From Juliet\'s confidante to a woman left alone with her guilt.', 'Nurse'),
+        CH('c2', 'Juliet', 'deuteragonist', 'radiant|romantic|defiant', 'to be with Romeo', 'Grows away from the Nurse.'),
+        CH('c3', 'Romeo', 'love interest', 'charming|rash', 'to be with Juliet', 'Static, seen from outside.'),
+        CH('c4', 'Tybalt', 'supporting', 'warm|hot-tempered', '', 'Static.'),
+        CH('c5', 'Lord Capulet', 'antagonist', 'tyrannical|volatile', 'to marry Juliet to Paris', 'Static until the tomb.'),
+        CH('c6', 'Lady Capulet', 'supporting', 'cool|ambitious', 'to make a good match for Juliet', 'Static.'),
+        CH('c7', 'Friar Laurence', 'minor', 'secretive|kind', '', 'Static.'),
+        CH('c8', 'Paris', 'minor', 'wealthy|eligible', 'to marry Juliet', 'Static.'),
+        CH('c9', 'Susan', 'minor', '', '', 'Remembered only.')
+      ],
+      events: [
+        EV('e1', 3, 0, 'backstory', 'Susan\'s death', 'The Nurse remembers nursing Juliet after her own daughter Susan died.', 'c1|c9', '', 'Her love for Juliet is a mother\'s.'),
+        EV('e2', 9, 0, 'setup', 'Paris\'s suit', 'Lady Capulet tells the Nurse that Count Paris wants Juliet; the Nurse teases Juliet about husbands.', 'c6|c1|c2|c8', 'c6:wants a good match'),
+        EV('e3', 15, 1, 'inciting incident', 'Juliet meets a Montague', 'Juliet meets Romeo at the feast and comes home lit like a lantern.', 'c2|c3'),
+        EV('e4', 22, 1, 'rising action', 'Go-between at the orchard', 'The Nurse carries messages between the lovers and keeps watch at the orchard wall.', 'c1|c2|c3', 'c1:wants Juliet happy'),
+        EV('e5', 29, 1, 'rising action', 'Secret wedding', 'The Nurse walks Juliet to Friar Laurence\'s cell, where he marries them in secret.', 'c7|c2|c3|c1'),
+        EV('e6', 38, 1, 'turning point', 'Tybalt\'s death', 'News reaches the Nurse in the street: Tybalt is dead by Romeo\'s hand, and she grieves him.', 'c1|c4|c3'),
+        EV('e7', 43, 1, 'rising action', 'Romeo banished', 'Romeo is banished from Verona.', 'c3'),
+        EV('e8', 47, 0, 'rising action', 'Rope-ladder night', 'The Nurse fetches Romeo to Juliet\'s room on a rope ladder for one night.', 'c1|c3|c2', 'c1:wants Juliet to have her husband once'),
+        EV('e9', 55, 1, 'crisis', 'Capulet\'s ultimatum', 'Lord Capulet screams that Juliet will marry Paris or starve in the streets.', 'c5|c2|c8', 'c5:demands obedience'),
+        EV('e10', 61, 1, 'turning point', 'The Nurse urges Paris', 'The Nurse tells Juliet to take Paris and forget Romeo, to keep her alive.', 'c1|c2', 'c1:fears burying a second daughter', 'Juliet treats her as a stranger.'),
+        EV('e11', 70, 0, 'rising action', 'Too calm', 'Juliet returns from the Friar\'s cell strangely calm; the Nurse senses a plan.', 'c1|c2|c7'),
+        EV('e12', 76, 1, 'rising action', 'Found cold', 'The Nurse finds Juliet cold in her bed and wails loudest of all.', 'c1|c2'),
+        EV('e13', 85, 1, 'climax', 'Romeo drinks poison', 'The Nurse is told how Romeo drank poison in the vault.', 'c3|c2'),
+        EV('e14', 88, 1, 'climax', 'Juliet takes the dagger', 'Juliet woke and killed herself with Romeo\'s dagger.', 'c2'),
+        EV('e15', 93, 1, 'resolution', 'Fathers clasp hands', 'At the tomb the two fathers clasp hands over the bodies.', 'c5'),
+        EV('e16', 98, 1, 'resolution', 'Alone in the nursery', 'The Nurse sits alone with Juliet\'s old cradle, unsure what she should have done.', 'c1', '', 'Guilt without an answer.')
+      ]
+    },
+    al: AL([
+      ['e1', null, 'new', 0, 'Invents the Nurse\'s grief for her own daughter as the root of her choices.'],
+      ['e2', 'e3', 'altered', .62, 'Paris\'s suit arrives through Lady Capulet and the Nurse, not Capulet.'],
+      ['e3', 'e4', 'same', .82, 'Same meeting, seen only in its afterglow.'],
+      ['e4', 'e5', 'altered', .58, 'The balcony scene happens offstage; the Nurse keeps watch.'],
+      ['e5', 'e6', 'same', .9, 'Same secret wedding.'],
+      ['e6', 'e8', 'altered', .55, 'Tybalt\'s death is grieved, not justified; Mercutio is never mentioned.'],
+      ['e7', 'e9', 'same', .9, 'Same banishment.'],
+      ['e8', 'e10', 'same', .85, 'Same wedding night, arranged by the Nurse.'],
+      ['e9', 'e11', 'same', .9, 'Same ultimatum from Capulet.'],
+      ['e10', 'e12', 'altered', .6, 'Same advice, reframed as protective love rather than betrayal.'],
+      ['e11', 'e13', 'altered', .45, 'The potion plan is only glimpsed through Juliet\'s calm.'],
+      ['e12', 'e14', 'same', .86, 'Same false death, from the one who finds her.'],
+      ['e13', 'e17', 'same', .8, 'Romeo\'s suicide is reported, not shown.'],
+      ['e14', 'e18', 'same', .82, 'Juliet\'s death is reported, not shown.'],
+      ['e15', 'e19', 'same', .85, 'Same reconciliation over the bodies.'],
+      ['e16', null, 'new', 0, 'Adds an epilogue of the Nurse\'s guilt.']
+    ], [['e1', 'No opening brawl; the feud stays in the background.'], ['e2', 'Rosaline is never mentioned.'], ['e7', 'Mercutio\'s death is cut entirely.'], ['e15', 'The lost letter is never explained.'], ['e16', 'Paris\'s death at the tomb goes unmentioned.']], [
+      ['c1', 'c3', 'faithful', .7, .85, 'passionate|romantic', 'impulsive|loyal', 'charming', 'Seen from outside; still wants only Juliet.'],
+      ['c2', 'c2', 'faithful', .78, .9, 'devoted|brave', 'decisive|resourceful', 'radiant|defiant', 'Same desire to be with Romeo.'],
+      ['c3', 'c7', 'faithful', .7, .6, 'well-meaning', 'cautious|scheming|learned', 'secretive|kind', 'His plan is unseen and his motive unstated.'],
+      ['c4', null, 'absent', 0, 0, '', 'witty|mercurial|cynical|loyal', '', 'Mercutio is cut entirely.'],
+      ['c5', 'c4', 'changed', .4, .35, 'hot-headed', 'proud|vengeful|skilled', 'warm', 'Recast as a beloved cousin; his grudge against Romeo is never shown.'],
+      ['c6', 'c1', 'changed', .6, .4, 'affectionate|practical|bawdy', 'talkative', 'protective|grieving', 'Canon\'s Nurse wants Juliet well married; here she acts from fear of burying another daughter.'],
+      ['c7', 'c5', 'faithful', .88, .85, 'domineering|volatile', 'proud', 'tyrannical', 'Same demand that Juliet marry Paris.'],
+      ['c8', 'c8', 'faithful', .7, .9, '', 'courteous|conventional|persistent', 'wealthy|eligible', 'Same suit for Juliet, seen only as a prospect.'],
+      [null, 'c6', 'new', 0, 0, '', '', 'cool|ambitious', 'Lady Capulet gains a voice as the match-maker.'],
+      [null, 'c9', 'new', 0, 0, '', '', '', 'The Nurse\'s dead daughter, remembered.']
+    ], ['love|family|fate', 'feud|haste', 'grief|motherhood|guilt'],
+      'Departs in its first lines with invented backstory (the death of Susan), but the plot holds; the decisive change is the Nurse\'s motive at the "marry Paris" beat, about 60% through.',
+      'A point-of-view retelling: most canon beats survive, several moved offstage, and the street violence drops away. The biggest difference is motivational: the Nurse\'s betrayal becomes protective love.')
+  };
+  const fc = {
+    id: 'fc', role: 'fanfic', title: 'Rival Roasters', author: 'oatmilk_quill', engine: 'sample', analyzedAt: T0,
+    text: `Montague Coffee and Capulet Roasters have been fighting a price war across the same street for twenty years. Romeo, a Montague barista, gets dumped by text by his girlfriend Rosie and lets his best friend Mercutio drag him to open-mic night at Capulet Roasters. There he hears Juliet sing, they talk until closing, and they only learn each other's surnames when Tybalt, Juliet's cousin and the café's head barista, throws Romeo out.
+
+That night Juliet confesses on the fire escape that she can't stop thinking about him, and Romeo, standing in the alley below, says the same. They start dating in secret, helped by Juliet's roommate Nell and by Larry, the landlord who owns both buildings and is sick of the feud.
+
+At the city latte-art championship Tybalt humiliates Mercutio in front of the judges. Furious, Romeo posts a scathing anonymous review that triggers a health inspection at Capulet Roasters. When it comes out that he wrote it, Juliet's father bans him from the block. Mr Capulet then announces a merger with Paris Coffee Co. and pushes Juliet to date Paris, the chain's polite heir.
+
+Juliet and Romeo fake a public breakup so their families will relax, but a viral video of the staged fight convinces Romeo she meant it. At the grand opening of the merged shop he makes a speech confessing everything to the whole street. Paris, relieved, admits he never wanted the merger either. In the end the two families knock through the wall between their cafés and open one shop together.`,
+    an: {
+      summary: 'Rival family cafés on one street stand in for the feud. Romeo and Juliet fall for each other at an open mic, survive a latte-art grudge match, a ban, a forced merger and a fake breakup, and end by uniting the two shops.',
+      logline: 'Romeo and Juliet as rival baristas.',
+      themes: sp('love|rivalry|family|business|community'),
+      chars: [
+        CH('c1', 'Romeo', 'protagonist', 'romantic|impulsive|petty|earnest', 'to be with Juliet|to get back at Tybalt for humiliating Mercutio', 'Learns to say what he wants in public.'),
+        CH('c2', 'Juliet', 'protagonist', 'talented|warm|independent|strategic', 'to be with Romeo without wrecking her family\'s business', 'Stops hiding from her father.'),
+        CH('c3', 'Mercutio', 'ally', 'sarcastic|loyal|competitive', 'to win the latte-art championship', 'Static.'),
+        CH('c4', 'Tybalt', 'antagonist', 'territorial|proud|competitive', 'to protect Capulet Roasters\' reputation', 'Static.'),
+        CH('c5', 'Mr Capulet', 'antagonist', 'controlling|business-minded', 'to save the café through the Paris merger', 'Comes round to the joint shop.'),
+        CH('c6', 'Paris', 'minor', 'polite|dutiful|reluctant', 'to please his family', 'Admits what he wants.'),
+        CH('c7', 'Nell', 'ally', 'loyal|funny', 'to help Juliet', 'Static.'),
+        CH('c8', 'Larry', 'mentor', 'weary|pragmatic', 'to end the feud between his tenants', 'Static.'),
+        CH('c9', 'Rosie', 'minor', '', '', 'Static.')
+      ],
+      events: [
+        EV('e1', 4, 0, 'setup', 'Twenty-year price war', 'Montague Coffee and Capulet Roasters have fought a price war across one street for twenty years.', 'c5'),
+        EV('e2', 10, 0, 'setup', 'Dumped by text', 'Romeo is dumped by text by Rosie, and Mercutio drags him to open-mic night at Capulet Roasters.', 'c1|c9|c3'),
+        EV('e3', 18, 1, 'inciting incident', 'Open-mic night', 'Romeo hears Juliet sing; they talk until closing and learn each other\'s surnames when Tybalt throws him out.', 'c1|c2|c4', 'c4:protects the café from Montagues'),
+        EV('e4', 27, 1, 'rising action', 'Fire-escape confession', 'Juliet confesses on the fire escape that she can\'t stop thinking about him; Romeo, below, says the same.', 'c1|c2'),
+        EV('e5', 33, 0, 'rising action', 'Dating in secret', 'They date in secret, helped by Nell and by Larry, the landlord sick of the feud.', 'c1|c2|c7|c8', 'c8:wants the feud over'),
+        EV('e6', 42, 1, 'turning point', 'Latte-art humiliation', 'At the city latte-art championship Tybalt humiliates Mercutio in front of the judges.', 'c4|c3', 'c3:wants to win'),
+        EV('e7', 49, 1, 'turning point', 'The anonymous review', 'Furious, Romeo posts a scathing anonymous review that triggers a health inspection at Capulet Roasters.', 'c1|c4', 'c1:gets back at Tybalt for Mercutio'),
+        EV('e8', 55, 1, 'rising action', 'Banned from the block', 'When it comes out that Romeo wrote the review, Mr Capulet bans him from the block.', 'c5|c1'),
+        EV('e9', 62, 1, 'crisis', 'Merger with Paris Co.', 'Mr Capulet announces a merger with Paris Coffee Co. and pushes Juliet to date Paris.', 'c5|c2|c6', 'c5:wants to save the business'),
+        EV('e10', 71, 1, 'rising action', 'Fake breakup', 'Juliet and Romeo fake a public breakup so their families will relax.', 'c1|c2', 'c2:wants to protect the relationship'),
+        EV('e11', 77, 0, 'falling action', 'Viral video', 'A viral video of the staged fight convinces Romeo she meant it.', 'c1'),
+        EV('e12', 86, 1, 'climax', 'Speech at the opening', 'At the merged shop\'s grand opening Romeo confesses everything to the whole street.', 'c1|c2', 'c1:will not lose Juliet'),
+        EV('e13', 91, 0, 'climax', 'Paris bows out', 'Paris, relieved, admits he never wanted the merger either.', 'c6'),
+        EV('e14', 97, 1, 'resolution', 'One café', 'The two families knock through the wall between their cafés and open one shop together.', 'c5')
+      ]
+    },
+    al: AL([
+      ['e1', 'e1', 'altered', .5, 'The feud is a business price war, with no violence and no Prince.'],
+      ['e2', 'e2', 'same', .75, 'Rosaline becomes Rosie, who ends it by text.'],
+      ['e3', 'e4', 'same', .72, 'Meet-cute at an open mic; Tybalt exposes Romeo as in canon.'],
+      ['e4', 'e5', 'same', .8, 'The balcony becomes a fire escape; same mutual confession.'],
+      ['e5', 'e6', 'altered', .4, 'Secret dating replaces the secret wedding; Larry takes the Friar\'s place.'],
+      ['e6', 'e7', 'altered', .45, 'Mercutio is humiliated, not killed.'],
+      ['e7', 'e8', 'altered', .45, 'Romeo\'s revenge is a hostile review, not a killing.'],
+      ['e8', 'e9', 'same', .65, 'Banishment becomes a ban from the block.'],
+      ['e9', 'e11', 'same', .7, 'The arranged match is driven by a merger.'],
+      ['e10', 'e14', 'altered', .4, 'Faking a breakup replaces faking a death.'],
+      ['e11', 'e15', 'altered', .45, 'A viral video, like the lost letter, misleads Romeo.'],
+      ['e12', 'e17', 'inverted', .35, 'Romeo\'s despair becomes a public confession instead of suicide.'],
+      ['e13', 'e16', 'inverted', .35, 'Paris withdraws instead of dying by Romeo\'s hand.'],
+      ['e14', 'e19', 'altered', .55, 'The families unite because the lovers live, not because they die.']
+    ], [['e3', 'Paris arrives only through the merger.'], ['e10', 'No wedding night.'], ['e12', 'Nell never wavers, so there is no betrayal.'], ['e13', 'No potion and no go-between plan.'], ['e18', 'Juliet\'s death is removed.']], [
+      ['c1', 'c1', 'changed', .6, .75, 'impulsive|romantic', 'rash|loyal|passionate', 'petty|earnest', 'Still wants Juliet; revenge for his friend survives as pettiness.'],
+      ['c2', 'c2', 'changed', .62, .8, 'devoted', 'decisive|resourceful|brave', 'talented|independent|strategic', 'Wants Romeo without wrecking the family business.'],
+      ['c3', 'c8', 'changed', .4, .65, '', 'well-meaning|cautious|scheming|learned', 'weary|pragmatic', 'The Friar\'s peacemaking falls to Larry the landlord.'],
+      ['c4', 'c3', 'changed', .62, .45, 'loyal|witty', 'mercurial|cynical', 'competitive', 'Wants a trophy, not to defend Romeo\'s honour.'],
+      ['c5', 'c4', 'faithful', .75, .68, 'proud', 'hot-headed|vengeful|skilled', 'territorial|competitive', 'Same pride, aimed at the café\'s reputation.'],
+      ['c6', 'c7', 'changed', .5, .45, '', 'affectionate|bawdy|practical|talkative', 'loyal|funny', 'The Nurse becomes Nell, a roommate who never wavers.'],
+      ['c7', 'c5', 'faithful', .72, .62, 'domineering', 'volatile|proud', 'controlling|business-minded', 'Same control over Juliet; the motive is saving the business.'],
+      ['c8', 'c6', 'changed', .5, .3, '', 'courteous|conventional|persistent', 'polite|dutiful|reluctant', 'Paris never wanted the match.'],
+      [null, 'c9', 'new', 0, 0, '', '', '', 'Rosie stands in for Rosaline.']
+    ], ['love|feud|family', 'fate|haste|death', 'business|community'],
+      'Departs at the very first beat by recasting the feud as a café price war; from the latte-art duel onward every violent beat is softened or reversed.',
+      'A coffee-shop AU that keeps the romance\'s skeleton (meet-cute, balcony, secret relationship, arranged match, misleading news) while removing every death. Beats line up surprisingly often; the stakes and the ending are inverted.')
+  };
+  return { id: 'example', sample: true, name: 'Romeo and Juliet: three fics compared', created: T0, updated: T0, originalId: 'o1', ficIds: ['fa', 'fb', 'fc'], hidden: [], stories: { o1: orig, fa, fb, fc } };
+}
+
+/* ================= state ================= */
+let P = null;                // current project
+let projList = [];           // [{id,name,updated,nf}]
+let AI = null, aiState = 'checking';
+let DL = null;
+let job = null;
+const ui = { tab: 'scores', sel: null, fic: null, undo: [], dlg: null, edit: null };
+const orig = () => P && P.stories[P.originalId];
+const fics = () => P ? P.ficIds.map(id => P.stories[id]).filter(Boolean) : [];
+const visFics = () => fics().filter(f => !(P.hidden || []).includes(f.id));
+
+/* ================= storage ================= */
+const CHUNK = 60000;
+const store = { kind: 'memory', col: null, idb: null, sig: {} };
+function storyBody(s, withText) {
+  const b = { id: s.id, role: s.role, title: s.title, author: s.author || '', engine: s.engine || null, analyzedAt: s.analyzedAt || null, textEdited: s.textEdited || null, an: s.an || null, al: s.al || null };
+  if (withText) b.text = s.text || '';
+  return b;
+}
+function serialize(p) {
+  return { id: p.id, name: p.name, created: p.created, updated: p.updated, originalId: p.originalId, ficIds: p.ficIds.slice(), hidden: (p.hidden || []).slice(), stories: Object.fromEntries(Object.values(p.stories).map(s => [s.id, storyBody(s, true)])) };
+}
+function hydrate(raw) {
+  const p = JSON.parse(JSON.stringify(raw));
+  p.hidden = p.hidden || []; p.ficIds = (p.ficIds || []).filter(id => p.stories && p.stories[id]);
+  for (const s of Object.values(p.stories || {})) { s.text = s.text || ''; s.author = s.author || ''; }
+  return p;
+}
+function accountDocs(p) {
+  const d = {};
+  for (const s of Object.values(p.stories)) {
+    const t = s.text || ''; const n = Math.max(1, Math.ceil(t.length / CHUNK));
+    d['s_' + s.id] = { kind: 'story', pid: p.id, sid: s.id, parts: n, ...storyBody(s, false) };
+    for (let i = 0; i < n; i++) d[`x_${s.id}_${i}`] = { kind: 'text', pid: p.id, sid: s.id, i, t: t.slice(i * CHUNK, (i + 1) * CHUNK) };
+  }
+  d['p_' + p.id] = { kind: 'project', pid: p.id, name: p.name, created: p.created, updated: p.updated, originalId: p.originalId, ficIds: p.ficIds, hidden: p.hidden || [] };
+  return d;
+}
+function sigOf(p) { return Object.fromEntries(Object.entries(accountDocs(p)).map(([k, b]) => [k, hashStr(JSON.stringify(b))])); }
+async function saveAccount(p) {
+  const docs = accountDocs(p); const prev = store.sig[p.id] || {}; const next = {};
+  for (const [k, body] of Object.entries(docs)) { const h = hashStr(JSON.stringify(body)); if (prev[k] !== h) await store.col.doc(k).set(body); next[k] = h; }
+  for (const k of Object.keys(prev)) if (!(k in next)) await store.col.doc(k).delete();
+  store.sig[p.id] = next;
+}
+async function loadAccount(pid) {
+  const snap = await store.col.where('pid', '==', pid).get();
+  let meta = null; const stories = {}; const texts = {};
+  for (const d of snap.docs) {
+    const b = JSON.parse(JSON.stringify(d.data() || {}));
+    if (b.kind === 'project') meta = b;
+    else if (b.kind === 'story') stories[b.sid] = b;
+    else if (b.kind === 'text') (texts[b.sid] = texts[b.sid] || [])[b.i] = b.t;
+  }
+  if (!meta) return null;
+  const p = { id: pid, name: meta.name, created: meta.created, updated: meta.updated, originalId: meta.originalId, ficIds: meta.ficIds || [], hidden: meta.hidden || [], stories: {} };
+  for (const [sid, b] of Object.entries(stories)) p.stories[sid] = { id: sid, role: b.role, title: b.title, author: b.author, engine: b.engine, analyzedAt: b.analyzedAt, textEdited: b.textEdited, an: b.an, al: b.al, text: (texts[sid] || []).join('') };
+  const h = hydrate(p); store.sig[pid] = sigOf(h); return h;
+}
+function idbOpen() { return new Promise((res, rej) => { const r = indexedDB.open('canon-beat-mapper', 1); r.onupgradeneeded = () => r.result.createObjectStore('projects', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+function idbReq(mode, fn) { return new Promise((res, rej) => { const tx = store.idb.transaction('projects', mode); const r = fn(tx.objectStore('projects')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+const idbAll = () => idbReq('readonly', s => s.getAll());
+const idbGet = id => idbReq('readonly', s => s.get(id));
+const idbPut = v => idbReq('readwrite', s => s.put(v));
+const idbDel = id => idbReq('readwrite', s => s.delete(id));
+
+async function initStore() {
+  setStatus('connecting');
+  const cl = window.claude;
+  if (cl && cl.use) {
+    try {
+      const got = await withTimeout(Promise.all([cl.use('db'), cl.use('user')]), 15000);
+      const [db, user] = got || [];
+      const uid = db && user ? await withTimeout(user.id(), 8000) : null;
+      if (db && uid) {
+        const col = db.collection('data/users/' + uid);
+        const probe = await withTimeout(col.where('kind', '==', 'project').limit(1).get(), 10000);
+        if (probe) { store.col = col; store.kind = 'account'; return; }
+      }
+    } catch (e) { }
+  }
+  try { store.idb = await idbOpen(); store.kind = 'browser'; } catch (e) { store.kind = 'memory'; }
+}
+async function listProjects() {
+  try {
+    if (store.kind === 'account') {
+      const s = await store.col.where('kind', '==', 'project').get();
+      projList = s.docs.map(d => d.data()).map(b => ({ id: b.pid, name: b.name, updated: b.updated, nf: (b.ficIds || []).length }));
+    } else if (store.kind === 'browser') {
+      projList = (await idbAll()).map(p => ({ id: p.id, name: p.name, updated: p.updated, nf: (p.ficIds || []).length }));
+    }
+  } catch (e) { }
+  projList.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+  renderProjSel();
+  return projList;
+}
+async function loadProject(id) {
+  if (store.kind === 'account') return loadAccount(id);
+  if (store.kind === 'browser') { const r = await idbGet(id); return r ? hydrate(r) : null; }
+  return null;
+}
+async function removeProject(id) {
+  if (store.kind === 'account') { const s = await store.col.where('pid', '==', id).get(); for (const d of s.docs) await store.col.doc(d.id).delete(); delete store.sig[id]; }
+  else if (store.kind === 'browser') await idbDel(id);
+}
+async function otherFics() {
+  const out = [];
+  try {
+    if (store.kind === 'account') {
+      const names = Object.fromEntries(projList.map(p => [p.id, p.name]));
+      const s = await store.col.where('kind', '==', 'story').get();
+      for (const d of s.docs) { const b = d.data(); if (b.role === 'fanfic' && b.pid !== P.id && names[b.pid]) out.push({ pid: b.pid, pname: names[b.pid], sid: b.sid, title: b.title, author: b.author, analysed: !!b.an }); }
+    } else if (store.kind === 'browser') {
+      for (const p of await idbAll()) if (p.id !== P.id) for (const s of Object.values(p.stories || {})) if (s.role === 'fanfic') out.push({ pid: p.id, pname: p.name, sid: s.id, title: s.title, author: s.author, analysed: !!s.an });
+    }
+  } catch (e) { }
+  if (!P.sample) { const ex = makeSample(); for (const id of ex.ficIds) { const s = ex.stories[id]; out.push({ pid: 'example', pname: 'Example project', sid: s.id, title: s.title, author: s.author, analysed: true }); } }
+  return out;
+}
+async function fetchStory(pid, sid) {
+  if (pid === 'example') return makeSample().stories[sid];
+  const p = await loadProject(pid); return p && p.stories[sid];
+}
+
+let saveTimer = null, saveChain = Promise.resolve();
+function queueSave() {
+  if (!P || P.sample) return;
+  P.updated = nowIso();
+  setStatus('saving');
+  clearTimeout(saveTimer);
+  const p = P;
+  saveTimer = setTimeout(() => { saveChain = saveChain.then(() => saveNow(p)); }, 600);
+}
+async function saveNow(p) {
+  try {
+    if (store.kind === 'account') await saveAccount(p);
+    else if (store.kind === 'browser') await idbPut(serialize(p));
+    else { setStatus('memory'); return; }
+    if (!projList.some(x => x.id === p.id)) projList.unshift({ id: p.id, name: p.name, updated: p.updated, nf: p.ficIds.length });
+    const e = projList.find(x => x.id === p.id); if (e) { e.name = p.name; e.updated = p.updated; e.nf = p.ficIds.length; }
+    renderProjSel(); setStatus('saved');
+  } catch (e) {
+    if (store.kind === 'account' && e && e.code === 'invalid_argument') {
+      try { store.idb = store.idb || await idbOpen(); store.kind = 'browser'; await idbPut(serialize(p)); setStatus('saved', 'Your account storage refused the save, so this project is kept in this browser.'); return; } catch (e2) { }
+    }
+    setStatus('error', e && e.code === 'quota_exceeded' ? 'Storage is full. Delete old projects or save a project file.' : (e && (e.message || e.code)) || 'unknown error');
+  }
+}
+let statusState = 'connecting';
+function setStatus(st, extra) {
+  statusState = st;
+  const where = store.kind === 'account' ? 'your Claude account' : 'this browser';
+  const t = {
+    connecting: 'Connecting to storage…',
+    saving: 'Saving…',
+    saved: `Saved to ${where}`,
+    memory: 'Not saved between visits here: use Save file to keep your work',
+    error: 'Save failed: ' + (extra || ''),
+    sample: store.kind === 'memory' ? 'Example project. Saving is unavailable here; use Save file to keep work.' : `Example project. Your edits become a new project saved to ${where}.`
+  }[st] || '';
+  $('#status').textContent = extra && st !== 'error' ? extra : t;
+}
+
+/* ================= undo ================= */
+function snapshot() {
+  return { ...P, ficIds: P.ficIds.slice(), hidden: (P.hidden || []).slice(), stories: Object.fromEntries(Object.entries(P.stories).map(([k, s]) => { const c = JSON.parse(JSON.stringify({ ...s, text: '' })); c.text = s.text; return [k, c]; })) };
+}
+function pushUndo() { ui.undo.push(snapshot()); if (ui.undo.length > 20) ui.undo.shift(); }
+function materialize() {
+  if (!P.sample) return;
+  P.sample = false; P.id = 'p' + rid(); P.created = nowIso();
+  lsSet('cbm:last', P.id);
+}
+function mutate(fn, opts = {}) {
+  if (opts.undo !== false) pushUndo();
+  materialize();
+  fn(P);
+  queueSave(); render();
+}
+function undo() {
+  if (!ui.undo.length) return;
+  const s = ui.undo.pop(); s.id = P.id; s.sample = P.sample; s.name = s.sample ? s.name : s.name;
+  P = s; queueSave(); render(); toast('Undone');
+}
+
+/* ================= Claude engine ================= */
+const AI_MAX = 140000, AI_PART = 110000;
+function extractPrompt(title, text, part) {
+  const span = part
+    ? `This is PART ${part.i + 1} of ${part.n} of one long story. It covers roughly ${Math.round(part.a)}% to ${Math.round(part.b)}% of the whole text. Give each event's "pos" as its position in the WHOLE story (a number between ${Math.round(part.a)} and ${Math.round(part.b)}). List at most ${part.per} events for this part, and only characters who appear in it.`
+    : 'List between 8 and 30 events: roughly one per 300 words of story text, and 8 to 16 for a short summary.';
+  return `You are a story analyst. Map the plot of the story below as structured data. Work from story function and meaning, not from wording. The text may be a complete story, an excerpt, or a plot summary.
+${span}
+
+Reply with only JSON in exactly this shape:
+{"summary":"3-4 sentences","logline":"one sentence","themes":["up to 6 one- or two-word themes"],
+"characters":[{"id":"c1","name":"the name most used","aliases":["other names or titles used for them"],"role":"protagonist|antagonist|deuteragonist|love interest|mentor|ally|foil|supporting|minor","traits":["3-6 short personality traits"],"motivations":["1-3 short phrases: what they want, and why if stated"],"arc":"one short sentence on how they change, or 'static'"}],
+"events":[{"id":"e1","pos":12,"title":"3-6 word label","summary":"what happens, one sentence under 30 words","weight":"major|minor","function":"setup|backstory|inciting incident|rising action|turning point|midpoint|crisis|climax|falling action|resolution|subplot","chars":["c1"],"drivers":[{"c":"c1","why":"the motivation behind their action here, under 12 words"}],"outcome":"what changes as a result, under 15 words"}]}
+
+Rules:
+- Events in the order the reader meets them. "pos" is 0-100: how far through the text the event is narrated.
+- "major" marks a beat the plot could not lose without becoming a different story (usually 5-12 of them). Everything else is "minor".
+- Merge tiny actions into one beat and skip pure description.
+- Up to 12 characters: everyone who drives or is changed by a beat. Refer to them by id in "chars" and "drivers".
+- Use only what the text states or clearly implies.
+
+TITLE: ${title}
+STORY TEXT:
+<<<
+${text}
+>>>`;
+}
+const S = (v, n) => trunc(typeof v === 'string' ? v.trim() : (v == null ? '' : String(v)), n);
+const A = v => Array.isArray(v) ? v : [];
+function cleanAn(raw, range) {
+  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const chars = [], look = {};
+  for (const c of A(r.characters).slice(0, 14)) {
+    if (!c || typeof c !== 'object') continue;
+    const name = S(c.name, 60); if (!name) continue;
+    const id = 'c' + (chars.length + 1);
+    const aliases = A(c.aliases).map(a => S(a, 50)).filter(Boolean).slice(0, 6);
+    [S(c.id, 30), name, ...aliases].forEach(k => { if (k) { look[k] = look[k] || id; look[k.toLowerCase()] = look[k.toLowerCase()] || id; } });
+    chars.push({ id, name, aliases, role: S(c.role, 30).toLowerCase() || 'supporting', traits: A(c.traits).map(a => S(a, 40).toLowerCase()).filter(Boolean).slice(0, 8), motives: A(c.motivations || c.motives).map(a => S(a, 140)).filter(Boolean).slice(0, 4), arc: S(c.arc, 220) });
+  }
+  const fc = x => { const k = S(x, 60); return look[k] || look[k.toLowerCase()] || null; };
+  const lo = range ? range.a : 0, hi = range ? range.b : 100;
+  const list = A(r.events), evs = [];
+  list.forEach((e, i) => {
+    if (!e || typeof e !== 'object') return;
+    const title = S(e.title, 70) || S(e.summary, 40); if (!title) return;
+    let pos = Number(e.pos); if (!isFinite(pos)) pos = lo + (hi - lo) * (i + .5) / list.length;
+    evs.push({ id: '', pos: Math.round(clamp(pos, lo, hi) * 10) / 10, title, summary: S(e.summary, 280), weight: /major/i.test(String(e.weight)) ? 'major' : 'minor', fn: S(e.function || e.fn, 30).toLowerCase() || 'rising action', chars: [...new Set(A(e.chars).map(fc).filter(Boolean))], drivers: A(e.drivers).map(d => d && typeof d === 'object' ? { c: fc(d.c), why: S(d.why, 140) } : null).filter(d => d && d.c && d.why), outcome: S(e.outcome, 170) });
+  });
+  evs.sort((a, b) => a.pos - b.pos); evs.forEach((e, i) => e.id = 'e' + (i + 1));
+  return { summary: S(r.summary, 1200), logline: S(r.logline, 280), themes: A(r.themes).map(t => S(t, 30).toLowerCase()).filter(Boolean).slice(0, 8), chars, events: evs };
+}
+function splitText(t, size) {
+  const parts = []; let i = 0;
+  while (i < t.length) {
+    let end = Math.min(t.length, i + size);
+    if (end < t.length) { const br = t.lastIndexOf('\n', end); if (br > i + size * .6) end = br; else { const dot = t.lastIndexOf('. ', end); if (dot > i + size * .6) end = dot + 1; } }
+    parts.push(t.slice(i, end)); i = end;
+  }
+  return parts;
+}
+async function aiExtract(story, signal, step, deep) {
+  const opts = { signal, modelTier: deep ? 'complex' : 'default', cache: false };
+  const text = story.text.trim();
+  if (text.length <= AI_MAX) {
+    step('Reading the story and mapping beats, characters and motives…');
+    const an = cleanAn(await AI.json(extractPrompt(story.title, text, null), opts));
+    if (!an.events.length) throw { code: 'empty', message: 'No beats came back.' };
+    return an;
+  }
+  const parts = splitText(text, AI_PART); const n = parts.length; const per = Math.max(6, Math.ceil(36 / n));
+  const chars = [], byName = {}; const events = []; const sums = []; const themes = {};
+  let off = 0;
+  for (let i = 0; i < n; i++) {
+    const a = off / text.length * 100, b = (off + parts[i].length) / text.length * 100;
+    step(`Mapping part ${i + 1} of ${n}…`);
+    const an = cleanAn(await AI.json(extractPrompt(story.title, parts[i], { i, n, a, b, per }), opts), { a, b });
+    const remap = {};
+    for (const c of an.chars) {
+      const keys = [c.name, ...c.aliases].map(k => k.toLowerCase());
+      let tgt = keys.map(k => byName[k]).find(Boolean);
+      if (!tgt) { tgt = { ...c, id: 'c' + (chars.length + 1), traits: [...c.traits], motives: [...c.motives], aliases: [...c.aliases] }; chars.push(tgt); }
+      else { tgt.traits = [...new Set([...tgt.traits, ...c.traits])].slice(0, 8); tgt.motives = [...new Set([...tgt.motives, ...c.motives])].slice(0, 4); tgt.aliases = [...new Set([...tgt.aliases, ...c.aliases])].slice(0, 8); if (c.arc) tgt.arc = c.arc; }
+      keys.forEach(k => byName[k] = tgt); remap[c.id] = tgt.id;
+    }
+    for (const e of an.events) events.push({ ...e, chars: e.chars.map(c => remap[c]).filter(Boolean), drivers: e.drivers.map(d => ({ ...d, c: remap[d.c] })).filter(d => d.c) });
+    if (an.summary) sums.push(an.summary);
+    an.themes.forEach(t => themes[t] = (themes[t] || 0) + 1);
+    off += parts[i].length;
+  }
+  events.sort((x, y) => x.pos - y.pos); events.forEach((e, i) => e.id = 'e' + (i + 1));
+  const out = { summary: sums.join(' '), logline: '', themes: Object.entries(themes).sort((x, y) => y[1] - x[1]).map(x => x[0]).slice(0, 6), chars: chars.slice(0, 14), events };
+  step('Weighing major beats across the whole story…');
+  try {
+    const syn = await AI.json(`These beats and characters were extracted part by part from one long story titled "${story.title}". Consolidate them into one view of the whole story.
+Reply with only JSON: {"summary":"3-4 sentences","logline":"one sentence","themes":["up to 6"],"major":["ids of the 6-12 beats the plot could not lose"],"characters":[{"id":"c1","traits":["3-6"],"motivations":["1-3"],"arc":"one sentence"}]}
+CHARACTERS:
+${out.chars.map(c => `${c.id} ${c.name} (${c.role}); traits: ${c.traits.join(', ')}; wants: ${c.motives.join('; ')}`).join('\n')}
+EVENTS:
+${out.events.map(e => `${e.id} | ${Math.round(e.pos)}% | ${e.title}: ${e.summary}`).join('\n')}`, opts);
+    if (syn && typeof syn === 'object') {
+      if (syn.summary) out.summary = S(syn.summary, 1200);
+      out.logline = S(syn.logline, 280);
+      if (A(syn.themes).length) out.themes = A(syn.themes).map(t => S(t, 30).toLowerCase()).slice(0, 8);
+      const maj = new Set(A(syn.major).map(x => S(x, 10)));
+      if (maj.size) out.events.forEach(e => e.weight = maj.has(e.id) ? 'major' : 'minor');
+      for (const c of A(syn.characters)) { const t = out.chars.find(x => x.id === S(c && c.id, 10)); if (t) { if (A(c.traits).length) t.traits = A(c.traits).map(x => S(x, 40).toLowerCase()).slice(0, 8); if (A(c.motivations).length) t.motives = A(c.motivations).map(x => S(x, 140)).slice(0, 4); if (c.arc) t.arc = S(c.arc, 220); } }
+    }
+  } catch (e) { if (e && e.code === 'cancelled') throw e; }
+  return out;
+}
+function listing(an, ep, cp) {
+  return `Characters:
+${an.chars.map((c, i) => `${cp}${i + 1} ${c.name}${c.aliases.length ? ' (also ' + c.aliases.join(', ') + ')' : ''}, ${c.role}; traits: ${c.traits.join(', ') || 'n/a'}; wants: ${c.motives.join('; ') || 'n/a'}`).join('\n')}
+Events (id | position | weight | function | label: summary):
+${an.events.map((e, i) => `${ep}${i + 1} | ${Math.round(e.pos)}% | ${e.weight} | ${e.fn} | ${e.title}: ${e.summary}${e.outcome ? ' Outcome: ' + e.outcome : ''}${e.drivers.length ? ' Why: ' + e.drivers.map(d => (an.chars.find(c => c.id === d.c) || {}).name + ' ' + d.why).join('; ') : ''}`).join('\n')}`;
+}
+async function aiAlign(o, f, signal, deep) {
+  const oa = o.an, fa = f.an;
+  const prompt = `You compare a fan work with its source ("canon") by story beats, character motivation and ideas, not by wording. A fic may change setting (an AU), point of view or tone and still keep a beat.
+
+CANON: "${o.title}"
+${listing(oa, 'O', 'OC')}
+
+FANFIC: "${f.title}"
+${listing(fa, 'F', 'FC')}
+
+Reply with only JSON:
+{"charMap":[{"canon":"OC1","fic":"FC2"}],
+"beats":[{"fic":"F1","canon":"O3","rel":"same","sim":0.8,"note":"..."}],
+"omitted":[{"canon":"O7","note":"..."}],
+"characters":[{"canon":"OC1","fic":"FC1","status":"faithful","traitSim":0.8,"motiveSim":0.7,"keptTraits":["..."],"lostTraits":["..."],"newTraits":["..."],"note":"..."}],
+"themes":{"shared":["..."],"dropped":["..."],"added":["..."]},
+"divergence":"...","verdict":"..."}
+
+How to fill it:
+- charMap: pair each fic character with the canon character they are, or whose role they take over (an AU barista can be canon's prince). Leave out characters with no counterpart.
+- beats: exactly one entry per fic event F1..F${fa.events.length}, in order. "canon" is the corresponding canon event id, or null.
+  rel "same": same story function and essentially the same thing happens, even if setting or wording differ.
+  rel "altered": same story function, but the cause, participants, stakes or details change meaningfully.
+  rel "inverted": the beat is there but its outcome or meaning is reversed (a death averted, a betrayal turned into loyalty).
+  rel "new": no canon counterpart, and canon is null.
+  sim is 0-1, how close the two beats are in meaning. note: under 18 words naming what is kept and what changed.
+  Map two fic events to one canon event only when the fic splits that beat.
+- omitted: every canon event no fic event corresponds to, with a note under 15 words on what its absence changes.
+- characters: one entry per canon character (fic null and status "absent" if missing), plus fic-only characters with canon null and status "new". status "faithful" when traits and motivations match, else "changed". traitSim and motiveSim 0-1. note: under 22 words comparing what they want and why.
+- divergence: one sentence on where (which beat, roughly how far through) and how the fic first departs from canon.
+- verdict: 2-3 sentences on how similar the two stories are in beats and ideas.`;
+  const raw = await AI.json(prompt, { signal, modelTier: deep ? 'complex' : 'default', cache: false });
+  return cleanAl(raw, oa, fa);
+}
+function cleanAl(raw, oa, fa) {
+  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const idx = (pfx, list) => x => { const m = new RegExp('^' + pfx + '(\\d+)$', 'i').exec(String(x == null ? '' : x).trim()); return m ? (list[Number(m[1]) - 1] || {}).id || null : null; };
+  const oE = idx('O', oa.events), fE = idx('F', fa.events), oC = idx('OC', oa.chars), fC = idx('FC', fa.chars);
+  const beats = {};
+  for (const b of A(r.beats)) {
+    if (!b || typeof b !== 'object') continue;
+    const f = fE(b.fic); if (!f || beats[f]) continue;
+    const o = oE(b.canon); let rel = String(b.rel || '').toLowerCase();
+    if (!o || rel === 'new') { beats[f] = { o: null, rel: 'new', sim: 0, note: S(b.note, 170) }; continue; }
+    if (!['same', 'altered', 'inverted'].includes(rel)) rel = 'altered';
+    beats[f] = { o, rel, sim: clamp(Number(b.sim) || 0, 0, 1), note: S(b.note, 170) };
+  }
+  for (const e of fa.events) if (!beats[e.id]) beats[e.id] = { o: null, rel: 'new', sim: 0, note: '' };
+  const used = new Set(Object.values(beats).map(b => b.o).filter(Boolean));
+  const omitted = {};
+  for (const m of A(r.omitted)) { const o = m && oE(m.canon); if (o && !used.has(o)) omitted[o] = S(m.note, 170); }
+  for (const e of oa.events) if (!used.has(e.id) && !(e.id in omitted)) omitted[e.id] = '';
+  const chars = [], seenO = new Set(), seenF = new Set();
+  const strs = v => A(v).map(x => S(x, 40).toLowerCase()).filter(Boolean).slice(0, 8);
+  for (const c of A(r.characters)) {
+    if (!c || typeof c !== 'object') continue;
+    const o = oC(c.canon), f = fC(c.fic);
+    if (!o && !f) continue; if (o && seenO.has(o)) continue; if (!o && seenF.has(f)) continue;
+    let status = String(c.status || '').toLowerCase();
+    if (!o) status = 'new'; else if (!f) status = 'absent'; else if (!['faithful', 'changed'].includes(status)) status = 'changed';
+    const both = o && f;
+    chars.push({ o, f, status, traitSim: both ? clamp(Number(c.traitSim) || 0, 0, 1) : 0, motiveSim: both ? clamp(Number(c.motiveSim) || 0, 0, 1) : 0, kept: strs(c.keptTraits), lost: strs(c.lostTraits), added: strs(c.newTraits), note: S(c.note, 200) });
+    if (o) seenO.add(o); if (f) seenF.add(f);
+  }
+  for (const c of oa.chars) if (!seenO.has(c.id)) chars.push({ o: c.id, f: null, status: 'absent', traitSim: 0, motiveSim: 0, kept: [], lost: c.traits.slice(), added: [], note: '' });
+  for (const c of fa.chars) if (!seenF.has(c.id)) chars.push({ o: null, f: c.id, status: 'new', traitSim: 0, motiveSim: 0, kept: [], lost: [], added: c.traits.slice(), note: '' });
+  const charMap = {};
+  for (const m of A(r.charMap)) { const o = m && oC(m.canon), f = m && fC(m.fic); if (o && f) charMap[f] = o; }
+  for (const c of chars) if (c.o && c.f) charMap[c.f] = c.o;
+  const th = r.themes && typeof r.themes === 'object' ? r.themes : {};
+  const tl = v => A(v).map(x => S(x, 30).toLowerCase()).filter(Boolean).slice(0, 8);
+  return { beats, omitted, chars, charMap, themes: { shared: tl(th.shared), dropped: tl(th.dropped), added: tl(th.added) }, divergence: S(r.divergence, 320), verdict: S(r.verdict, 700), engine: 'claude' };
+}
+
+/* ================= quick offline engine ================= */
+const STOPW = new Set('a an the and or but if then so of to in on at by for from with without into onto over under about after before during while as is are was were be been being am do does did done have has had having not no nor this that these those there here it its he him his she her hers they them their theirs we us our you your i me my mine who whom whose which what when where why how all any both each few more most other some such only own same than too very can will just should would could may might must shall also up down out off again once one two three back away even still yet ever never always now later soon thus though although because until unless upon within across through toward towards against among between around himself herself themselves itself myself yourself something nothing anything everything someone anyone everyone else another enough much many get gets got make makes made take takes took come comes came go goes went going say says said tell tells told know knows knew see sees saw look looks looked seem seems seemed way time day night thing things man woman people first last next new old little big great good bad'.split(' '));
+const stem = w => { w = w.toLowerCase().replace(/[’']s$/, '').replace(/[^a-z]/g, ''); if (w.length > 5) w = w.replace(/(ingly|edly|ing|ed|ly|ies|es|s)$/, ''); else if (w.length > 3) w = w.replace(/s$/, ''); return w; };
+const SYNG = {
+  kill: 'kill kills killed killing murder murders murdered slay slays slew slain stab stabs stabbed assassinate execute executed', die: 'die dies died dying dead death deaths perish perished suicide',
+  live: 'live lives survive survives survived alive wake wakes woke awake awakens spared', love: 'love loves loved lover lovers romance romantic kiss kisses kissed beloved adore passion crush dating date',
+  marry: 'marry marries married marriage wed wedding weds engaged engagement betrothed propose proposal husband wife match', fight: 'fight fights fought duel duels battle battles brawl brawls attack attacks clash war skirmish combat',
+  escape: 'escape escapes escaped flee flees fled run ran exile exiled banish banished banishment flight', betray: 'betray betrays betrayed betrayal deceive deceived deceit trick tricked lie lied backstab',
+  discover: 'discover discovers discovered learn learns learned realise realises realize realizes find finds found reveal reveals revealed uncover', meet: 'meet meets met encounter encounters introduced',
+  sleep: 'potion sleep sleeping drug drugged draught coma faked fake', reconcile: 'reconcile reconciles reconciled peace truce forgive forgives forgave unite united merge merger together',
+  plan: 'plan plans planned scheme schemes plot plots strategy', family: 'family families father mother parent parents dad mom mum daughter son cousin brother sister',
+  feud: 'feud feuding rival rivals rivalry enmity hatred hate hates grudge enemy enemies war', news: 'letter letters message messages text note news word video', party: 'feast party ball dance celebration gala opening festival',
+  grief: 'grief mourn mourned mourning grieve grieves funeral tomb vault buried bury grave', rescue: 'rescue rescues rescued save saves saved', power: 'power throne crown king queen rule ruler prince princess',
+  secret: 'secret secretly hidden hide hides conceal', confess: 'confess confesses confession declare declares admit admits speech'
+};
+const SYN = {}; for (const [k, ws] of Object.entries(SYNG)) for (const w of ws.split(' ')) SYN[stem(w)] = k;
+const CUEW = { kill: 3, die: 3, marry: 2.5, betray: 3, discover: 2, fight: 2.5, escape: 2.5, meet: 1.6, love: 2, sleep: 1.6, reconcile: 2.5, plan: 1.2, rescue: 2.5, secret: 1, grief: 1.6, power: .8, party: 1, confess: 1.6, live: 1.6, news: 1 };
+const TRAITW = new Set('brave bold cowardly cruel kind gentle loyal disloyal jealous proud humble ambitious impulsive reckless rash cautious careful clever cunning wise foolish naive innocent honest dishonest deceitful loving passionate romantic cold warm angry hot-headed calm stubborn determined desperate devoted selfish selfless generous greedy lonely shy confident arrogant vain witty funny sarcastic bitter vengeful forgiving hopeful fearful anxious ruthless charming manipulative mysterious secretive protective obedient rebellious defiant independent curious stoic patient restless grieving optimistic idealistic practical pragmatic violent peaceful noble corrupt wicked evil resourceful talented faithful hesitant decisive fierce timid lovesick polite petty earnest weary furious relieved desperate'.split(' '));
+const CAPSTOP = new Set('The A An And But Or If When Then He She They It His Her Their We You I In On At As Of For To From With By After Before While This That These Those There Here What Who Why How Yes No Oh Not So Now Later Meanwhile Still Even Once Each Every All Some Both Its Our My Your Despite Though Although Because Instead Finally Soon Back Only Just Also Chapter Part Book Act Scene Prologue Epilogue One Two Three First Second Third Next Last Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December God Everything Nothing Afterwards Desperate Enraged Furious Believing Shamed Later Everyone Years'.split(' '));
+const TITLEW = new Set('lord lady sir friar count countess prince princess king queen mr mrs ms miss dr doctor captain father mother master mistress madam professor general saint st duke duchess'.split(' '));
+
+function sentencesOf(text) {
+  const out = []; const re = /[^.!?\n]+(?:[.!?]+["'”’)]*|\n|$)/g; let m;
+  while ((m = re.exec(text))) { const t = m[0].trim(); if (t.length > 2) out.push({ t, i: m.index + m[0].length / 2 }); if (m[0].length === 0) re.lastIndex++; }
+  return out;
+}
+function findNames(sents) {
+  const cnt = {}, mid = {}, place = {};
+  const re = /\b([A-Z][a-zA-Z’'\-]+(?:\s+(?:of\s+|de\s+|van\s+|von\s+)?[A-Z][a-zA-Z’'\-]+)*)/g;
+  for (const s of sents) {
+    let m;
+    while ((m = re.exec(s.t))) {
+      const toks = m[1].replace(/[’']s$/, '').split(/\s+/);
+      const atStart = /^[\s"“‘'(—-]*$/.test(s.t.slice(0, m.index));
+      while (toks.length && CAPSTOP.has(toks[0])) toks.shift();
+      if (!toks.length) continue;
+      const ph = toks.join(' '); if (ph.length < 2 || STOPW.has(ph.toLowerCase())) continue;
+      cnt[ph] = (cnt[ph] || 0) + 1;
+      if (!atStart || toks.length > 1) mid[ph] = (mid[ph] || 0) + 1;
+      if (/\b(in|into|from|to|at|across|toward|reach(?:es)?|leaves?)\s+(?:the\s+)?$/i.test(s.t.slice(0, m.index))) place[ph] = (place[ph] || 0) + 1;
+    }
+  }
+  let cands = Object.keys(cnt).filter(p => cnt[p] >= 2 && (mid[p] || 0) >= 1 && (place[p] || 0) / cnt[p] < .6);
+  cands = cands.filter(p => !(p.endsWith('s') && cands.includes(p.slice(0, -1))));
+  const ents = [];
+  for (const p of cands.sort((a, b) => b.split(' ').length - a.split(' ').length || cnt[b] - cnt[a])) {
+    const core = p.split(' ').filter(t => !TITLEW.has(t.toLowerCase()));
+    const host = ents.find(e => e.names.some(n => n.split(' ').some(t => core.includes(t))));
+    if (host) { host.names.push(p); host.n += cnt[p]; if (cnt[p] > host.top) { host.top = cnt[p]; host.name = p; } }
+    else ents.push({ name: p, names: [p], n: cnt[p], top: cnt[p] });
+  }
+  return ents.sort((a, b) => b.n - a.n).slice(0, 10);
+}
+function quickExtract(text) {
+  const clean = String(text || '').replace(/\r/g, '').trim(); const L = Math.max(1, clean.length);
+  const sents = sentencesOf(clean);
+  const ents = findNames(sents);
+  const chars = ents.map((e, i) => ({ id: 'c' + (i + 1), name: e.name, aliases: e.names.filter(n => n !== e.name), role: i === 0 ? 'protagonist' : i === 1 ? 'deuteragonist' : 'supporting', traits: [], motives: [], arc: '' }));
+  const nameRe = chars.map(c => ({ c, re: new RegExp('\\b(' + [c.name, ...c.aliases].map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'g') }));
+  const traitCount = chars.map(() => ({}));
+  const MOT = /\b(wants?|wanted|wishes|wished|hopes?|hoped|hoping|seeks?|sought|desires?|desired|longs?|longed|yearns?|yearned|plans?|planned|vows?|vowed|swears?|swore|tries|tried|trying|decides?|decided|resolves?|resolved|intends?|intended|needs?|needed|determined|promises?|promised|refuses?|refused)\s+((?:to|for|that)\s+[^.;:!?,]{3,80})/gi;
+  let lastChar = null;
+  const scored = sents.map((s, si) => {
+    const low = s.t.toLowerCase(); const mentions = [];
+    for (const { c, re } of nameRe) { re.lastIndex = 0; let m; while ((m = re.exec(s.t))) mentions.push({ c, at: m.index }); }
+    mentions.sort((a, b) => a.at - b.at);
+    const ws = low.match(/[a-z’'-]+/g) || [];
+    let score = 0; const seen = new Set();
+    for (const w of ws) { const k = SYN[stem(w)]; if (k && !seen.has(k)) { seen.add(k); score += CUEW[k] || 0; } if (TRAITW.has(w) && mentions.length) { const c = mentions[0].c; const tc = traitCount[chars.indexOf(c)]; tc[w] = (tc[w] || 0) + 1; } }
+    if (/\b(suddenly|finally|eventually|instead|but|however|at last|in the end)\b/.test(low)) score += .6;
+    const cs = [...new Set(mentions.map(m => m.c.id))];
+    score += Math.min(3, cs.length * .8);
+    let m; MOT.lastIndex = 0;
+    while ((m = MOT.exec(s.t))) {
+      const who = mentions.filter(x => x.at < m.index).pop();
+      const c = who ? who.c : lastChar;
+      if (c) { const phr = trunc(m[2].trim(), 80); if (c.motives.length < 3 && !c.motives.includes(phr)) c.motives.push(phr); }
+    }
+    if (mentions.length) lastChar = mentions[mentions.length - 1].c;
+    return { s, si, score, cs };
+  });
+  chars.forEach((c, i) => { c.traits = Object.entries(traitCount[i]).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 5); c.arc = 'Not assessed by quick analysis.'; });
+  const n = clamp(Math.round(sents.length * (sents.length < 40 ? .55 : .2)), Math.min(5, sents.length), 24);
+  const picks = [];
+  for (let b = 0; b < n; b++) {
+    const lo = b / n * L, hi = (b + 1) / n * L;
+    const bin = scored.filter(x => x.s.i >= lo && x.s.i < hi && x.score > .4);
+    if (bin.length) picks.push(bin.sort((a, c) => c.score - a.score)[0]);
+  }
+  const uniq = [...new Map(picks.map(p => [p.si, p])).values()];
+  const sortedScores = uniq.map(p => p.score).sort((a, b) => b - a);
+  const cut = sortedScores[Math.max(0, Math.ceil(uniq.length * .4) - 1)] || 0;
+  const fnAt = p => p < 10 ? 'setup' : p < 22 ? 'inciting incident' : p < 48 ? 'rising action' : p < 58 ? 'midpoint' : p < 78 ? 'crisis' : p < 92 ? 'climax' : 'resolution';
+  const mkTitle = t => { let s = t.replace(/^[\s"“‘'(]+/, '').replace(/^(then|later|meanwhile|afterwards|finally|eventually|soon|however|but|and|so|that night|the next day|in the end|at last)[,\s]+/i, ''); const w = s.split(/\s+/); const out = w.slice(0, 6).join(' ').replace(/[,;:.!?"”’]+$/, ''); return out.charAt(0).toUpperCase() + out.slice(1) + (w.length > 6 ? '…' : ''); };
+  const events = uniq.sort((a, b) => a.s.i - b.s.i).map((p, i) => {
+    const pos = Math.round(p.s.i / L * 1000) / 10;
+    return { id: 'e' + (i + 1), pos, title: mkTitle(p.s.t), summary: trunc(p.s.t, 240), weight: p.score >= cut && p.score >= 2 ? 'major' : 'minor', fn: fnAt(pos), chars: p.cs, drivers: [], outcome: '' };
+  });
+  const thc = {}; for (const w of clean.toLowerCase().match(/[a-z’'-]+/g) || []) { const k = SYN[stem(w)]; if (k && ['love', 'die', 'kill', 'feud', 'family', 'betray', 'escape', 'power', 'secret', 'grief', 'reconcile', 'marry'].includes(k)) thc[k] = (thc[k] || 0) + 1; }
+  const tName = { die: 'death', kill: 'violence', marry: 'marriage', betray: 'betrayal', escape: 'escape', reconcile: 'reconciliation' };
+  const themes = Object.entries(thc).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => tName[x[0]] || x[0]);
+  const top = [...scored].sort((a, b) => b.score - a.score).slice(0, 3).sort((a, b) => a.si - b.si).map(x => x.s.t);
+  return { summary: trunc(top.join(' '), 500), logline: trunc(sents[0] ? sents[0].t : '', 200), themes, chars, events };
+}
+function quickAlign(oa, fa) {
+  const norm = n => n.toLowerCase().split(/\s+/).filter(t => !TITLEW.has(t) && t !== 'the');
+  const charMap = {};
+  for (const fc of fa.chars) { const ft = new Set([fc.name, ...fc.aliases].flatMap(norm)); const hit = oa.chars.find(oc => [oc.name, ...oc.aliases].flatMap(norm).some(t => ft.has(t))); if (hit && !Object.values(charMap).includes(hit.id)) charMap[fc.id] = hit.id; }
+  const surf = {};
+  const toks = (e, side) => {
+    const out = [];
+    for (const w of `${e.title} ${e.summary} ${e.outcome || ''}`.match(/[A-Za-z’'-]+/g) || []) { const lw = w.toLowerCase(); if (STOPW.has(lw) || lw.length < 3) continue; const st = stem(lw); const k = SYN[st] ? '#' + SYN[st] : st; surf[k] = surf[k] || (SYN[st] || lw); out.push(k); }
+    for (const c of e.chars || []) { const k = '@' + (side === 'o' ? c : (charMap[c] || 'f' + c)); out.push(k); const ch = (side === 'o' ? oa : fa).chars.find(x => x.id === c); surf[k] = surf[k] || (ch ? ch.name : c); }
+    return out;
+  };
+  const oT = oa.events.map(e => toks(e, 'o')), fT = fa.events.map(e => toks(e, 'f'));
+  const df = {}; [...oT, ...fT].forEach(t => new Set(t).forEach(k => df[k] = (df[k] || 0) + 1));
+  const N = oT.length + fT.length;
+  const vec = t => { const v = {}; for (const k of t) { const w = (k[0] === '#' ? 1.6 : k[0] === '@' ? 1.3 : 1) * Math.log(1 + N / (df[k] || 1)); v[k] = (v[k] || 0) + w; } return v; };
+  const oV = oT.map(vec), fV = fT.map(vec);
+  const norm2 = v => Math.sqrt(Object.values(v).reduce((a, x) => a + x * x, 0)) || 1;
+  const cos = (a, b) => { let s = 0; for (const k in a) if (b[k]) s += a[k] * b[k]; return s / norm2(a) / norm2(b); };
+  const pairs = [];
+  fa.events.forEach((fe, i) => oa.events.forEach((oe, j) => { const sim = cos(fV[i], oV[j]); const comb = .82 * sim + .18 * (1 - Math.abs(fe.pos - oe.pos) / 100); if (sim >= .12 && comb >= .22) pairs.push({ i, j, sim, comb }); }));
+  pairs.sort((a, b) => b.comb - a.comb);
+  const fUsed = new Set(), oUsed = new Set(), beats = {};
+  const NEG = /\b(not|never|no longer|instead|avert\w*|prevent\w*|stops?|stopped|spares?|spared|survives?|survived|alive|in time|rather than|refuses? to|lowers?)\b/i;
+  for (const p of pairs) {
+    if (fUsed.has(p.i) || oUsed.has(p.j)) continue; fUsed.add(p.i); oUsed.add(p.j);
+    const fe = fa.events[p.i], oe = oa.events[p.j];
+    const shared = [...new Set(fT[p.i].filter(k => oT[p.j].includes(k)))].sort((a, b) => (df[a] || 0) - (df[b] || 0)).slice(0, 3).map(k => surf[k]);
+    const onlyO = [...new Set(oT[p.j].filter(k => !fT[p.i].includes(k)))].slice(0, 2).map(k => surf[k]);
+    const onlyF = [...new Set(fT[p.i].filter(k => !oT[p.j].includes(k)))].slice(0, 2).map(k => surf[k]);
+    const fx = `${fe.title} ${fe.summary}`, ox = `${oe.title} ${oe.summary}`;
+    const lethal = oT[p.j].some(k => k === '#die' || k === '#kill');
+    let rel = p.sim >= .4 ? 'same' : 'altered';
+    if (lethal && ((NEG.test(fx) && !NEG.test(ox)) || fT[p.i].includes('#live'))) rel = 'inverted';
+    beats[fe.id] = { o: oe.id, rel, sim: Math.round(p.sim * 100) / 100, note: trunc(`Shares ${shared.join(', ') || 'little wording'}${onlyO.length ? '; canon has ' + onlyO.join(', ') : ''}${onlyF.length ? '; fic has ' + onlyF.join(', ') : ''}.`, 160) };
+  }
+  fa.events.forEach(e => { if (!beats[e.id]) beats[e.id] = { o: null, rel: 'new', sim: 0, note: '' }; });
+  const omitted = {}; oa.events.forEach(e => { if (!Object.values(beats).some(b => b.o === e.id)) omitted[e.id] = ''; });
+  const setOf = a => new Set(a.map(x => stem(x)));
+  const jac = (a, b) => { const A1 = setOf(a), B1 = setOf(b); if (!A1.size && !B1.size) return .5; const i = [...A1].filter(x => B1.has(x)).length; return i / (A1.size + B1.size - i || 1); };
+  const mot = (a, b) => { if (!a.length && !b.length) return .5; const va = vec(a.join(' ').match(/[a-z]+/gi) || []), vb = vec(b.join(' ').match(/[a-z]+/gi) || []); return Math.min(1, cos(va, vb) * 1.4); };
+  const chars = [];
+  for (const oc of oa.chars) {
+    const fid = Object.keys(charMap).find(k => charMap[k] === oc.id); const fc = fa.chars.find(c => c.id === fid);
+    if (!fc) { chars.push({ o: oc.id, f: null, status: 'absent', traitSim: 0, motiveSim: 0, kept: [], lost: oc.traits.slice(), added: [], note: '' }); continue; }
+    const ts = jac(oc.traits, fc.traits), ms = mot(oc.motives, fc.motives);
+    const ft = setOf(fc.traits), ot = setOf(oc.traits);
+    chars.push({ o: oc.id, f: fc.id, status: (ts + ms) / 2 >= .55 ? 'faithful' : 'changed', traitSim: Math.round(ts * 100) / 100, motiveSim: Math.round(ms * 100) / 100, kept: oc.traits.filter(t => ft.has(stem(t))), lost: oc.traits.filter(t => !ft.has(stem(t))), added: fc.traits.filter(t => !ot.has(stem(t))), note: '' });
+  }
+  for (const fc of fa.chars) if (!charMap[fc.id]) chars.push({ o: null, f: fc.id, status: 'new', traitSim: 0, motiveSim: 0, kept: [], lost: [], added: fc.traits.slice(), note: '' });
+  const ot = new Set(oa.themes), ft = new Set(fa.themes);
+  return { beats, omitted, chars, charMap, themes: { shared: oa.themes.filter(t => ft.has(t)), dropped: oa.themes.filter(t => !ft.has(t)), added: fa.themes.filter(t => !ot.has(t)) }, divergence: '', verdict: '', engine: 'quick' };
+}
+
+/* ================= scoring ================= */
+const RELW = { same: 1, altered: .6, inverted: .3 };
+let SC = {};
+function scoreFic(o, f) {
+  const oa = o && o.an, fa = f && f.an, al = f && f.al;
+  if (!oa || !fa || !al || al.stale) return null;
+  const canon = oa.events, fev = fa.events;
+  const status = {}, best = {};
+  for (const e of fev) { const b = al.beats[e.id]; if (!b || !b.o || b.rel === 'new') continue; if (!status[b.o] || RELW[b.rel] > RELW[status[b.o]]) { status[b.o] = b.rel; best[b.o] = e.id; } }
+  let wsum = 0, got = 0, majT = 0, majK = 0;
+  const counts = { same: 0, altered: 0, inverted: 0, omitted: 0, new: 0 };
+  for (const e of canon) {
+    const w = e.weight === 'major' ? 2 : 1; wsum += w; const r = status[e.id];
+    if (r) { got += w * RELW[r]; counts[r]++; } else counts.omitted++;
+    if (e.weight === 'major') { majT++; if (r === 'same' || r === 'altered') majK++; }
+  }
+  const isNew = e => { const b = al.beats[e.id]; return !b || !b.o || b.rel === 'new' || !canon.some(c => c.id === b.o); };
+  counts.new = fev.filter(isNew).length;
+  const idx = Object.fromEntries(canon.map((e, i) => [e.id, i]));
+  const seq = fev.filter(e => !isNew(e)).map(e => idx[al.beats[e.id].o]);
+  let conc = 0, disc = 0;
+  for (let i = 0; i < seq.length; i++) for (let j = i + 1; j < seq.length; j++) { if (seq[i] < seq[j]) conc++; else if (seq[i] > seq[j]) disc++; }
+  const order = seq.length < 2 ? (seq.length ? 1 : 0) : (conc + disc ? conc / (conc + disc) : 1);
+  const opos = Object.fromEntries(canon.map(e => [e.id, e.pos]));
+  const matched = fev.filter(e => !isNew(e));
+  const drift = matched.length ? matched.reduce((a, e) => a + Math.abs(e.pos - opos[al.beats[e.id].o]), 0) / matched.length : 0;
+  const imp = c => /protag|antag|deuter|love/i.test(c.role || '') ? 2 : 1;
+  let cw = 0, cs = 0, ms = 0;
+  for (const c of oa.chars) { const a = al.chars.find(x => x.o === c.id); const w = imp(c); cw += w; if (a && a.f && a.status !== 'absent') { cs += w * (a.traitSim + a.motiveSim) / 2; ms += w * a.motiveSim; } }
+  const chars = cw ? cs / cw : 0, motives = cw ? ms / cw : 0;
+  const invention = fev.length ? counts.new / fev.length : 0;
+  const retention = wsum ? got / wsum : 0;
+  const overall = .4 * retention + .1 * order + .2 * motives + .15 * chars + .15 * (1 - invention);
+  const sorted = [...canon].sort((a, b) => a.pos - b.pos);
+  const div = sorted.find(e => e.weight === 'major' && status[e.id] !== 'same') || sorted.find(e => status[e.id] !== 'same') || null;
+  return { retention, order, drift, chars, motives, invention, overall, counts, majT, majK, kept: counts.same + counts.altered + counts.inverted, total: canon.length, status, best, div, divRel: div ? (status[div.id] || 'omitted') : null, nf: fev.length };
+}
+function computeAll() { SC = {}; const o = orig(); for (const f of fics()) SC[f.id] = scoreFic(o, f); }
+const canonNum = id => { const o = orig(); const i = o && o.an ? o.an.events.findIndex(e => e.id === id) : -1; return i + 1; };
+function verdictFor(f, s) {
+  if (f.al && f.al.verdict) return f.al.verdict;
+  if (!s) return '';
+  const lvl = s.overall >= .75 ? 'a close retelling' : s.overall >= .5 ? 'a recognisable variation' : s.overall >= .3 ? 'a loose adaptation' : 'a largely new story';
+  return `Reads as ${lvl}: it keeps ${s.counts.same} canon beats intact, alters ${s.counts.altered}, inverts ${s.counts.inverted}, drops ${s.counts.omitted} and adds ${s.counts.new}. Beats that survive stay ${s.order >= .85 ? 'in canon order' : s.order >= .6 ? 'mostly in canon order' : 'heavily reordered'}.`;
+}
+
+/* ================= rendering ================= */
+function render() {
+  computeAll();
+  if (ui.fic && !P.stories[ui.fic]) ui.fic = null;
+  if (!ui.fic) ui.fic = (fics()[0] || {}).id || null;
+  if (!validSel(ui.sel)) ui.sel = pickDefault();
+  renderHero(); renderLegend(); renderLaneChips(); drawMap(); renderDetail(); renderTab();
+  $('#bUndo').disabled = !ui.undo.length;
+  if (P.sample) setStatus('sample'); else if (statusState === 'sample') setStatus(store.kind === 'memory' ? 'memory' : 'saved');
+}
+function renderProjSel() {
+  if (!P) return;
+  const list = projList.slice();
+  if (!P.sample && !list.some(x => x.id === P.id)) list.unshift({ id: P.id, name: P.name });
+  const opts = list.map(p => `<option value="${esc(p.id)}"${p.id === P.id ? ' selected' : ''}>${esc(trunc(p.name, 60))}</option>`);
+  const ex = `<option value="example"${P.sample ? ' selected' : ''}>Example: Romeo and Juliet</option>`;
+  $('#projSel').innerHTML = (P.sample ? [ex, ...opts] : [...opts, ex]).join('');
+}
+function finding() {
+  const o = orig();
+  if (!o) return 'Add the original story to start.';
+  if (!o.an) return `Analyse “${o.title}” to map its beats, then add fanfics to compare against it.`;
+  const nMaj = o.an.events.filter(e => e.weight === 'major').length;
+  const sc = fics().map(f => [f, SC[f.id]]).filter(x => x[1]);
+  if (!sc.length) return fics().length ? `The original maps to ${o.an.events.length} beats (${nMaj} major). Analyse the fanfics to see how they line up.` : `The original maps to ${o.an.events.length} beats (${nMaj} major). Add a fanfic to compare.`;
+  if (sc.length === 1) { const [f, s] = sc[0]; return `“${f.title}” is ${pct(s.overall)} similar: it keeps or reworks ${s.kept} of ${s.total} canon beats${s.div ? ` and first departs at beat ${canonNum(s.div.id)}, “${s.div.title}”` : ''}.`; }
+  sc.sort((a, b) => b[1].overall - a[1].overall);
+  const [bf, bs] = sc[0], [wf, ws] = sc[sc.length - 1];
+  return `“${bf.title}” tracks the original most closely (${pct(bs.overall)}, ${bs.counts.same} beats unchanged); “${wf.title}” departs furthest (${pct(ws.overall)}, ${ws.counts.inverted + ws.counts.omitted} beats inverted or dropped).`;
+}
+const SEGS = [['same', 'same'], ['altered', 'alt'], ['inverted', 'inv'], ['omitted', 'om']];
+const segBar = (s, cls = 'stack') => `<div class="${cls}" aria-hidden="true">${SEGS.map(([k, c]) => s.counts[k] ? `<i style="flex:${s.counts[k]};background:var(--${c})"></i>` : '').join('')}</div>`;
+function fitName() { const t = $('#pname'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function renderHero() {
+  const pn = $('#pname'); if (document.activeElement !== pn) pn.value = P.name;
+  pn.setAttribute('aria-label', 'Project name');
+  $('#finding').textContent = finding();
+  $('#sampleNote').hidden = !P.sample;
+  const tiles = fics().map(f => {
+    const s = SC[f.id];
+    const body = s ? `<div class="big">${pct(s.overall)}<small>similar</small></div>${segBar(s)}<div class="cap">${s.counts.same} same · ${s.counts.altered} altered · ${s.counts.inverted} inverted · ${s.counts.omitted} dropped · ${s.counts.new} new</div>`
+      : `<div class="cap">${f.an ? 'Needs comparing with the original' : 'Not analysed yet'}</div>`;
+    return `<button class="tile" type="button" data-tile="${esc(f.id)}"><div class="tn">${esc(f.title)}</div>${body}</button>`;
+  });
+  if (!tiles.length) tiles.push(`<button class="tile empty" type="button" data-act="addfic">Add a fanfic to compare</button>`);
+  $('#tiles').innerHTML = tiles.join('');
+  $('#tiles').classList.toggle('one', tiles.length <= 4);
+  fitName();
+}
+const legendSvg = k => {
+  const c = { same: 'var(--same)', altered: 'var(--alt)', inverted: 'var(--inv)' }[k];
+  if (k === 'new') return `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1 15 8 8 15 1 8Z" fill="var(--ink)"/></svg>`;
+  if (k === 'omitted') return `<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="var(--om)" stroke-width="2" stroke-dasharray="3 2"/></svg>`;
+  if (k === 'major') return `<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/></svg>`;
+  if (k === 'minor') return `<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
+  const dash = k === 'altered' ? ' stroke-dasharray="5 3"' : k === 'inverted' ? ' stroke-dasharray="1.5 3"' : '';
+  return `<svg width="30" height="16" viewBox="0 0 30 16"><path d="M2 8H16" stroke="${c}" stroke-width="3" stroke-linecap="round"${dash}/><circle cx="22" cy="8" r="6" fill="${c}"/></svg>`;
+};
+function renderLegend() {
+  $('#legend').innerHTML = [['same', 'Same beat'], ['altered', 'Altered'], ['inverted', 'Inverted'], ['new', 'New in fic'], ['omitted', 'Dropped from canon'], ['major', 'Major'], ['minor', 'Minor']].map(([k, l]) => `<span>${legendSvg(k)}${l}</span>`).join('');
+}
+function renderLaneChips() {
+  const fs = fics();
+  $('#laneChips').innerHTML = fs.length > 1 ? fs.map(f => `<button class="chip" type="button" data-lane-toggle="${esc(f.id)}" aria-pressed="${!(P.hidden || []).includes(f.id)}"><b></b>${esc(trunc(f.title, 34))}</button>`).join('') : '';
+}
+
+/* ---------- the beat map ---------- */
+const PAL_EXP = { bg: '#ffffff', ink: '#121418', mut: '#5a606a', line: '#e4e6ea', rail: '#b9bec6', same: '#1f6fd1', alt: '#e89a00', inv: '#d42a5b', om: '#9aa0a8', fl: '#9097a1', onsame: '#ffffff', oninv: '#ffffff', onalt: '#121418' };
+const rad = e => e.weight === 'major' ? 13 : 10.5;
+function spread(items, a, b, gap = 4) {
+  items.sort((p, q) => p.x - q.x);
+  for (let i = 0; i < items.length; i++) { const it = items[i]; it.x = Math.max(it.x, a + it.r); if (i) it.x = Math.max(it.x, items[i - 1].x + items[i - 1].r + it.r + gap); }
+  for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.x = Math.min(it.x, b - it.r); if (i < items.length - 1) it.x = Math.min(it.x, items[i + 1].x - items[i + 1].r - it.r - gap); }
+}
+function mapSVG(exp, availW) {
+  const col = k => exp ? PAL_EXP[k] : `var(--${k})`;
+  const o = orig(), oa = o && o.an;
+  const lanes = visFics();
+  const narrow = !exp && availW < 560;
+  const L = narrow ? 104 : 178, R = 26;
+  const need = evs => evs.reduce((a, e) => a + 2 * rad(e) + 5, 0) * 1.12;
+  const minPlot = Math.max(need(oa ? oa.events : []), ...lanes.map(f => need(f.an ? f.an.events : [])), 300);
+  const W = Math.max(exp ? 1280 : availW, L + R + minPlot);
+  const x0 = L, x1 = W - R; const X = p => x0 + clamp(p, 0, 100) / 100 * (x1 - x0);
+  const TOP = exp ? 70 : 0; const yC = TOP + 84; const LH = 104;
+  const H = yC + 36 + lanes.length * LH + (exp ? 64 : 10);
+  const font = 'Overpass, Arial, Helvetica, sans-serif';
+  const halo = exp ? ` stroke="${PAL_EXP.bg}" stroke-width="4" paint-order="stroke" stroke-linejoin="round"` : ` style="paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round"`;
+  const sel = exp ? null : ui.sel; const dimOK = !!(sel && !sel.auto); const out = [];
+  out.push(`<svg ${exp ? 'xmlns="http://www.w3.org/2000/svg" ' : 'id="map" '}width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${font}" role="img" aria-label="Beat map comparing ${esc(o ? o.title : 'the original')} with ${lanes.length} fanfic${lanes.length === 1 ? '' : 's'}">`);
+  if (exp) {
+    out.push(`<rect width="${W}" height="${H}" fill="${PAL_EXP.bg}"/>`);
+    out.push(`<text x="24" y="38" font-size="24" font-weight="800" fill="${PAL_EXP.ink}">${esc(P.name)}</text><text x="24" y="60" font-size="14" fill="${PAL_EXP.mut}">${esc(trunc(finding(), 170))}</text>`);
+  }
+  // canon lane
+  const cx = {}; let cItems = [];
+  out.push(`<g class="lanehead"><text x="16" y="${yC - 6}" font-size="13" fill="${col('mut')}">Original</text><text x="16" y="${yC + 13}" font-size="15" font-weight="800" fill="${col('ink')}">${esc(fitText(o ? o.title : '', L - 26, 15, 800))}</text></g>`);
+  out.push(`<line x1="${x0 - 12}" y1="${yC}" x2="${x1 + 12}" y2="${yC}" stroke="${col('ink')}" stroke-width="6" stroke-linecap="round"/>`);
+  if (oa) {
+    cItems = oa.events.map((e, i) => ({ e, i, x: X(e.pos), r: rad(e) }));
+    spread(cItems, x0, x1, 5); cItems.forEach(it => cx[it.e.id] = it.x);
+    // labels, two rows, majors first
+    const rows = [[], []]; const rowY = [yC - 26, yC - 50];
+    const order = [...cItems].sort((a, b) => (a.e.weight === 'major' ? 0 : 1) - (b.e.weight === 'major' ? 0 : 1) || a.x - b.x);
+    for (const it of order) {
+      const maj = it.e.weight === 'major';
+      const txt = fitText(it.e.title, narrow ? 90 : 150, 13, maj ? 600 : 400); if (!txt) continue;
+      const w = tw(txt, 13, maj ? 600 : 400) + 10; const c = clamp(it.x, w / 2 + 2, W - w / 2 - 2);
+      const ri = [0, 1].find(r => rows[r].every(([a, b]) => c + w / 2 < a || c - w / 2 > b));
+      if (ri === undefined) continue;
+      rows[ri].push([c - w / 2, c + w / 2]);
+      const dim = dimOK && sel.t === 'c' && sel.id !== it.e.id;
+      out.push(`<g opacity="${dim ? .45 : 1}">${ri === 1 ? `<line x1="${it.x}" y1="${rowY[1] + 5}" x2="${it.x}" y2="${yC - it.r - 18}" stroke="${col('rail')}" stroke-width="1"/>` : ''}<text x="${c}" y="${rowY[ri]}" text-anchor="middle" font-size="13" font-weight="${maj ? 600 : 400}" fill="${col(maj ? 'ink' : 'mut')}"${halo}>${esc(txt)}</text></g>`);
+    }
+    for (const it of cItems) {
+      const e = it.e; const on = sel && sel.t === 'c' && sel.id === e.id;
+      const rel = sel && sel.t === 'f' && P.stories[sel.fid] && P.stories[sel.fid].al && (P.stories[sel.fid].al.beats[sel.id] || {}).o === e.id;
+      const dim = dimOK && !on && !rel;
+      out.push(`<g class="st" data-k="c|${esc(e.id)}" tabindex="${exp ? -1 : 0}" role="button" aria-label="Canon beat ${it.i + 1}: ${esc(e.title)}" opacity="${dim ? .55 : 1}"><circle class="ring" cx="${it.x}" cy="${yC}" r="${it.r + 5}" fill="none" stroke="${on || rel ? col('ink') : 'transparent'}" stroke-width="2"/><circle cx="${it.x}" cy="${yC}" r="${it.r + 6}" fill="transparent"/><circle cx="${it.x}" cy="${yC}" r="${it.r}" fill="${col('bg')}" stroke="${col('ink')}" stroke-width="${e.weight === 'major' ? 3.5 : 3}"/><text x="${it.x}" y="${yC + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${col('ink')}">${it.i + 1}</text></g>`);
+    }
+  }
+  // fic lanes
+  lanes.forEach((f, li) => {
+    const top = yC + 36 + li * LH, yR = top + 14, yF = top + 68;
+    const s = SC[f.id]; const fa = f.an, al = f.al;
+    const usable = fa && al && !al.stale && s;
+    out.push(`<line x1="0" y1="${top - 4}" x2="${W}" y2="${top - 4}" stroke="${col('line')}" stroke-width="1"/>`);
+    const sub = !fa ? 'Not analysed yet' : !usable ? 'Needs comparing again' : `${pct(s.overall)} similar`;
+    const selLane = ui.fic === f.id;
+    out.push(`<g class="lanehead" data-lane="${esc(f.id)}"><rect x="0" y="${top}" width="${L - 8}" height="${LH - 8}" fill="transparent"/><text x="16" y="${yF - 6}" font-size="15" font-weight="${selLane ? 800 : 600}" fill="${col('ink')}">${esc(fitText(f.title, L - 26, 15, selLane ? 800 : 600))}</text><text x="16" y="${yF + 14}" font-size="13" fill="${col('mut')}">${esc(sub)}</text></g>`);
+    out.push(`<line x1="${x0 - 12}" y1="${yR}" x2="${x1 + 12}" y2="${yR}" stroke="${col('rail')}" stroke-width="2" stroke-linecap="round"/>`);
+    if (oa) for (const it of cItems) {
+      const st = usable ? (s.status[it.e.id] || 'omitted') : null;
+      const hi = sel && sel.t === 'c' && sel.id === it.e.id;
+      if (!st) out.push(`<circle cx="${it.x}" cy="${yR}" r="3.5" fill="${col('rail')}"/>`);
+      else if (st === 'omitted') out.push(`<circle cx="${it.x}" cy="${yR}" r="${hi ? 7 : 5}" fill="${col('bg')}" stroke="${col('om')}" stroke-width="2" stroke-dasharray="3 2.2"/>`);
+      else out.push(`<circle cx="${it.x}" cy="${yR}" r="${hi ? 6.5 : 4.5}" fill="${col(REL[st].c)}"/>`);
+    }
+    out.push(`<line x1="${x0 - 12}" y1="${yF}" x2="${x1 + 12}" y2="${yF}" stroke="${col('fl')}" stroke-width="5" stroke-linecap="round"/>`);
+    if (!fa) { out.push(`<text x="${(x0 + x1) / 2}" y="${yF + 30}" text-anchor="middle" font-size="13" fill="${col('mut')}">Analyse this fanfic in Sources to place its beats</text>`); return; }
+    const items = fa.events.map(e => ({ e, x: X(e.pos), r: rad(e) })); spread(items, x0, x1, 5);
+    const conns = [], stations = [], labels = [];
+    const lrow = [];
+    for (const it of items) {
+      const e = it.e; const b = usable ? al.beats[e.id] : null;
+      const rel = !usable ? 'unk' : (b && b.o && b.rel !== 'new' && cx[b.o] != null ? b.rel : 'new');
+      const on = sel && sel.t === 'f' && sel.fid === f.id && sel.id === e.id;
+      const linked = sel && sel.t === 'c' && b && b.o === sel.id && rel !== 'new';
+      const dim = dimOK && !on && !linked;
+      const op = dim ? .3 : 1;
+      if (rel === 'same' || rel === 'altered' || rel === 'inverted') {
+        const ox = cx[b.o], y1 = yF - it.r - 1, y2 = yR + 5, my = (y1 + y2) / 2;
+        const dash = rel === 'altered' ? ' stroke-dasharray="6 4"' : rel === 'inverted' ? ' stroke-dasharray="1.5 4.5"' : '';
+        conns.push(`<path d="M${it.x} ${y1} C${it.x} ${my} ${ox} ${my} ${ox} ${y2}" fill="none" stroke="${col(REL[rel].c)}" stroke-width="${on || linked ? 3.5 : 2.5}" stroke-linecap="round"${dash} opacity="${dim ? .18 : .95}"/>`);
+      }
+      const n = rel !== 'new' && rel !== 'unk' ? cx[b.o] != null ? canonNum(b.o) : '' : '';
+      const ring = `<circle class="ring" cx="${it.x}" cy="${yF}" r="${it.r + 5}" fill="none" stroke="${on || linked ? col('ink') : 'transparent'}" stroke-width="2"/><circle cx="${it.x}" cy="${yF}" r="${it.r + 6}" fill="transparent"/>`;
+      let shape;
+      if (rel === 'new') { const d = it.r + 2; shape = `<path d="M${it.x} ${yF - d} L${it.x + d} ${yF} L${it.x} ${yF + d} L${it.x - d} ${yF} Z" fill="${col('ink')}" stroke="${col('bg')}" stroke-width="2"/><text x="${it.x}" y="${yF + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${col('bg')}">+</text>`; }
+      else if (rel === 'unk') shape = `<circle cx="${it.x}" cy="${yF}" r="${it.r}" fill="${col('om')}" stroke="${col('bg')}" stroke-width="2"/>`;
+      else { const fillK = REL[rel].c; const txtK = { same: 'onsame', alt: 'onalt', inv: 'oninv' }[fillK]; shape = `<circle cx="${it.x}" cy="${yF}" r="${it.r}" fill="${col(fillK)}" stroke="${col('bg')}" stroke-width="2"/><text x="${it.x}" y="${yF + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${col(txtK)}">${n}</text>`; }
+      const aria = `${f.title} beat: ${e.title}. ${rel === 'new' ? 'New in fic' : rel === 'unk' ? '' : REL[rel].verb + ' canon beat ' + n}`;
+      stations.push(`<g class="st" data-k="f|${esc(f.id)}|${esc(e.id)}" tabindex="${exp ? -1 : 0}" role="button" aria-label="${esc(aria)}" opacity="${op}">${ring}${shape}</g>`);
+      if (rel === 'new' && e.weight === 'major' && !narrow) {
+        const txt = fitText(e.title, 140, 13, 600); const w = tw(txt, 13, 600) + 10; const c = clamp(it.x, x0 + w / 2 - 20, W - w / 2 - 2);
+        if (txt && lrow.every(([a, z]) => c + w / 2 < a || c - w / 2 > z)) { lrow.push([c - w / 2, c + w / 2]); labels.push(`<text x="${c}" y="${yF + it.r + 17}" text-anchor="middle" font-size="13" font-weight="600" fill="${col('ink')}" opacity="${op}"${halo}>${esc(txt)}</text>`); }
+      }
+    }
+    out.push(...conns, ...stations, ...labels);
+  });
+  if (exp) {
+    const ly = H - 26; let lx = 24;
+    const item = (draw, label) => { out.push(draw(lx), `<text x="${lx + 30}" y="${ly + 5}" font-size="13" fill="${PAL_EXP.mut}">${label}</text>`); lx += 30 + tw(label, 13, 400) + 22; };
+    item(x => `<circle cx="${x + 10}" cy="${ly}" r="8" fill="${PAL_EXP.same}"/>`, 'Same beat');
+    item(x => `<circle cx="${x + 10}" cy="${ly}" r="8" fill="${PAL_EXP.alt}"/>`, 'Altered (dashed link)');
+    item(x => `<circle cx="${x + 10}" cy="${ly}" r="8" fill="${PAL_EXP.inv}"/>`, 'Inverted (dotted link)');
+    item(x => `<path d="M${x + 10} ${ly - 9} L${x + 19} ${ly} L${x + 10} ${ly + 9} L${x + 1} ${ly} Z" fill="${PAL_EXP.ink}"/>`, 'New in fic');
+    item(x => `<circle cx="${x + 10}" cy="${ly}" r="6" fill="#fff" stroke="${PAL_EXP.om}" stroke-width="2" stroke-dasharray="3 2.2"/>`, 'Dropped canon beat');
+    item(x => `<circle cx="${x + 10}" cy="${ly}" r="8" fill="#fff" stroke="${PAL_EXP.ink}" stroke-width="3"/>`, 'Numbers = canon beat');
+  }
+  out.push('</svg>');
+  return { svg: out.join(''), W, H };
+}
+function drawMap() {
+  const wrap = $('#mapWrap'); const o = orig();
+  if (!o || !o.an) {
+    wrap.innerHTML = `<div class="empty-map"><p>${o ? `“${esc(o.title)}” has not been analysed yet. Map its beats to draw the timeline.` : 'This project has no original yet.'}</p>${o ? `<button class="btn pri" type="button" data-act="analyse" data-sid="${esc(o.id)}" data-eng="claude" ${aiState === 'ready' ? '' : 'disabled'}>Analyse with Claude</button> <button class="btn" type="button" data-act="analyse" data-sid="${esc(o.id)}" data-eng="quick">Quick analyse</button>` : ''}</div>`;
+    return;
+  }
+  const w = wrap.clientWidth || 900;
+  wrap.innerHTML = mapSVG(false, w - 2).svg;
+}
+
+/* ---------- detail strip ---------- */
+function pickDefault() {
+  const o = orig(); if (!o || !o.an || !o.an.events.length) return null;
+  let best = null, bestN = -1;
+  for (const e of o.an.events) {
+    let n = 0; for (const f of visFics()) { const s = SC[f.id]; if (s && s.status[e.id] !== 'same') n++; }
+    const k = n + (e.weight === 'major' ? 1.5 : 0);
+    if (k > bestN) { bestN = k; best = e; }
+  }
+  return { t: 'c', id: best.id, auto: true };
+}
+function validSel(s) {
+  if (!s) return false; const o = orig();
+  if (s.t === 'c') return !!(o && o.an && o.an.events.some(e => e.id === s.id));
+  const f = P.stories[s.fid]; return !!(f && f.an && f.an.events.some(e => e.id === s.id));
+}
+const charName = (an, id) => ((an.chars || []).find(c => c.id === id) || {}).name || id;
+const driversHtml = (an, e) => e.drivers && e.drivers.length ? `<p><b>Why:</b> ${e.drivers.map(d => `${esc(charName(an, d.c))} ${esc(d.why)}`).join('; ')}</p>` : '';
+const charsHtml = (an, e) => e.chars && e.chars.length ? `<div class="tags" style="margin-top:8px">${e.chars.map(c => `<span class="tag">${esc(charName(an, c))}</span>`).join('')}</div>` : '';
+function renderDetail() {
+  const box = $('#detail'); const o = orig();
+  if (!o || !o.an) { box.hidden = true; return; }
+  box.hidden = false;
+  if (!validSel(ui.sel)) ui.sel = pickDefault();
+  const sel = ui.sel; if (!sel) { box.innerHTML = '<p class="note">Select a station on the map to see its details.</p>'; return; }
+  if (sel.t === 'c') {
+    const i = o.an.events.findIndex(e => e.id === sel.id); const e = o.an.events[i];
+    const rows = visFics().map(f => {
+      const s = SC[f.id];
+      if (!s) return `<li><b>${esc(f.title)}</b> <span class="note">${f.an ? 'needs comparing again' : 'not analysed'}</span></li>`;
+      const st = s.status[e.id] || 'omitted';
+      if (st === 'omitted') return `<li>${relChip('omitted')} <b>${esc(f.title)}</b><div class="note">${esc(f.al.omitted[e.id] || 'No corresponding beat.')}</div></li>`;
+      const matches = f.an.events.filter(x => (f.al.beats[x.id] || {}).o === e.id);
+      return matches.map(fe => { const b = f.al.beats[fe.id]; return `<li><button type="button" data-goto="f|${esc(f.id)}|${esc(fe.id)}">${relChip(b.rel)} <b>${esc(f.title)}</b> · ${Math.round(fe.pos)}%: ${esc(fe.title)}<div class="note">${esc(b.note || fe.summary)}</div></button></li>`; }).join('');
+    }).join('');
+    box.innerHTML = `<div class="dhead"><span class="dnum">${i + 1}</span><div class="dtit"><h3>${esc(e.title)}</h3><p class="meta">Original · ${e.weight} beat · ${esc(e.fn)} · ${Math.round(e.pos)}% through</p></div><div class="dact"><button class="btn sm" type="button" data-act="editbeat" data-sid="${esc(o.id)}" data-eid="${esc(e.id)}">Edit beat</button><button class="btn sm" type="button" data-act="addbeat" data-sid="${esc(o.id)}" data-pos="${e.pos}">Add beat</button></div></div>
+    <div class="dgrid"><div><h4>What happens</h4><p>${esc(e.summary)}</p>${e.outcome ? `<p><b>Result:</b> ${esc(e.outcome)}</p>` : ''}${driversHtml(o.an, e)}${charsHtml(o.an, e)}</div>
+    <div><h4>In the fanfics</h4>${rows ? `<ul class="flist">${rows}</ul>` : '<p class="note">Add a fanfic to see how it treats this beat.</p>'}</div></div>`;
+  } else {
+    const f = P.stories[sel.fid]; const e = f.an.events.find(x => x.id === sel.id);
+    const b = f.al && !f.al.stale ? f.al.beats[e.id] : null;
+    const oe = b && b.o ? o.an.events.find(x => x.id === b.o) : null;
+    const rel = oe ? b.rel : b ? 'new' : null;
+    const right = !b ? '<p class="note">This fanfic needs comparing with the original before its beats can be matched.</p>'
+      : oe ? `<p>${relChip(rel)} canon beat ${canonNum(oe.id)}: <b>${esc(oe.title)}</b></p><p class="note">${esc(b.note)}</p><p style="margin-top:8px">${esc(oe.summary)}</p>${driversHtml(o.an, oe)}`
+        : `<p>${relChip('new')}</p><p class="note">${esc(b.note || 'No canon counterpart.')}</p>`;
+    const fillC = rel && rel !== 'new' ? REL[rel].c : 'ink';
+    box.innerHTML = `<div class="dhead"><span class="dnum f" style="background:var(--${fillC});color:var(--${fillC === 'alt' ? 'onalt' : fillC === 'ink' ? 'bg' : 'onsame'})">${oe ? canonNum(oe.id) : '+'}</span><div class="dtit"><h3>${esc(e.title)}</h3><p class="meta">${esc(f.title)} · ${e.weight} beat · ${esc(e.fn)} · ${Math.round(e.pos)}% through${oe ? ` (canon: ${Math.round(oe.pos)}%)` : ''}</p></div><div class="dact"><button class="btn sm" type="button" data-act="editbeat" data-sid="${esc(f.id)}" data-eid="${esc(e.id)}">Edit or rematch</button><button class="btn sm" type="button" data-act="addbeat" data-sid="${esc(f.id)}" data-pos="${e.pos}">Add beat</button></div></div>
+    <div class="dgrid"><div><h4>In “${esc(f.title)}”</h4><p>${esc(e.summary)}</p>${e.outcome ? `<p><b>Result:</b> ${esc(e.outcome)}</p>` : ''}${driversHtml(f.an, e)}${charsHtml(f.an, e)}</div><div><h4>Against the original</h4>${right}</div></div>`;
+  }
+}
+
+/* ---------- tabs ---------- */
+function renderTab() {
+  $$('#tabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === ui.tab)));
+  $('#tabBody').setAttribute('aria-labelledby', 't-' + ui.tab);
+  $('#tabBody').innerHTML = ({ scores: tabScores, matrix: tabMatrix, characters: tabChars, analysis: tabAnalysis, sources: tabSources }[ui.tab] || tabScores)();
+}
+const meter = (label, v, txt) => `<div class="mrow"><span>${label}</span><div class="mtrack"><i style="width:${clamp(v, 0, 1) * 100}%"></i></div><span class="n">${txt || pct(v)}</span></div>`;
+function tabScores() {
+  const fs = fics(); const o = orig();
+  if (!o || !o.an) return '<p class="lede">Analyse the original first; scores compare each fanfic against its beats.</p>';
+  if (!fs.length) return `<p class="lede">No fanfics yet. <button class="btn sm pri" type="button" data-act="addfic">Add a fanfic</button></p>`;
+  const rows = fs.map(f => {
+    const s = SC[f.id];
+    if (!s) return `<div class="srow"><div><h3>${esc(f.title)}</h3><p class="meta">${esc(f.author || '')}</p></div><div><p class="note">${f.an ? 'This fanfic needs comparing with the current original.' : 'Not analysed yet.'}</p><p style="margin-top:8px">${f.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(f.id)}">Compare again</button>` : `<button class="btn sm" type="button" data-act="analyse" data-sid="${esc(f.id)}" data-eng="${aiState === 'ready' ? 'claude' : 'quick'}">Analyse</button>`}</p></div></div>`;
+    const div = s.div ? `First departure: beat ${canonNum(s.div.id)}, “${esc(s.div.title)}” (${REL[s.divRel].label.toLowerCase()}) at ${Math.round(s.div.pos)}% of canon.` : 'No departure from canon beats.';
+    return `<div class="srow"><div><h3>${esc(f.title)}</h3><p class="meta">${esc(f.author || 'Unknown author')} · ${f.an.events.length} beats</p><div class="big">${pct(s.overall)}<small>similar overall</small></div><p class="note" style="margin-top:8px">${div}</p></div>
+    <div><div style="font-size:14px">Canon beats: ${s.counts.same} same, ${s.counts.altered} altered, ${s.counts.inverted} inverted, ${s.counts.omitted} dropped; ${s.counts.new} new beats added</div>${segBar(s, 'seg')}
+    <div class="meters">${meter('Beats kept (weighted)', s.retention)}${meter('Major beats kept', s.majT ? s.majK / s.majT : 0, `${s.majK}/${s.majT}`)}${meter('Order preserved', s.order)}${meter('Motivations', s.motives)}${meter('Characters', s.chars)}${meter('Invented beats', s.invention)}${meter('Pacing shift', clamp(s.drift / 50, 0, 1), Math.round(s.drift) + ' pts')}</div></div></div>`;
+  }).join('');
+  return `<div class="sec"><h2>How close each fanfic stays to the original</h2><p class="lede">Similarity weighs kept beats (major count double), their order, characters' motivations and traits, and how much is invented. Pacing shift is the average distance between where a beat falls in canon and in the fic.</p>${rows}</div>${howHtml()}`;
+}
+function howHtml() {
+  return `<details class="how"><summary>How the scores are worked out</summary>
+  <ul><li><b>Beats kept</b>: each canon beat scores 1 if a fic keeps it, 0.6 if altered, 0.3 if inverted, 0 if dropped; major beats count double.</li>
+  <li><b>Order preserved</b>: share of pairs of kept beats that appear in the same order as canon.</li>
+  <li><b>Motivations</b> and <b>Characters</b>: the motive and trait similarity of each canon character's counterpart (0 if absent), with protagonists and antagonists counting double.</li>
+  <li><b>Invented beats</b>: share of the fic's beats with no canon counterpart.</li>
+  <li><b>Similarity overall</b> = 40% beats kept + 10% order + 20% motivations + 15% characters + 15% (1 − invented).</li></ul>
+  <p>Beat matches come from Claude's reading of both stories, or from word and concept overlap in quick offline mode, which is approximate. Any match can be corrected with “Edit or rematch”.</p></details>`;
+}
+function tabMatrix() {
+  const o = orig(); if (!o || !o.an) return '<p class="lede">Analyse the original to build the matrix.</p>';
+  const fs = fics();
+  const head = `<tr><th class="n">#</th><th>Canon beat</th><th>Weight</th><th class="n">At</th>${fs.map(f => `<th>${esc(trunc(f.title, 28))}</th>`).join('')}</tr>`;
+  const body = o.an.events.map((e, i) => `<tr class="${e.weight === 'major' ? 'maj' : ''}"><td class="n">${i + 1}</td><td>${esc(e.title)}</td><td>${e.weight}</td><td class="n">${Math.round(e.pos)}%</td>${fs.map(f => {
+    const s = SC[f.id]; if (!s) return '<td class="note">n/a</td>';
+    const st = s.status[e.id] || 'omitted';
+    if (st === 'omitted') return `<td>${relChip('omitted')}</td>`;
+    const fe = f.an.events.find(x => x.id === s.best[e.id]);
+    return `<td>${relChip(st)} <span class="note" style="white-space:nowrap">at ${Math.round(fe.pos)}%</span></td>`;
+  }).join('')}</tr>`).join('');
+  const foot = `<tr><td></td><td><b>New beats in fic</b></td><td></td><td></td>${fs.map(f => { const s = SC[f.id]; if (!s) return '<td></td>'; const nb = f.an.events.filter(x => { const b = f.al.beats[x.id]; return !b || !b.o || b.rel === 'new'; }); return `<td><b>${nb.length}</b>${nb.length ? `<div class="note">${nb.map(x => esc(trunc(x.title, 34))).join('; ')}</div>` : ''}</td>`; }).join('')}</tr>
+  <tr><td></td><td><b>Similarity</b></td><td></td><td></td>${fs.map(f => `<td><b>${SC[f.id] ? pct(SC[f.id].overall) : 'n/a'}</b></td>`).join('')}</tr>`;
+  return `<div class="sec"><h2>Every canon beat, fic by fic</h2><p class="lede">Rows follow the original's beats in order; each column shows how a fanfic handles that beat and where it falls in the fic.</p><div class="scroll"><table class="tbl">${head}${body}${foot}</table></div></div>`;
+}
+function traitTags(kept, lost, added) {
+  return `<div class="tags">${kept.map(t => `<span class="tag">${esc(t)}</span>`).join('')}${lost.map(t => `<span class="tag lost">${esc(t)}</span>`).join('')}${added.map(t => `<span class="tag add">+ ${esc(t)}</span>`).join('')}</div>`;
+}
+const CST = { faithful: ['same', 'Faithful'], changed: ['alt', 'Changed'], absent: ['om', 'Absent'], new: ['ink', 'New'] };
+const statusChip = st => `<span class="rel ${st === 'absent' ? 'omitted' : st === 'new' ? 'new' : ''}" style="--c:var(--${CST[st][0]})"><i></i>${CST[st][1]}</span>`;
+function tabChars() {
+  const o = orig(); if (!o || !o.an) return '<p class="lede">Analyse the original to compare characters.</p>';
+  const fs = fics().filter(f => SC[f.id]);
+  const overview = fs.length ? `<div class="scroll"><table class="tbl"><tr><th>Canon character</th>${fs.map(f => `<th>${esc(trunc(f.title, 26))}</th>`).join('')}</tr>${o.an.chars.map(c => `<tr><td><b>${esc(c.name)}</b><div class="note">${esc(c.role)}</div></td>${fs.map(f => { const a = f.al.chars.find(x => x.o === c.id); if (!a) return '<td></td>'; const fc = a.f ? f.an.chars.find(x => x.id === a.f) : null; return `<td>${statusChip(a.status)}${fc && fc.name !== c.name ? `<div class="note">as ${esc(fc.name)}</div>` : ''}${a.f ? `<div class="note" style="white-space:nowrap">motive ${pct(a.motiveSim)} · traits ${pct(a.traitSim)}</div>` : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>` : '<p class="note">Analyse a fanfic to compare its characters.</p>';
+  const cur = fs.find(f => f.id === ui.fic) || fs[0];
+  let detail = '';
+  if (cur) {
+    const al = cur.al;
+    const cards = al.chars.map(a => {
+      const oc = a.o ? o.an.chars.find(c => c.id === a.o) : null, fc = a.f ? cur.an.chars.find(c => c.id === a.f) : null;
+      const side = (c, label, tags) => c ? `<div><div class="role">${label}</div><h4>${esc(c.name)} <span class="role">${esc(c.role)}</span></h4>${tags}<ul>${c.motives.map(m => `<li>${esc(m)}</li>`).join('') || '<li class="note">No motivation stated</li>'}</ul>${c.arc ? `<p class="note" style="margin-top:6px">${esc(c.arc)}</p>` : ''}</div>` : `<div><div class="role">${label}</div><p class="note" style="margin-top:6px">${label === 'Canon' ? 'Not in the original' : 'Does not appear'}</p></div>`;
+      const ocTags = oc ? traitTags(oc.traits, [], []) : '';
+      const kept = a.kept.length || a.lost.length || a.added.length ? a : { kept: [], lost: [], added: fc ? fc.traits : [] };
+      const fcTags = fc ? traitTags(kept.kept, kept.lost, kept.added) : '';
+      return `<div class="ccard"><div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center">${statusChip(a.status)}<b>${esc(oc ? oc.name : fc ? fc.name : '')}</b></div><div class="cc">${side(oc, 'Canon', ocTags)}${side(fc, 'In “' + trunc(cur.title, 30) + '”', fcTags)}</div>${a.o && a.f ? `<div class="cfoot"><span class="minim">Motives <span class="mtrack"><i style="width:${a.motiveSim * 100}%"></i></span> ${pct(a.motiveSim)}</span><span class="minim">Traits <span class="mtrack"><i style="width:${a.traitSim * 100}%"></i></span> ${pct(a.traitSim)}</span>${a.note ? `<span>${esc(a.note)}</span>` : ''}</div>` : a.note ? `<div class="cfoot"><span>${esc(a.note)}</span></div>` : ''}</div>`;
+    }).join('');
+    detail = `<div class="sec"><h2>Characters in “${esc(cur.title)}”</h2><div class="seg-ctl">${fs.map(f => `<button type="button" data-fic="${esc(f.id)}" aria-pressed="${f.id === cur.id}">${esc(trunc(f.title, 30))}</button>`).join('')}</div><p class="lede">Struck-through traits are canon traits the fic drops; outlined ones are new.</p><div class="cgrid">${cards}</div></div>`;
+  }
+  return `<div class="sec"><h2>Who survives the adaptation</h2><p class="lede">Each canon character's counterpart in every fanfic, including role swaps in alternate universes, with how closely their motivation and traits match.</p>${overview}</div>${detail}`;
+}
+const themeTags = (list, cls = '') => list && list.length ? `<span class="tags" style="display:inline-flex">${list.map(t => `<span class="tag ${cls}">${esc(t)}</span>`).join('')}</span>` : '<span class="note">none</span>';
+function tabAnalysis() {
+  const o = orig(); if (!o || !o.an) return '<p class="lede">Analyse the original to see its structure.</p>';
+  const an = o.an; const maj = an.events.filter(e => e.weight === 'major');
+  const fnCount = {}; an.events.forEach(e => fnCount[e.fn] = (fnCount[e.fn] || 0) + 1);
+  const canon = `<div class="sec"><h2>The original: ${esc(o.title)}</h2><div class="two"><div>${an.logline ? `<p class="logline">${esc(an.logline)}</p>` : ''}<p>${esc(an.summary)}</p><p style="margin-top:10px"><b>Themes:</b> ${themeTags(an.themes)}</p><p class="note" style="margin-top:10px">${an.events.length} beats (${maj.length} major), ${an.chars.length} characters. ${Object.entries(fnCount).map(([k, v]) => `${v} ${esc(k)}`).join(', ')}.</p></div>
+  <div><h4 style="font-size:15px;margin-bottom:4px">Major beats</h4><ol class="blist">${maj.map(e => `<li><b>${esc(e.title)}</b> <span class="note">${esc(e.fn)}, ${Math.round(e.pos)}%</span></li>`).join('')}</ol></div></div></div>`;
+  const blocks = fics().map(f => {
+    const s = SC[f.id];
+    if (!f.an) return `<div class="fblock"><h3 style="font-size:20px">${esc(f.title)}</h3><p class="note">Not analysed yet.</p></div>`;
+    const al = f.al;
+    return `<div class="fblock"><h3 style="font-size:20px">${esc(f.title)}${s ? ` <span class="note" style="font-weight:600">${pct(s.overall)} similar</span>` : ''}</h3><p class="meta">${esc(f.author || 'Unknown author')} · ${engineLabel(f)}</p>
+    <div class="two" style="margin-top:10px"><div>${f.an.logline ? `<p class="logline" style="font-size:18px">${esc(f.an.logline)}</p>` : ''}<p>${esc(verdictFor(f, s))}</p>${al && al.divergence ? `<p style="margin-top:8px"><b>Where it departs:</b> ${esc(al.divergence)}</p>` : s && s.div ? `<p style="margin-top:8px"><b>First departure:</b> beat ${canonNum(s.div.id)}, “${esc(s.div.title)}” (${REL[s.divRel].label.toLowerCase()}).</p>` : ''}</div>
+    <div>${al && !al.stale ? `<p><b>Themes kept:</b> ${themeTags(al.themes.shared)}</p><p style="margin-top:6px"><b>Dropped:</b> ${themeTags(al.themes.dropped, 'lost')}</p><p style="margin-top:6px"><b>Added:</b> ${themeTags(al.themes.added, 'add')}</p>` : '<p class="note">Compare with the original to see theme changes.</p>'}<p style="margin-top:10px">${esc(f.an.summary)}</p></div></div></div>`;
+  }).join('');
+  return canon + (blocks ? `<div class="sec"><h2>The fanfics against it</h2>${blocks}</div>` : '') + howHtml();
+}
+function engineLabel(s) {
+  if (!s.an) return 'not analysed';
+  const e = { claude: 'analysed with Claude', quick: 'quick offline analysis (approximate)', sample: 'example analysis written for this page' }[s.engine] || 'analysed';
+  return e + (s.analyzedAt && s.engine !== 'sample' ? ' ' + fmtWhen(s.analyzedAt) : '');
+}
+function tabSources() {
+  const o = orig();
+  const card = s => {
+    const isO = s.role === 'original';
+    const stale = !isO && s.an && (!s.al || s.al.stale) && o && o.an;
+    const edited = s.an && s.textEdited && s.analyzedAt && s.textEdited > s.analyzedAt;
+    return `<div class="src"><div><div class="note">${isO ? 'Original' : 'Fanfic'} · ${wordCount(s.text).toLocaleString()} words · ${engineLabel(s)}</div><h3>${esc(s.title)}${s.author ? ` <span class="note" style="font-weight:400">by ${esc(s.author)}</span>` : ''}</h3>${s.an ? `<p class="note">${s.an.events.length} beats, ${s.an.chars.length} characters</p>` : ''}${stale ? '<p class="warn">The original changed since this was compared. Compare again to refresh its matches.</p>' : ''}${edited ? '<p class="warn">The text was edited after the last analysis.</p>' : ''}</div>
+    <div class="acts"><button class="btn sm" type="button" data-act="edittext" data-sid="${esc(s.id)}">Edit text</button><button class="btn sm${s.an ? '' : ' pri'}" type="button" data-act="analyse" data-sid="${esc(s.id)}" data-eng="claude" ${aiState === 'ready' ? '' : 'disabled'}>${s.an ? 'Re-analyse' : 'Analyse'} with Claude</button><button class="btn sm" type="button" data-act="analyse" data-sid="${esc(s.id)}" data-eng="quick">Quick analyse</button>${!isO && s.an && o && o.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(s.id)}">Compare again</button>` : ''}${isO ? '' : `<button class="btn sm danger" type="button" data-act="removefic" data-sid="${esc(s.id)}">Remove</button>`}</div></div>`;
+  };
+  const aiNote = aiState === 'ready' ? 'Claude analysis runs on your own Claude account; the first run asks your permission.' : aiState === 'checking' ? 'Checking whether Claude is available here…' : 'Claude analysis is not available in this view, so only quick offline analysis can run. Open the page on claude.ai to use Claude.';
+  return `<div class="sec"><h2>Texts in this project</h2><p class="lede">${aiNote}</p>${o ? card(o) : ''}${fics().map(card).join('')}<p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn pri" type="button" data-act="addfic">Add fanfic</button><button class="btn" type="button" data-act="realignall" ${fics().some(f => f.an) && o && o.an ? '' : 'disabled'}>Compare all again</button><button class="btn danger" type="button" data-act="delproject">${P.sample ? 'Close example' : 'Delete project'}</button></p></div>`;
+}
+
+/* ================= jobs ================= */
+function errMsg(e) {
+  const c = e && e.code;
+  return ({
+    not_granted: 'Claude was not allowed for this page. Use quick analysis, or reload and allow it.',
+    sampling_disabled: 'Claude is not available on this account.',
+    rate_limited: 'Claude is busy or a usage limit was reached. Try again in a little while.',
+    prompt_too_large: 'That text is too long for one request. Try a shorter text or a summary.',
+    invalid_json: 'Claude\'s reply could not be read as data. Try again.',
+    refused: 'Claude declined to analyse this text.',
+    session_expired: 'Sign in to Claude again, then retry.',
+    empty_completion: 'Claude returned nothing. Try again with a shorter text.',
+    empty: 'No beats were found in that text.'
+  })[c] || ('Analysis failed' + (c ? ` (${c})` : '') + '. Try again.');
+}
+async function runJob(label, fn) {
+  if (job) { toast('An analysis is already running.'); return false; }
+  const ctl = new AbortController();
+  job = { ctl }; $('#jobL').textContent = label; $('#jobS').textContent = 'Starting…'; $('#job').hidden = false; $('#toast').hidden = true;
+  let ok = true;
+  try { await fn(ctl.signal, t => { $('#jobS').textContent = t; }); }
+  catch (e) {
+    ok = false;
+    if (e && (e.code === 'not_granted' || e.code === 'sampling_disabled')) { aiState = 'off'; }
+    if (!(e && e.code === 'cancelled')) toast(errMsg(e), true); else toast('Stopped.');
+  }
+  job = null; $('#job').hidden = true; render();
+  if (ok) toast(label.replace(/…$/, '') + ': done');
+  return ok;
+}
+function useClaude(eng) { return eng === 'claude' && AI && aiState === 'ready'; }
+async function analyse(sid, eng, deep) {
+  const p = P; const s = p.stories[sid]; if (!s) return;
+  if (!s.text.trim()) { toast('Add the story text first.', true); return; }
+  if (eng === 'claude' && !useClaude(eng)) { toast('Claude is not available here; using quick analysis.'); eng = 'quick'; }
+  await runJob(`Analysing “${trunc(s.title, 40)}”…`, async (signal, step) => {
+    const an = eng === 'claude' ? await aiExtract(s, signal, step, deep) : (step('Scanning sentences for events and names…'), quickExtract(s.text));
+    if (!an.events.length) throw { code: 'empty' };
+    if (P !== p || !p.stories[sid]) return;
+    pushUndo(); materialize();
+    s.an = an; s.engine = eng; s.analyzedAt = nowIso();
+    if (s.role === 'original') for (const id of p.ficIds) { const f = p.stories[id]; if (f && f.al) f.al.stale = true; }
+    ui.sel = null; queueSave(); render();
+    const o = p.stories[p.originalId];
+    const targets = s.role === 'original' ? p.ficIds.filter(id => p.stories[id] && p.stories[id].an) : [sid];
+    if (o && o.an) for (let i = 0; i < targets.length; i++) {
+      const f = p.stories[targets[i]];
+      step(`Comparing “${trunc(f.title, 30)}” with the original${targets.length > 1 ? ` (${i + 1} of ${targets.length})` : ''}…`);
+      f.al = eng === 'claude' ? await aiAlign(o, f, signal, deep) : quickAlign(o.an, f.an);
+      queueSave(); render();
+    }
+  });
+}
+async function realign(ids, eng) {
+  const p = P; const o = orig(); if (!o || !o.an) return;
+  const list = ids.map(id => p.stories[id]).filter(f => f && f.an);
+  if (!list.length) return;
+  if (eng === 'claude' && !useClaude(eng)) eng = 'quick';
+  await runJob(list.length > 1 ? 'Comparing all fanfics again…' : `Comparing “${trunc(list[0].title, 40)}”…`, async (signal, step) => {
+    pushUndo(); materialize();
+    for (let i = 0; i < list.length; i++) {
+      step(`Comparing “${trunc(list[i].title, 30)}” with the original${list.length > 1 ? ` (${i + 1} of ${list.length})` : ''}…`);
+      list[i].al = eng === 'claude' ? await aiAlign(o, list[i], signal) : quickAlign(o.an, list[i].an);
+      queueSave(); render();
+    }
+  });
+}
+
+/* ================= toast & tooltip ================= */
+let toastT = null;
+function toast(msg, err) { const t = $('#toast'); if (job) return; t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, err ? 6500 : 2800); }
+function tipFor(k) {
+  const [t, a, b] = k.split('|'); const o = orig();
+  if (t === 'c') { const i = o.an.events.findIndex(e => e.id === a); const e = o.an.events[i]; return `<b>${i + 1}. ${esc(e.title)}</b><span class="m">${e.weight} · ${esc(e.fn)} · ${Math.round(e.pos)}%</span><br>${esc(trunc(e.summary, 160))}`; }
+  const f = P.stories[a]; const e = f.an.events.find(x => x.id === b); const bt = f.al && !f.al.stale ? f.al.beats[e.id] : null;
+  const oe = bt && bt.o ? o.an.events.find(x => x.id === bt.o) : null;
+  return `<b>${esc(e.title)}</b><span class="m">${esc(trunc(f.title, 40))} · ${Math.round(e.pos)}%</span><br>${oe ? `${REL[bt.rel].verb} canon ${canonNum(oe.id)}: ${esc(oe.title)}` : bt ? 'New in fic' : 'Not compared yet'}${bt && bt.note ? `<br><span class="m">${esc(trunc(bt.note, 140))}</span>` : ''}`;
+}
+
+/* ================= dialogs ================= */
+function confirmBox(title, msg, yes = 'Confirm') {
+  return new Promise(res => { const d = $('#dlgConfirm'); $('#dcTitle').textContent = title; $('#dcMsg').textContent = msg; $('#dcYes').textContent = yes; d.returnValue = ''; d.onclose = () => res(d.returnValue === 'yes'); d.showModal(); });
+}
+function setDsTab(which) {
+  $$('#dsTabs .tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.dt === which)));
+  $('#dsPaste').hidden = which !== 'paste'; $('#dsOther').hidden = which !== 'other';
+  $('#dsSave').hidden = which !== 'paste'; $('#dsGo').hidden = which !== 'paste';
+  if (which === 'other') loadOtherList();
+}
+async function loadOtherList() {
+  const box = $('#dsOtherList'); box.innerHTML = '<p class="note">Loading…</p>';
+  const list = await otherFics();
+  box.innerHTML = list.length ? list.map((x, i) => `<label><input type="radio" name="dsOther" value="${i}"><span><b>${esc(x.title)}</b><br><span class="note">${esc(x.pname)}${x.author ? ' · ' + esc(x.author) : ''}${x.analysed ? '' : ' · not analysed'}</span></span><button class="btn sm pri" type="button" data-copy="${i}" style="margin-left:auto">Add</button></label>`).join('') : '<p class="note">No fanfics in your other projects yet.</p>';
+  box._list = list;
+}
+function updEngineUi() {
+  const c = $('#dsEngC'); const ready = aiState === 'ready';
+  c.disabled = !ready; $('#dsEngCl').textContent = ready ? 'Claude' : aiState === 'checking' ? 'Claude (checking…)' : 'Claude (not available here)';
+  if (!ready && c.checked) $('#dsEngQ').checked = true;
+  $('#dsDeep').disabled = !ready;
+  $('#dsEngNote').textContent = ready ? 'Claude reads for story function and motive. Long texts are read in parts.' : 'Quick analysis finds events and names by keywords; treat its matches as a starting point.';
+}
+function openStoryDlg(mode, sid) {
+  ui.dlg = { mode, sid };
+  const s = sid ? P.stories[sid] : null;
+  $('#dsTitle').textContent = { addfic: 'Add a fanfic', newproject: 'New comparison project', edit: `Edit “${trunc(s ? s.title : '', 40)}”` }[mode];
+  $('#dsNameRow').hidden = mode !== 'newproject';
+  $('#dsTitleLbl').textContent = mode === 'newproject' || (s && s.role === 'original') ? 'Original title' : 'Fanfic title';
+  $('#dsTabs').hidden = mode !== 'addfic';
+  $('#dsName').value = ''; $('#dsStoryTitle').value = s ? s.title : ''; $('#dsAuthor').value = s ? s.author : ''; $('#dsText').value = s ? s.text : '';
+  $('#dsGo').textContent = mode === 'edit' ? 'Save and re-analyse' : mode === 'newproject' ? 'Create and analyse' : 'Add and analyse';
+  $('#dsSave').textContent = mode === 'edit' ? 'Save' : mode === 'newproject' ? 'Create without analysing' : 'Add without analysing';
+  (aiState === 'ready' ? $('#dsEngC') : $('#dsEngQ')).checked = true; $('#dsDeep').checked = false;
+  updEngineUi(); updWc(); setDsTab('paste');
+  $('#dlgStory').showModal();
+  (mode === 'newproject' ? $('#dsName') : $('#dsStoryTitle')).focus();
+}
+const updWc = () => { const n = wordCount($('#dsText').value); $('#dsWc').textContent = `${n.toLocaleString()} words${n > 25000 ? ' · long texts are read by Claude in parts' : ''}`; };
+async function readFile(file) {
+  const t = await file.text();
+  if (/\.html?$/i.test(file.name) || /^\s*<(!doctype|html)/i.test(t)) {
+    const doc = new DOMParser().parseFromString(t, 'text/html');
+    doc.querySelectorAll('script,style,noscript').forEach(n => n.remove());
+    doc.querySelectorAll('p,div,br,h1,h2,h3,h4,li,blockquote').forEach(n => n.append('\n'));
+    return (doc.body ? doc.body.textContent : '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  return t;
+}
+async function loadIntoText(file) {
+  if (!file) return;
+  if (/\.(docx?|pdf|epub)$/i.test(file.name)) { toast('Save that file as plain text or HTML first, then load it.', true); return; }
+  try { $('#dsText').value = await readFile(file); if (!$('#dsStoryTitle').value) $('#dsStoryTitle').value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '); updWc(); } catch (e) { toast('Could not read that file.', true); }
+}
+async function submitStory(analyseNow) {
+  const d = ui.dlg; const title = $('#dsStoryTitle').value.trim(); const text = $('#dsText').value; const author = $('#dsAuthor').value.trim();
+  if (!title) { $('#dsStoryTitle').focus(); toast('Give it a title.', true); return; }
+  if (analyseNow && !text.trim()) { $('#dsText').focus(); toast('Paste or load the text to analyse.', true); return; }
+  if (job && analyseNow) { toast('Wait for the current analysis to finish.', true); return; }
+  const eng = $('#dsEngC').checked ? 'claude' : 'quick'; const deep = $('#dsDeep').checked;
+  $('#dlgStory').close();
+  let sid;
+  if (d.mode === 'newproject') {
+    if (job) { toast('Wait for the current analysis to finish.', true); return; }
+    sid = 's' + rid();
+    P = { id: 'p' + rid(), name: $('#dsName').value.trim() || `${title}: fanfic comparison`, created: nowIso(), updated: nowIso(), originalId: sid, ficIds: [], hidden: [], stories: { [sid]: { id: sid, role: 'original', title, author, text, engine: null, analyzedAt: null, an: null, al: null } } };
+    ui.undo = []; ui.sel = null; ui.fic = null; lsSet('cbm:last', P.id); queueSave(); render();
+  } else if (d.mode === 'addfic') {
+    sid = 's' + rid();
+    mutate(p => { p.stories[sid] = { id: sid, role: 'fanfic', title, author, text, engine: null, analyzedAt: null, an: null, al: null }; p.ficIds.push(sid); });
+    ui.fic = sid;
+  } else {
+    sid = d.sid; const s = P.stories[sid];
+    mutate(p => { const changed = s.text !== text; s.title = title; s.author = author; s.text = text; if (changed) s.textEdited = nowIso(); });
+  }
+  if (analyseNow) analyse(sid, eng, deep);
+}
+async function copyFromOther(i) {
+  const list = $('#dsOtherList')._list || []; const x = list[i]; if (!x) return;
+  $('#dlgStory').close();
+  const src = await fetchStory(x.pid, x.sid); if (!src) { toast('Could not load that fanfic.', true); return; }
+  const sid = 's' + rid(); const copy = JSON.parse(JSON.stringify({ ...src, text: '' })); copy.text = src.text; copy.id = sid; copy.role = 'fanfic'; copy.al = null;
+  mutate(p => { p.stories[sid] = copy; p.ficIds.push(sid); });
+  ui.fic = sid;
+  toast(`Added “${copy.title}”.`);
+  const o = orig();
+  if (copy.an && o && o.an) realign([sid], aiState === 'ready' && copy.engine !== 'quick' ? 'claude' : 'quick');
+}
+function openBeatDlg(sid, eid, pos) {
+  const s = P.stories[sid]; if (!s || !s.an) return;
+  const e = eid ? s.an.events.find(x => x.id === eid) : null;
+  ui.edit = { sid, eid: e ? e.id : null };
+  $('#dbTitle').textContent = e ? (s.role === 'original' ? 'Edit canon beat' : 'Edit or rematch beat') : 'Add a beat';
+  $('#dbLabel').value = e ? e.title : ''; $('#dbSum').value = e ? e.summary : ''; $('#dbWeight').value = e ? e.weight : 'minor';
+  const fns = [...new Set([...FNS, e ? e.fn : ''])].filter(Boolean);
+  $('#dbFn').innerHTML = fns.map(f => `<option${e && e.fn === f ? ' selected' : ''}>${esc(f)}</option>`).join('');
+  const p0 = e ? e.pos : clamp(Number(pos) + 2, 0, 100); $('#dbPos').value = Math.round(p0); $('#dbPosOut').textContent = Math.round(p0) + '%';
+  const o = orig(); const isFic = s.role === 'fanfic' && s.al && !s.al.stale && o && o.an;
+  $('#dbMatchBox').hidden = !isFic; $('#dbNoteRow').hidden = !isFic;
+  if (isFic) {
+    const b = e ? s.al.beats[e.id] : null;
+    $('#dbMatch').innerHTML = `<option value="">None: new in this fic</option>` + o.an.events.map((x, i) => `<option value="${esc(x.id)}"${b && b.o === x.id ? ' selected' : ''}>${i + 1}. ${esc(trunc(x.title, 50))}</option>`).join('');
+    $('#dbRel').value = b && b.o ? b.rel : 'same'; $('#dbNote').value = b ? b.note || '' : '';
+    $('#dbRel').disabled = !$('#dbMatch').value;
+  }
+  $('#dbDel').hidden = !e;
+  $('#dlgBeat').showModal(); $('#dbLabel').focus();
+}
+function fixOmitted(p, f) {
+  const o = p.stories[p.originalId]; if (!o || !o.an || !f.al) return;
+  const used = new Set(Object.values(f.al.beats).map(b => b.o).filter(Boolean));
+  for (const k of Object.keys(f.al.omitted)) if (used.has(k) || !o.an.events.some(e => e.id === k)) delete f.al.omitted[k];
+  for (const e of o.an.events) if (!used.has(e.id) && !(e.id in f.al.omitted)) f.al.omitted[e.id] = '';
+}
+function saveBeat() {
+  const { sid, eid } = ui.edit; const title = $('#dbLabel').value.trim(); if (!title) { $('#dbLabel').focus(); return; }
+  $('#dlgBeat').close();
+  let newId = eid;
+  mutate(p => {
+    const s = p.stories[sid]; let e = eid ? s.an.events.find(x => x.id === eid) : null;
+    if (!e) { newId = 'e' + rid().slice(0, 6); e = { id: newId, chars: [], drivers: [], outcome: '' }; s.an.events.push(e); }
+    e.title = title; e.summary = $('#dbSum').value.trim(); e.weight = $('#dbWeight').value; e.fn = $('#dbFn').value; e.pos = Number($('#dbPos').value);
+    s.an.events.sort((a, b) => a.pos - b.pos);
+    if (s.role === 'fanfic' && s.al && !s.al.stale) {
+      const o = $('#dbMatch').value || null; const prev = s.al.beats[e.id] || {};
+      s.al.beats[e.id] = o ? { o, rel: $('#dbRel').value, sim: prev.o === o ? prev.sim : .6, note: $('#dbNote').value.trim() } : { o: null, rel: 'new', sim: 0, note: $('#dbNote').value.trim() };
+      fixOmitted(p, s);
+    }
+    if (s.role === 'original') for (const id of p.ficIds) { const f = p.stories[id]; if (f && f.al && !f.al.stale) fixOmitted(p, f); }
+  });
+  ui.sel = { t: P.stories[sid].role === 'original' ? 'c' : 'f', fid: sid, id: newId }; render();
+}
+async function deleteBeat() {
+  const { sid, eid } = ui.edit; $('#dlgBeat').close();
+  mutate(p => {
+    const s = p.stories[sid]; s.an.events = s.an.events.filter(e => e.id !== eid);
+    if (s.role === 'original') { for (const id of p.ficIds) { const f = p.stories[id]; if (!f || !f.al || f.al.stale) continue; for (const b of Object.values(f.al.beats)) if (b.o === eid) { b.o = null; b.rel = 'new'; b.note = 'Its canon beat was deleted.'; } fixOmitted(p, f); } }
+    else if (s.al) { delete s.al.beats[eid]; fixOmitted(p, s); }
+  });
+  ui.sel = null; render(); toast('Beat deleted. Undo is above the map.');
+}
+
+/* ================= project actions ================= */
+async function openProject(id) {
+  if (job) { toast('Stop the running analysis before switching projects.', true); renderProjSel(); return; }
+  if (id === 'example') { P = makeSample(); }
+  else {
+    setStatus('connecting', 'Loading project…');
+    let p = null; try { p = await loadProject(id); } catch (e) { }
+    if (!p) { toast('Could not load that project.', true); renderProjSel(); setStatus('saved'); return; }
+    P = p; lsSet('cbm:last', id); setStatus('saved');
+  }
+  ui.undo = []; ui.sel = null; ui.fic = null; renderProjSel(); render();
+}
+async function deleteProject() {
+  if (P.sample) { const next = projList[0]; if (next) openProject(next.id); else toast('This is the example. Create a project with New project.'); return; }
+  const ok = await confirmBox('Delete this project?', `“${P.name}” and every text in it will be removed from ${store.kind === 'account' ? 'your account' : 'this browser'}. Save a project file first if you may want it back.`, 'Delete project');
+  if (!ok) return;
+  const id = P.id;
+  try { clearTimeout(saveTimer); await saveChain; await removeProject(id); } catch (e) { toast('Could not delete it.', true); return; }
+  projList = projList.filter(p => p.id !== id);
+  toast('Project deleted.');
+  if (projList[0]) openProject(projList[0].id); else { P = makeSample(); ui.undo = []; ui.sel = null; renderProjSel(); render(); }
+}
+async function importProject(file) {
+  let data; try { data = JSON.parse(await file.text()); } catch (e) { toast('That file is not a project file.', true); return; }
+  const raw = data && data.project;
+  if (!raw || data.format !== 'canon-beat-mapper' || !raw.stories || !raw.originalId) { toast('That file is not a Canon Beat Mapper project.', true); return; }
+  if (job) { toast('Wait for the current analysis to finish.', true); return; }
+  const p = hydrate(raw);
+  if (!p.id || p.id === 'example' || projList.some(x => x.id === p.id)) { p.id = 'p' + rid(); p.name = p.name + ' (imported)'; }
+  p.sample = false; p.updated = nowIso();
+  P = p; ui.undo = []; ui.sel = null; ui.fic = null; lsSet('cbm:last', p.id); queueSave(); render(); toast(`Opened “${p.name}”.`);
+}
+
+/* ================= exports ================= */
+function baseName() { return slug(P.name); }
+async function saveFile(filename, data, kind) {
+  if (DL) {
+    try { await DL.save({ filename, data }); toast('Saved ' + filename); return; }
+    catch (e) { if (e && e.code === 'declined') { toast('Download cancelled.'); return; } if (e && e.code === 'rate_limited') { toast('Another download is waiting. Try again in a moment.', true); return; } }
+  }
+  showOut(filename, data, kind);
+}
+function showOut(filename, data, kind) {
+  $('#doTitle').textContent = filename; const body = $('#doBody');
+  if (kind === 'png') {
+    const url = URL.createObjectURL(data);
+    body.innerHTML = `<img class="outimg" alt="Beat map image" src="${url}">`; $('#doNote').textContent = 'Downloads aren\'t available in this view. Right-click or long-press the image to save it.'; $('#doCopy').hidden = true;
+  } else {
+    body.innerHTML = '<textarea class="out" readonly></textarea>'; $('textarea', body).value = data; $('#doNote').textContent = 'Downloads aren\'t available in this view, so here is the file\'s content to copy.'; $('#doCopy').hidden = false;
+  }
+  $('#dlgOut').showModal();
+}
+function exportSvg() { const { svg, W, H } = mapSVG(true, 1280); return { svg, W, H }; }
+async function svgToPng(svg, w, h) {
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+  const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2;
+  const g = c.getContext('2d'); g.scale(2, 2); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function buildCsv() {
+  const o = orig(); if (!o || !o.an) return 'No analysis yet';
+  const fs = fics(); const rows = [];
+  rows.push(['#', 'Canon beat', 'Weight', 'Function', 'Canon position %', ...fs.flatMap(f => [`${f.title}: relation`, `${f.title}: position %`, `${f.title}: beat`, `${f.title}: note`])]);
+  o.an.events.forEach((e, i) => rows.push([i + 1, e.title, e.weight, e.fn, Math.round(e.pos), ...fs.flatMap(f => {
+    const s = SC[f.id]; if (!s) return ['not compared', '', '', ''];
+    const st = s.status[e.id] || 'omitted'; if (st === 'omitted') return ['dropped', '', '', f.al.omitted[e.id] || ''];
+    const fe = f.an.events.find(x => x.id === s.best[e.id]); const b = f.al.beats[fe.id];
+    return [st, Math.round(fe.pos), fe.title, b.note || ''];
+  })]));
+  for (const f of fs) { const s = SC[f.id]; if (!s) continue; for (const e of f.an.events) { const b = f.al.beats[e.id]; if (!b || !b.o || b.rel === 'new') rows.push(['', '', '', '', '', ...fs.flatMap(g => g === f ? ['new', Math.round(e.pos), e.title, b ? b.note : ''] : ['', '', '', ''])]); } }
+  rows.push([]); rows.push(['', 'Similarity', '', '', '', ...fs.flatMap(f => [SC[f.id] ? pct(SC[f.id].overall) : '', '', '', ''])]);
+  return rows.map(r => r.map(csvCell).join(',')).join('\n');
+}
+function buildMd() {
+  const o = orig(); const fs = fics(); const L = [];
+  L.push(`# ${P.name}`, '', `Beat comparison exported ${new Date().toLocaleDateString()} from Canon Beat Mapper.`, '', `**Finding:** ${finding()}`, '');
+  if (!o || !o.an) return L.join('\n');
+  L.push('## Scores', '', '| Fanfic | Similarity | Same | Altered | Inverted | Dropped | New | Order | Motives | Characters | First departure |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|');
+  for (const f of fs) { const s = SC[f.id]; L.push(s ? `| ${f.title} | ${pct(s.overall)} | ${s.counts.same} | ${s.counts.altered} | ${s.counts.inverted} | ${s.counts.omitted} | ${s.counts.new} | ${pct(s.order)} | ${pct(s.motives)} | ${pct(s.chars)} | ${s.div ? `${canonNum(s.div.id)}. ${s.div.title}` : 'none'} |` : `| ${f.title} | not compared | | | | | | | | | |`); }
+  L.push('', `## Original: ${o.title}${o.author ? ` (${o.author})` : ''}`, '');
+  if (o.an.logline) L.push(`*${o.an.logline}*`, '');
+  L.push(o.an.summary, '', `Themes: ${o.an.themes.join(', ')}`, '', '### Beats', '');
+  o.an.events.forEach((e, i) => L.push(`${i + 1}. **${e.title}** (${e.weight}, ${e.fn}, ${Math.round(e.pos)}%): ${e.summary}`));
+  L.push('', '### Characters', '');
+  for (const c of o.an.chars) L.push(`- **${c.name}** (${c.role}): ${c.traits.join(', ')}. Wants ${c.motives.join('; ') || 'n/a'}.`);
+  for (const f of fs) {
+    const s = SC[f.id];
+    L.push('', `## Fanfic: ${f.title}${f.author ? ` by ${f.author}` : ''}`, '');
+    if (!s) { L.push('Not compared with the original yet.'); continue; }
+    L.push(`**${pct(s.overall)} similar.** ${verdictFor(f, s)}`, '');
+    if (f.al.divergence) L.push(`**Where it departs:** ${f.al.divergence}`, '');
+    L.push('| # | Canon beat | In this fic | Relation | Note |', '|---:|---|---|---|---|');
+    o.an.events.forEach((e, i) => { const st = s.status[e.id] || 'omitted'; const fe = st !== 'omitted' ? f.an.events.find(x => x.id === s.best[e.id]) : null; const note = fe ? f.al.beats[fe.id].note : f.al.omitted[e.id]; L.push(`| ${i + 1} | ${e.title} | ${fe ? `${fe.title} (${Math.round(fe.pos)}%)` : '—'} | ${REL[st].label} | ${(note || '').replace(/\|/g, '/')} |`); });
+    const nb = f.an.events.filter(e => { const b = f.al.beats[e.id]; return !b || !b.o || b.rel === 'new'; });
+    if (nb.length) { L.push('', '**Beats the fic adds:**', ''); nb.forEach(e => L.push(`- ${e.title} (${Math.round(e.pos)}%): ${e.summary}`)); }
+    L.push('', '**Characters:**', '');
+    for (const a of f.al.chars) { const oc = a.o ? o.an.chars.find(c => c.id === a.o) : null, fc = a.f ? f.an.chars.find(c => c.id === a.f) : null; L.push(`- ${oc ? oc.name : '(new)'}${fc && (!oc || fc.name !== oc.name) ? ` → ${fc.name}` : ''}: ${CST[a.status][1]}${a.o && a.f ? ` (motives ${pct(a.motiveSim)}, traits ${pct(a.traitSim)})` : ''}${a.note ? '. ' + a.note : ''}`); }
+    L.push('', `Themes kept: ${f.al.themes.shared.join(', ') || 'none'}. Dropped: ${f.al.themes.dropped.join(', ') || 'none'}. Added: ${f.al.themes.added.join(', ') || 'none'}.`);
+  }
+  L.push('', '## Method', '', 'Similarity = 40% beats kept (same 1, altered 0.6, inverted 0.3, major beats double) + 10% order preserved + 20% motivation match + 15% character match + 15% (1 − share of invented beats).');
+  return L.join('\n');
+}
+function buildHtml() {
+  const md = buildMd(); const { svg } = exportSvg();
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+  const lines = md.split('\n'); const out = []; let inTable = false, inList = '';
+  const close = () => { if (inTable) { out.push('</table>'); inTable = false; } if (inList) { out.push(`</${inList}>`); inList = ''; } };
+  for (const ln of lines) {
+    if (/^\|/.test(ln)) { if (/^\|[-:|]+\|$/.test(ln)) continue; const cells = ln.slice(1, -1).split('|').map(c => c.trim()); if (!inTable) { close(); out.push('<table>'); inTable = true; out.push('<tr>' + cells.map(c => `<th>${inline(c)}</th>`).join('') + '</tr>'); } else out.push('<tr>' + cells.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>'); continue; }
+    const li = /^(\d+)\. (.*)$/.exec(ln) || null, ul = /^- (.*)$/.exec(ln);
+    if (li) { if (inList !== 'ol') { close(); out.push('<ol>'); inList = 'ol'; } out.push(`<li>${inline(li[2])}</li>`); continue; }
+    if (ul) { if (inList !== 'ul') { close(); out.push('<ul>'); inList = 'ul'; } out.push(`<li>${inline(ul[1])}</li>`); continue; }
+    close();
+    if (/^# /.test(ln)) { out.push(`<h1>${inline(ln.slice(2))}</h1>`); continue; }
+    if (/^## Scores/.test(ln)) { out.push(`<figure>${svg}</figure><h2>Scores</h2>`); continue; }
+    if (/^## /.test(ln)) { out.push(`<h2>${inline(ln.slice(3))}</h2>`); continue; }
+    if (/^### /.test(ln)) { out.push(`<h3>${inline(ln.slice(4))}</h3>`); continue; }
+    if (ln.trim()) out.push(`<p>${inline(ln)}</p>`);
+  }
+  close();
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(P.name)}</title><style>body{font:16px/1.55 Overpass,Arial,sans-serif;color:#121418;max-width:1100px;margin:32px auto;padding:0 20px}h1{font-size:34px;line-height:1.1}h2{margin-top:36px;border-top:2px solid #121418;padding-top:12px}figure{margin:20px 0;overflow-x:auto}figure svg{max-width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border-bottom:1px solid #e4e6ea;padding:6px 8px;text-align:left;vertical-align:top}th{color:#5a606a}@media print{h2{break-before:auto}figure{break-inside:avoid}}</style></head><body>${out.join('\n')}</body></html>`;
+}
+async function doExport(kind) {
+  $('#dlgExport').close();
+  const o = orig();
+  if (kind !== 'json' && (!o || !o.an)) { toast('Analyse the original first.', true); return; }
+  try {
+    if (kind === 'png') { const { svg, W, H } = exportSvg(); const blob = await svgToPng(svg, W, H); await saveFile(baseName() + '-beat-map.png', blob, 'png'); }
+    else if (kind === 'svg') await saveFile(baseName() + '-beat-map.svg', exportSvg().svg);
+    else if (kind === 'html') await saveFile(baseName() + '-report.html', buildHtml());
+    else if (kind === 'md') await saveFile(baseName() + '-report.md', buildMd());
+    else if (kind === 'csv') await saveFile(baseName() + '-beat-matrix.csv', buildCsv());
+    else if (kind === 'json') await saveFile(baseName() + '.json', JSON.stringify({ format: 'canon-beat-mapper', version: 1, exported: nowIso(), project: serialize(P) }, null, 1));
+  } catch (e) { toast('Export failed.', true); }
+}
+
+/* ================= events ================= */
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('button,[data-k],[data-lane],[data-tile]'); if (!t) return;
+  if (t.dataset.k) { const [k, a, b] = t.dataset.k.split('|'); ui.sel = k === 'c' ? { t: 'c', id: a } : { t: 'f', fid: a, id: b }; if (k === 'f') ui.fic = a; $('#tip').hidden = true; drawMap(); renderDetail(); return; }
+  if (t.dataset.lane) { ui.fic = t.dataset.lane; render(); return; }
+  if (t.dataset.tile) { ui.fic = t.dataset.tile; ui.tab = 'scores'; render(); $('#tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (t.dataset.goto) { const [, a, b] = t.dataset.goto.split('|'); ui.sel = { t: 'f', fid: a, id: b }; ui.fic = a; drawMap(); renderDetail(); return; }
+  if (t.dataset.laneToggle) { const id = t.dataset.laneToggle; mutate(p => { p.hidden = p.hidden || []; p.hidden = p.hidden.includes(id) ? p.hidden.filter(x => x !== id) : [...p.hidden, id]; }, { undo: false }); return; }
+  if (t.dataset.tab && t.closest('#tabs')) { ui.tab = t.dataset.tab; try { history.replaceState(null, '', '#' + ui.tab); } catch (e) { } renderTab(); return; }
+  if (t.dataset.fic) { ui.fic = t.dataset.fic; render(); return; }
+  if (t.dataset.dt) { setDsTab(t.dataset.dt); return; }
+  if (t.dataset.copy) { ev.preventDefault(); copyFromOther(Number(t.dataset.copy)); return; }
+  if (t.dataset.x) { doExport(t.dataset.x); return; }
+  const act = t.dataset.act; if (!act) return;
+  const sid = t.dataset.sid;
+  if (act === 'addfic') { if (!orig()) return; openStoryDlg('addfic'); }
+  else if (act === 'analyse') analyse(sid, t.dataset.eng);
+  else if (act === 'realign') realign([sid], P.stories[sid] && P.stories[sid].engine === 'quick' ? 'quick' : 'claude');
+  else if (act === 'realignall') realign(P.ficIds, (orig() || {}).engine === 'quick' ? 'quick' : 'claude');
+  else if (act === 'edittext') openStoryDlg('edit', sid);
+  else if (act === 'removefic') { const f = P.stories[sid]; if (await confirmBox('Remove this fanfic?', `“${f.title}” and its analysis will be removed from this project. You can undo straight after.`, 'Remove')) { mutate(p => { p.ficIds = p.ficIds.filter(x => x !== sid); delete p.stories[sid]; }); toast('Removed. Undo is above the map.'); } }
+  else if (act === 'delproject') deleteProject();
+  else if (act === 'editbeat') openBeatDlg(sid, t.dataset.eid);
+  else if (act === 'addbeat') openBeatDlg(sid, null, t.dataset.pos);
+});
+$('#mapWrap').addEventListener('keydown', ev => { const g = ev.target.closest && ev.target.closest('[data-k]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); setTimeout(() => { const n = $(`#mapWrap [data-k="${CSS.escape(g.dataset.k)}"]`); if (n) n.focus(); }, 0); } });
+$('#mapWrap').addEventListener('pointermove', ev => {
+  const g = ev.target.closest && ev.target.closest('[data-k]'); const tip = $('#tip');
+  if (!g || ev.pointerType === 'touch') { tip.hidden = true; return; }
+  tip.innerHTML = tipFor(g.dataset.k); tip.hidden = false;
+  const r = tip.getBoundingClientRect(); let x = ev.clientX + 14, y = ev.clientY + 16;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 12;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+$('#mapWrap').addEventListener('pointerleave', () => { $('#tip').hidden = true; });
+$('#projSel').addEventListener('change', e => openProject(e.target.value));
+$('#pname').addEventListener('change', e => { const v = e.target.value.trim(); if (!v || v === P.name) { e.target.value = P.name; return; } mutate(p => { p.name = v; }); });
+$('#pname').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+$('#pname').addEventListener('input', fitName);
+$('#bNew').addEventListener('click', () => openStoryDlg('newproject'));
+$('#bAddFic').addEventListener('click', () => openStoryDlg('addfic'));
+$('#bUndo').addEventListener('click', undo);
+$('#bOpen').addEventListener('click', () => $('#openFile').click());
+$('#openFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importProject(f); });
+$('#bSave').addEventListener('click', () => doExport('json'));
+$('#bExport').addEventListener('click', () => $('#dlgExport').showModal());
+$('#jobStop').addEventListener('click', () => job && job.ctl.abort());
+$('#dsLoad').addEventListener('click', () => $('#dsFile').click());
+$('#dsFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadIntoText(f); });
+$('#dsText').addEventListener('input', updWc);
+$('#dsText').addEventListener('dragover', e => e.preventDefault());
+$('#dsText').addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) { e.preventDefault(); loadIntoText(f); } });
+$('#dsSave').addEventListener('click', () => submitStory(false));
+$('#dsGo').addEventListener('click', () => submitStory(true));
+$('#fStory').addEventListener('submit', e => { if (e.submitter && e.submitter.value === 'cancel') return; e.preventDefault(); });
+$('#fBeat').addEventListener('submit', e => { if (e.submitter && e.submitter.value === 'cancel') return; e.preventDefault(); saveBeat(); });
+$('#dbOk').addEventListener('click', saveBeat);
+$('#dbDel').addEventListener('click', deleteBeat);
+$('#dbPos').addEventListener('input', e => $('#dbPosOut').textContent = e.target.value + '%');
+$('#dbMatch').addEventListener('change', e => { $('#dbRel').disabled = !e.target.value; });
+$('#doCopy').addEventListener('click', async () => { const ta = $('#doBody textarea'); if (!ta) return; try { await navigator.clipboard.writeText(ta.value); toast('Copied.'); } catch (e) { ta.select(); toast('Select all and copy.', true); } });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); undo(); } });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['scores', 'matrix', 'characters', 'analysis', 'sources'].includes(h) && h !== ui.tab) { ui.tab = h; renderTab(); } });
+let lastW = 0;
+const ro = new ResizeObserver(() => { const w = $('#mapWrap').clientWidth; if (P && Math.abs(w - lastW) > 4) { lastW = w; drawMap(); } });
+ro.observe($('#mapWrap'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (P) drawMap(); });
+
+/* ================= boot ================= */
+async function start(hot) {
+  const h = location.hash.slice(1); if (['scores', 'matrix', 'characters', 'analysis', 'sources'].includes(h)) ui.tab = h;
+  if (hot && hot.tab) ui.tab = hot.tab;
+  P = makeSample(); renderProjSel(); render();
+  const cl = window.claude;
+  if (cl && cl.use) {
+    cl.use('sample').then(f => { AI = f || null; aiState = f ? 'ready' : 'off'; render(); updEngineUi(); }).catch(() => { aiState = 'off'; render(); });
+    cl.use('downloads').then(d => { DL = d || null; }).catch(() => { });
+  } else { aiState = 'off'; }
+  await initStore();
+  const list = await listProjects();
+  if (statusState === 'connecting') setStatus(P.sample ? 'sample' : 'saved');
+  const want = (hot && hot.pid) || lsGet('cbm:last');
+  if (P.sample && list.length) await openProject(list.some(p => p.id === want) ? want : list[0].id);
+  else render();
+  if (cl && cl.hot && cl.hot.snapshot) cl.hot.snapshot(() => ({ pid: P && !P.sample ? P.id : null, tab: ui.tab }));
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
