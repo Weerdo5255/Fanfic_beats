@@ -266,7 +266,8 @@ class HttpError extends Error {
 }
 /** An error reported to the page as an NDJSON {type:"error"} line. */
 class LlmError extends Error {
-  constructor(code, message) { super(message); this.code = code; }
+  // status: the provider's HTTP status, if any; the page does not retry 4xx errors (other than 408/409)
+  constructor(code, message, status) { super(message); this.code = code; if (status) this.status = status; }
 }
 const bad = msg => { throw new HttpError(400, 'bad_request', msg); };
 const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -401,8 +402,11 @@ function openStream(req, res) {
   activeJobs.add(ac);
   let finished = false, lastWrite = Date.now(), lastProgress = 0, phase = null, chars = 0;
   // The page went away (tab closed, fetch aborted): stop the upstream call.
-  res.on('close', () => { if (!finished) ac.abort(); });
-  if (req.socket.destroyed || res.destroyed) ac.abort(); // it went away before this listener was attached
+  const gone = () => { if (!finished) ac.abort(); };
+  res.on('close', gone);
+  // A pipelined request's response is not attached to the socket yet, and on Node 20/22 it gets no 'close' of its own
+  req.socket.on('close', gone);
+  if (req.socket.destroyed || res.destroyed) ac.abort(); // it went away before these listeners were attached
 
   const send = obj => {
     if (finished || res.destroyed || res.writableEnded) return;
@@ -429,6 +433,7 @@ function openStream(req, res) {
     retry: (attempt, waitMs, message) => { if (chars === 0) send({ type: 'retry', attempt, waitMs: Math.round(waitMs), message }); },
     end: () => {
       finished = true;
+      req.socket.off('close', gone);   // keep-alive sockets serve many requests
       clearInterval(ping);
       activeJobs.delete(ac);
       if (!res.writableEnded) res.end();
@@ -517,8 +522,8 @@ function anthropicError(e, a, model) {
       ? `Can't reach the Claude API at ${a.baseUrl}. Check ANTHROPIC_BASE_URL and your connection.`
       : "Can't reach the Claude API. Check your internet connection.");
   }
-  if (e instanceof PaymentRequiredError) return new LlmError('api_error', `The Claude API reports a billing problem (HTTP 402): ${detail}`);
-  if (e instanceof APIError) return new LlmError('api_error', `The Claude API returned an error${status ? ` (HTTP ${status})` : ''}: ${detail}`);
+  if (e instanceof PaymentRequiredError) return new LlmError('api_error', `The Claude API reports a billing problem (HTTP 402): ${detail}`, 402);
+  if (e instanceof APIError) return new LlmError('api_error', `The Claude API returned an error${status ? ` (HTTP ${status})` : ''}: ${detail}`, status);
   return new LlmError('api_error', `The Claude API call failed: ${detail}`);
 }
 
@@ -607,7 +612,7 @@ function ollamaHttpError(status, detail, o, model) {
   if (status === 400) return new LlmError('bad_request', `Ollama rejected the request: ${detail || 'HTTP 400'}`);
   if (status === 429) return new LlmError('rate_limited', 'Ollama is limiting requests. Wait a little and try again.');
   if (status === 503) return new LlmError('overloaded', 'Ollama is busy with other requests. Try again shortly, or lower OLLAMA_CONCURRENCY.');
-  return new LlmError('api_error', `Ollama at ${o.host} answered HTTP ${status}${detail ? `: ${detail}` : ''}.`);
+  return new LlmError('api_error', `Ollama at ${o.host} answered HTTP ${status}${detail ? `: ${detail}` : ''}.`, status);
 }
 
 /** GET a JSON endpoint of Ollama with a timeout. */
@@ -844,7 +849,7 @@ async function handleLlm(req, res) {
   } catch (e) {
     const err = e instanceof LlmError ? e : new LlmError('api_error', `Unexpected error: ${e && e.message ? e.message : e}`);
     if (!(e instanceof LlmError)) console.error(e);
-    out.send({ type: 'error', code: err.code, message: err.message });
+    out.send({ type: 'error', code: err.code, message: err.message, ...(err.status ? { status: err.status } : {}) });
   } finally {
     out.end();
   }
