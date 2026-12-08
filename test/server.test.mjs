@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { bumpEffort, formatEnvValue, normalizeOllamaHost, parseEnv, updateEnvText } from '../server.mjs';
+import { bumpEffort, fitEffort, formatEnvValue, normalizeOllamaHost, parseEnv, updateEnvText } from '../server.mjs';
 import { fakeReply } from './fake-llm.mjs';
 import { startMockAnthropic } from './mock-anthropic.mjs';
 import { startMockOllama } from './mock-ollama.mjs';
@@ -172,6 +172,12 @@ test('helpers: Ollama host normalisation and effort bump', () => {
   assert.equal(normalizeOllamaHost('myhost:8080'), 'http://myhost:8080');
   assert.equal(normalizeOllamaHost('https://ollama.com/'), 'https://ollama.com');
   assert.deepEqual(['low', 'medium', 'high', 'xhigh', 'max'].map(bumpEffort), ['medium', 'high', 'xhigh', 'max', 'max']);
+  const noX = { supported: true, low: { supported: true }, medium: { supported: true }, high: { supported: true }, xhigh: null, max: { supported: true } };
+  assert.equal(fitEffort('xhigh', noX), 'high');        // steps down to a level the model accepts
+  assert.equal(fitEffort('max', noX), 'max');
+  assert.equal(fitEffort('high', { supported: false }), '');   // the model takes no effort
+  assert.equal(fitEffort('xhigh', null), 'xhigh');      // unknown: sent as asked
+  assert.equal(fitEffort('', noX), '');
 });
 
 test('fake LLM: parts, consolidation, alignment and windowed beats', () => {
@@ -285,7 +291,7 @@ test('GET /api/models and POST /api/test', async () => {
   assert.deepEqual(ot.json.models, ['mock-llm:1b', 'mock-llm:8b']);
   const at = await post('/api/test', { provider: 'anthropic' });
   assert.equal(at.json.ok, true, at.json.message);
-  assert.deepEqual(at.json.models, ['claude-opus-5-5']);
+  assert.deepEqual(at.json.models, []);   // the probe reads one model only; the page keeps the full list from /api/models
   assert.ok(!at.text.includes(KEY));
 });
 
@@ -374,6 +380,12 @@ test('/api/llm with Anthropic: schema, effort, server-side fallback; deep bumps 
   assert.deepEqual(JSON.parse(deep.last.text), { ok: true });
   assert.equal(claude.last().body.output_config.effort, 'xhigh');
   assert.equal(claude.last().body.output_config.format, undefined);
+
+  // Effort is fitted to what the model accepts: no xhigh on this one, and none at all on the next.
+  assert.equal((await llm(srv.port, { provider: 'anthropic', prompt: 'hello', deep: true, model: 'claude-sonnet-4-6' }).done).last.type, 'done');
+  assert.equal(claude.last().body.output_config.effort, 'high');
+  assert.equal((await llm(srv.port, { provider: 'anthropic', prompt: 'hello', model: 'claude-haiku-4-5' }).done).last.type, 'done');
+  assert.equal((claude.last().body.output_config || {}).effort, undefined);
 
   // A model outside the fallback list goes through the regular endpoint.
   const plain = await llm(srv.port, { provider: 'anthropic', prompt: 'hello', model: 'claude-haiku-5-5' }).done;

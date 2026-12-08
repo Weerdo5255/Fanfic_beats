@@ -45,6 +45,20 @@ export function startMockAnthropic({ port = 0, delayMs = 0, host = '127.0.0.1' }
         has_more: false, first_id: 'claude-opus-5-5', last_id: 'claude-opus-5-5',
       }));
     }
+    // a few models' effort capabilities, as the Models API reports them; others answer 404 like an unknown id
+    const one = /^\/v1\/models\/([^/]+)$/.exec(url.pathname);
+    if (req.method === 'GET' && one) {
+      if (!authed(req)) return sendError(res, 401, 'invalid x-api-key');
+      const lvl = (...on) => Object.fromEntries(['low', 'medium', 'high', 'xhigh', 'max'].map(k => [k, on.includes(k) ? { supported: true } : (k === 'xhigh' ? null : { supported: false })]));
+      const caps = {
+        'claude-opus-5-5': { supported: true, ...lvl('low', 'medium', 'high', 'xhigh', 'max') },
+        'claude-sonnet-4-6': { supported: true, ...lvl('low', 'medium', 'high', 'max') },
+        'claude-haiku-4-5': { supported: false, ...lvl() },
+      }[decodeURIComponent(one[1])];
+      if (!caps) return sendError(res, 404, `model: ${one[1]}`);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ type: 'model', id: one[1], display_name: one[1], created_at: '2026-01-01T00:00:00Z', capabilities: { effort: caps } }));
+    }
     if (req.method === 'POST' && url.pathname === '/v1/messages') {
       let raw = '';
       req.setEncoding('utf8');

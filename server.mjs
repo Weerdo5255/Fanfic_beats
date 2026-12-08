@@ -64,7 +64,9 @@ const KNOWN_KEYS = Object.keys(DEFAULTS);
 
 // Known keys set in the real shell environment at startup. They win over the
 // .env file and are reported as "overridden". An empty value counts as unset.
-const SHELL_ENV = Object.fromEntries(KNOWN_KEYS.filter(k => process.env[k]).map(k => [k, process.env[k]]));
+// HOST and PORT are left out: shells and other tools often set them for something else (tcsh exports HOST as the
+// machine's name), which would silently move the server onto the network or another port. Use .env or --host/--port.
+const SHELL_ENV = Object.fromEntries(KNOWN_KEYS.filter(k => k !== 'HOST' && k !== 'PORT' && process.env[k]).map(k => [k, process.env[k]]));
 
 /* ============================== .env files ============================== */
 
@@ -158,14 +160,15 @@ const state = {
   started: false,
 };
 
-const intIn = (v, lo, hi, dflt) => { const n = Number(String(v).trim()); return Number.isInteger(n) && n >= lo && n <= hi ? n : dflt; };
+// an empty value means the default, not 0
+const intIn = (v, lo, hi, dflt) => { const t = String(v).trim(); const n = t === '' ? NaN : Number(t); return Number.isInteger(n) && n >= lo && n <= hi ? n : dflt; };
 const stripBrackets = h => h.replace(/^\[(.*)\]$/, '$1');
 
 function buildConfig(vars) {
   const get = k => String(SHELL_ENV[k] ?? vars[k] ?? DEFAULTS[k]).trim();
   const effort = get('ANTHROPIC_EFFORT').toLowerCase();
   const keepAlive = get('OLLAMA_KEEP_ALIVE') || DEFAULTS.OLLAMA_KEEP_ALIVE;
-  const idle = Number(get('OLLAMA_IDLE_TIMEOUT_SEC'));
+  const idleRaw = get('OLLAMA_IDLE_TIMEOUT_SEC'), idle = idleRaw === '' ? NaN : Number(idleRaw);   // empty: the default
   return {
     port: state.cli.port ?? intIn(get('PORT'), 0, 65535, 8787),
     host: stripBrackets(state.cli.host ?? (get('HOST') || DEFAULTS.HOST)),
@@ -527,10 +530,39 @@ function anthropicError(e, a, model) {
   return new LlmError('api_error', `The Claude API call failed: ${detail}`);
 }
 
+// Which effort levels each model accepts, from the Models API (model id -> capabilities.effort, or null if unknown).
+const effortCaps = new Map();
+async function effortCapsFor(client, model, signal) {
+  if (effortCaps.has(model)) return effortCaps.get(model);
+  let caps = null;
+  try {
+    const m = await client.models.retrieve(model, undefined, { timeout: 10_000, maxRetries: 1, signal });
+    caps = (m && m.capabilities && m.capabilities.effort) || null;
+    effortCaps.set(model, caps);
+  } catch (e) {
+    if (e && e.status === 404) effortCaps.set(model, null);   // e.g. a proxy without this endpoint: ask once
+  }
+  return caps;
+}
+/** The highest effort at or below the one asked for that the model accepts; '' if it takes none; as asked if unknown. */
+export function fitEffort(effort, caps) {
+  if (!effort || !caps) return effort;
+  if (!caps.supported) return '';
+  for (let i = EFFORTS.indexOf(effort); i >= 0; i--) if (caps[EFFORTS[i]] && caps[EFFORTS[i]].supported) return EFFORTS[i];
+  return '';
+}
+
 async function runAnthropic(job, cfg, out) {
   const a = cfg.anthropic;
   const model = job.model || a.model;
-  const effort = job.deep ? bumpEffort(a.effort) : a.effort;
+
+  let client;
+  try { client = anthropicClient(a); }
+  catch (e) { throw new LlmError(a.apiKey ? 'api_error' : 'no_key', a.apiKey ? `Could not set up the Claude API client: ${e.message}` : NO_KEY); }
+
+  // A deep read asks for one level more; either way, send only a level this model accepts (older models take fewer, some none)
+  const want = job.deep ? bumpEffort(a.effort) : a.effort;
+  const effort = want ? fitEffort(want, await effortCapsFor(client, model, out.signal)) : want;
   // No temperature/top_p/top_k (current models reject them) and no thinking
   // parameter (thinking is adaptive by default).
   const params = { model, max_tokens: a.maxTokens, messages: [{ role: 'user', content: job.prompt }] };
@@ -539,10 +571,6 @@ async function runAnthropic(job, cfg, out) {
   if (effort) oc.effort = effort;
   if (job.schema) oc.format = { type: 'json_schema', schema: job.schema };
   if (Object.keys(oc).length) params.output_config = oc;
-
-  let client;
-  try { client = anthropicClient(a); }
-  catch (e) { throw new LlmError(a.apiKey ? 'api_error' : 'no_key', a.apiKey ? `Could not set up the Claude API client: ${e.message}` : NO_KEY); }
 
   out.start('anthropic', model);
   const ctx = { signal: out.signal, onRetry: out.retry };
@@ -569,6 +597,9 @@ async function runAnthropic(job, cfg, out) {
   }
   if (msg.stop_reason === 'max_tokens') {
     throw new LlmError('truncated', `Claude's reply hit the ${a.maxTokens}-token output limit before it finished. Raise ANTHROPIC_MAX_TOKENS in .env, or analyse a shorter text.`);
+  }
+  if (msg.stop_reason === 'model_context_window_exceeded') {
+    throw new LlmError('truncated', `The text and the reply together filled ${model}'s context window, so the reply was cut off. Choose a model with a larger context window, or analyse a shorter text.`);
   }
   const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
   return {
@@ -686,9 +717,12 @@ async function runOllama(job, cfg, out) {
       });
       if (res.ok) break;
       const detail = await errorDetail(res);
-      if ((res.status === 429 || res.status === 503) && attempt < 2) {
-        const waitMs = retryAfterMs(res.headers) ?? [2000, 5000][attempt];
+      const ra = retryAfterMs(res.headers);
+      // wait here only briefly: a longer wait would hold the slot, so leave it to the page's backoff (429 and 503 are transient there)
+      if ((res.status === 429 || res.status === 503) && attempt < 2 && !(ra > 60_000)) {
+        const waitMs = ra ?? [2000, 5000][attempt];
         out.retry(attempt + 1, waitMs, res.status === 429 ? 'Ollama is limiting requests. Retrying.' : 'Ollama is busy. Retrying.');
+        clearTimeout(idleTimer);   // a wait chosen here is not Ollama going quiet; kick() re-arms it before the next request
         await sleep(waitMs, ctrl.signal);
         continue;
       }
@@ -942,7 +976,8 @@ async function handleTest(req, res) {
     const a = cfg.anthropic;
     message = `Connected to the Claude API${a.baseUrl ? ` at ${a.baseUrl}` : ''}, using ${a.apiKey ? `the API key ending ${a.apiKey.slice(-4)}` : 'credentials from your environment or `ant auth login`'}.`;
   }
-  sendJson(res, 200, { ok: !!p.ready, message, models: p.models });
+  // the Claude API probe reads only the first model, so its list would replace the full one on the page
+  sendJson(res, 200, { ok: !!p.ready, message, models: provider === 'ollama' ? p.models : [] });
 }
 
 async function handleModels(res, url) {
@@ -1060,8 +1095,8 @@ const HELP = `Canon Beat Mapper local server
 
 Usage: node server.mjs [--port <n>] [--host <addr>] [--env <path>]
 
-  --port <n>     Port to listen on (default: PORT from the environment or .env, else 8787)
-  --host <addr>  Address to listen on (default: HOST, else 127.0.0.1)
+  --port <n>     Port to listen on (default: PORT in .env, else 8787)
+  --host <addr>  Address to listen on (default: HOST in .env, else 127.0.0.1)
   --env <path>   Settings file (default: .env next to server.mjs)
   -h, --help     Show this help
 
@@ -1113,9 +1148,9 @@ function main() {
   const server = http.createServer(onRequest);
   server.on('error', e => {
     if (e.code === 'EADDRINUSE') {
-      console.error(`Port ${cfg.port} is already in use on ${cfg.host}. Stop the other program, or pick another port, e.g.: PORT=${cfg.port + 1} npm start (or node server.mjs --port ${cfg.port + 1})`);
+      console.error(`Port ${cfg.port} is already in use on ${cfg.host}. Stop the other program, or pick another port, e.g.: npm start -- --port ${cfg.port + 1} (or set PORT in .env)`);
     } else if (e.code === 'EACCES') {
-      console.error(`Not allowed to listen on port ${cfg.port}. Pick a port above 1024, e.g.: PORT=8787 npm start`);
+      console.error(`Not allowed to listen on port ${cfg.port}. Pick a port above 1024, e.g.: npm start -- --port 8787`);
     } else if (e.code === 'EADDRNOTAVAIL' || e.code === 'ENOTFOUND') {
       console.error(`Can't listen on HOST=${cfg.host}: this machine has no such address. Use 127.0.0.1.`);
     } else {

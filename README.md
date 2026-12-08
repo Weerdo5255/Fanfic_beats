@@ -50,7 +50,7 @@ cp .env.example .env
 npm start
 ```
 
-Then open http://localhost:8787 and choose **Engines…** (on the Sources tab or in the Jobs panel) to set things up. Whatever you save there is written to `.env`. You can also edit `.env` by hand: the server re-reads it when it changes. Variables already set in your shell override the file.
+Then open http://localhost:8787 and choose **Engines…** (on the Sources tab or in the Jobs panel) to set things up. Whatever you save there is written to `.env`. You can also edit `.env` by hand: the server re-reads it when it changes. Variables already set in your shell override the file, except `HOST` and `PORT`, which come only from `.env` (or `npm start -- --port 8790`).
 
 The server listens on 127.0.0.1 only, and API keys stay in `.env` on your machine: the page never receives them, only the last four characters as a reminder. Anyone who can reach the server can spend your key, so keep `HOST=127.0.0.1` unless you know who can reach the address you choose.
 

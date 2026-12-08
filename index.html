@@ -1214,7 +1214,8 @@ function engState(e) {
 }
 // an engine can be queued when it can work now, or (Ollama) once it is started
 const engUsable = e => e === 'ollama' ? SRV.on : engState(e).ok;
-function defEng() { const p = lsGet('cbm:engine'); if (p && ENG[p] && engState(p).ok) return p; return ['claude', 'api', 'ollama'].find(e => engState(e).ok) || 'quick'; }
+const engDefOK = e => engState(e).ok && (e !== 'ollama' || !!(defModel(e) || srvDefModel(e)));   // Ollama is a default only once a model is chosen
+function defEng() { const p = lsGet('cbm:engine'); if (p && ENG[p] && engDefOK(p)) return p; return ['claude', 'api', 'ollama'].find(engDefOK) || 'quick'; }
 const defModel = e => isSrvEng(e) ? (lsGet('cbm:model:' + e) || '') : '';
 const srvDefModel = e => SRV.cfg ? ((e === 'api' ? (SRV.cfg.anthropic || {}).model : e === 'ollama' ? (SRV.cfg.ollama || {}).model : '') || '') : '';
 const engDesc = (e, m) => (ENG[e] || ENG.quick).short + (isSrvEng(e) ? ' · ' + (m || srvDefModel(e) || 'default model') : '');
@@ -2046,7 +2047,7 @@ function drawMap() {
   if (!o || !o.an) {
     ui.mapGeo = null; wrap.classList.remove('pan');
     const pj = o && !P.sample ? pendingJob(P.id, o.id) : null; const de = defEng();
-    wrap.innerHTML = `<div class="empty-map"><p>${o ? `“${esc(o.title)}” has not been analysed yet. Map its beats to draw the timeline.` : 'This project has no original yet.'}</p>${o ? (pj ? `<p class="jline" data-jl="${esc(o.id)}">${esc(storyJobText(o.id))}</p><p><button class="btn" type="button" data-act="jobs">Show the queue</button></p>` : `<button class="btn pri" type="button" data-act="analyse" data-sid="${esc(o.id)}">Analyse with ${esc(engDesc(de, defModel(de)))}</button> <button class="btn" type="button" data-act="runopts" data-kind="analyse" data-sid="${esc(o.id)}">Options…</button> ${de === 'quick' ? '' : `<button class="btn" type="button" data-act="analyse" data-sid="${esc(o.id)}" data-eng="quick">Quick analyse</button>`}`) : ''}</div>`;
+    wrap.innerHTML = `<div class="empty-map"><p>${o ? `“${esc(o.title)}” has not been analysed yet. Map its beats to draw the timeline.` : 'This project has no original yet.'}</p>${o ? (pj ? `<p class="jline" data-jl="${esc(o.id)}">${esc(storyJobText(o.id))}</p><p><button class="btn" type="button" data-act="jobs">Show the queue</button></p>` : `<button class="btn pri" type="button" data-act="analyse" data-sid="${esc(o.id)}" data-eng="${de}" data-model="${esc(defModel(de))}">Analyse with ${esc(engDesc(de, defModel(de)))}</button> <button class="btn" type="button" data-act="runopts" data-kind="analyse" data-sid="${esc(o.id)}">Options…</button> ${de === 'quick' ? '' : `<button class="btn" type="button" data-act="analyse" data-sid="${esc(o.id)}" data-eng="quick">Quick analyse</button>`}`) : ''}</div>`;
     updZoomUi(null); return;
   }
   const w = wrap.clientWidth || 900; const sl = wrap.scrollLeft;
@@ -2166,12 +2167,12 @@ function renderTab() {
 }
 const meter = (label, v, txt) => `<div class="mrow"><span>${label}</span><div class="mtrack"><i style="width:${clamp(v, 0, 1) * 100}%"></i></div><span class="n">${txt || pct(v)}</span></div>`;
 function tabScores() {
-  const fs = fics(); const o = orig();
+  const fs = fics(); const o = orig(); const de = defEng();
   if (!o || !o.an) return '<p class="lede">Analyse the original first; scores compare each fanfic against its beats.</p>';
   if (!fs.length) return `<p class="lede">No fanfics yet. <button class="btn sm pri" type="button" data-act="addfic">Add a fanfic</button></p>`;
   const rows = fs.map(f => {
     const s = SC[f.id];
-    if (!s) return `<div class="srow"><div><h3>${esc(f.title)}</h3><p class="meta">${esc(f.author || '')}</p></div><div><p class="note">${f.an ? 'This fanfic needs comparing with the current original.' : 'Not analysed yet.'}</p><p class="jline" data-jl="${esc(f.id)}" hidden></p><p style="margin-top:8px">${P.sample || !pendingJob(P.id, f.id) ? (f.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(f.id)}">Compare again</button>` : `<button class="btn sm" type="button" data-act="analyse" data-sid="${esc(f.id)}">Analyse with ${esc(ENG[defEng()].short)}</button>`) : ''}</p></div></div>`;
+    if (!s) return `<div class="srow"><div><h3>${esc(f.title)}</h3><p class="meta">${esc(f.author || '')}</p></div><div><p class="note">${f.an ? 'This fanfic needs comparing with the current original.' : 'Not analysed yet.'}</p><p class="jline" data-jl="${esc(f.id)}" hidden></p><p style="margin-top:8px">${P.sample || !pendingJob(P.id, f.id) ? (f.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(f.id)}">Compare again</button>` : `<button class="btn sm" type="button" data-act="analyse" data-sid="${esc(f.id)}" data-eng="${de}" data-model="${esc(defModel(de))}">Analyse with ${esc(ENG[de].short)}</button>`) : ''}</p></div></div>`;
     const div = s.div ? `First departure: beat ${canonNum(s.div.id)}, “${esc(s.div.title)}” (${REL[s.divRel].label.toLowerCase()}) at ${Math.round(s.div.pos)}% of canon.` : 'No departure from canon beats.';
     return `<div class="srow"><div><h3>${esc(f.title)}</h3><p class="meta">${esc(f.author || 'Unknown author')} · ${f.an.events.length} beats</p><div class="big">${pct(s.overall)}<small>similar overall</small></div><p class="note" style="margin-top:8px">${div}</p></div>
     <div><div style="font-size:14px">Canon beats: ${s.counts.same} same, ${s.counts.altered} altered, ${s.counts.inverted} inverted, ${s.counts.omitted} dropped; ${s.counts.new} new beats added</div>${segBar(s, 'seg')}
@@ -2259,7 +2260,7 @@ function tabSources() {
     const pend = !P.sample && pendingJob(P.id, s.id);
     const jl = storyJobText(s.id);
     return `<div class="src"><div><div class="note">${isO ? 'Original' : 'Fanfic'} · ${wordCount(s.text).toLocaleString()} words · ${engineLabel(s)}</div><h3>${esc(s.title)}${s.author ? ` <span class="note" style="font-weight:400">by ${esc(s.author)}</span>` : ''}</h3>${s.an ? `<p class="note">${s.an.events.length} beats (${s.an.events.filter(e => e.weight === 'major').length} major, ${s.an.events.filter(e => e.weight === 'detail').length} small details), ${s.an.chars.length} characters</p>` : ''}${stale && !pend ? '<p class="warn">The original changed since this was compared. Compare again to refresh its matches.</p>' : ''}${edited && !pend ? '<p class="warn">The text was edited after the last analysis.</p>' : ''}<p class="jline${/^Last .* failed/.test(jl) ? ' bad' : ''}" data-jl="${esc(s.id)}"${jl ? '' : ' hidden'}>${esc(jl)}</p></div>
-    <div class="acts"><button class="btn sm" type="button" data-act="edittext" data-sid="${esc(s.id)}">Edit text</button>${pend ? `<button class="btn sm" type="button" data-act="jobs">Show in queue</button>` : `<button class="btn sm${s.an ? '' : ' pri'}" type="button" data-act="analyse" data-sid="${esc(s.id)}">${s.an ? 'Re-analyse' : 'Analyse'} with ${esc(ENG[de].short)}</button><button class="btn sm" type="button" data-act="runopts" data-kind="analyse" data-sid="${esc(s.id)}">Options…</button>${de === 'quick' ? '' : `<button class="btn sm" type="button" data-act="analyse" data-sid="${esc(s.id)}" data-eng="quick">Quick analyse</button>`}${!isO && s.an && o && o.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(s.id)}">Compare again</button>` : ''}`}${isO ? '' : `<button class="btn sm danger" type="button" data-act="removefic" data-sid="${esc(s.id)}">Remove</button>`}</div></div>`;
+    <div class="acts"><button class="btn sm" type="button" data-act="edittext" data-sid="${esc(s.id)}">Edit text</button>${pend ? `<button class="btn sm" type="button" data-act="jobs">Show in queue</button>` : `<button class="btn sm${s.an ? '' : ' pri'}" type="button" data-act="analyse" data-sid="${esc(s.id)}" data-eng="${de}" data-model="${esc(dm)}">${s.an ? 'Re-analyse' : 'Analyse'} with ${esc(ENG[de].short)}</button><button class="btn sm" type="button" data-act="runopts" data-kind="analyse" data-sid="${esc(s.id)}">Options…</button>${de === 'quick' ? '' : `<button class="btn sm" type="button" data-act="analyse" data-sid="${esc(s.id)}" data-eng="quick">Quick analyse</button>`}${!isO && s.an && o && o.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(s.id)}">Compare again</button>` : ''}`}${isO ? '' : `<button class="btn sm danger" type="button" data-act="removefic" data-sid="${esc(s.id)}">Remove</button>`}</div></div>`;
   };
   const llmOK = ['claude', 'api', 'ollama'].some(e => engState(e).ok);
   const engNote = llmOK ? `Analyses run with <b>${esc(engDesc(de, dm))}</b>. Each one joins the <button class="linkbtn" type="button" data-act="jobs">queue</button>, so you can line up several slow analyses and keep working. <button class="linkbtn" type="button" data-act="engines">Change engines</button>`
@@ -2748,18 +2749,19 @@ function fillEngSel(sel, cur) {
   sel.value = engUsable(cur) ? cur : 'quick';
 }
 async function fillModelSel(sel, eng, cur) {
+  const same = sel.dataset.eng === eng; sel.dataset.eng = eng;     // set first, so a late repaint for another engine is dropped
   if (!isSrvEng(eng)) { sel.innerHTML = `<option value="">${eng === 'claude' ? 'Chosen by claude.ai' : 'No model needed'}</option>`; sel.disabled = true; return; }
-  sel.disabled = false; sel.dataset.eng = eng;
-  const paint = list => {
-    const def = srvDefModel(eng); const want = sel.dataset.eng === eng ? (sel.value || cur || '') : cur || '';
+  sel.disabled = false;
+  const paint = (list, keep) => {      // keep the shown choice only if it belongs to this engine
+    const def = srvDefModel(eng); const want = (keep && sel.value) || cur || '';
     const ids = list.map(m => m.id).filter(id => !sameModel(id, def));
     if (want && !ids.includes(want) && !sameModel(want, def)) ids.unshift(want);
     sel.innerHTML = `<option value="">Default${def ? `: ${esc(def)}` : ''}</option>` + ids.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
     sel.value = ids.includes(want) ? want : '';
   };
-  paint(SRV.models[eng] || []);
+  paint(SRV.models[eng] || [], same);
   const list = await modelList(eng);
-  if (sel.dataset.eng === eng) paint(list);
+  if (sel.dataset.eng === eng) paint(list, true);
 }
 function engNoteText(eng) {
   const o = (SRV.cfg && SRV.cfg.ollama) || {};
@@ -2773,7 +2775,8 @@ function engNoteText(eng) {
 }
 function updEngineUi() {
   const sel = $('#dsEngSel'); if (!sel.options.length) return;
-  const cur = sel.value; fillEngSel(sel, cur);
+  const was = sel.value; fillEngSel(sel, sel.dataset.auto ? defEng() : was);     // follow the default until the user picks an engine
+  if (sel.value !== was) fillModelSel($('#dsModel'), sel.value, defModel(sel.value));
   $('#dsDeep').disabled = sel.value === 'quick';
   $('#dsEngNote').innerHTML = `${esc(engNoteText(sel.value))} <button class="linkbtn" type="button" data-act="engines">Engine settings</button>`;
 }
@@ -2787,7 +2790,7 @@ function openStoryDlg(mode, sid) {
   $('#dsName').value = ''; $('#dsStoryTitle').value = s ? s.title : ''; $('#dsAuthor').value = s ? s.author : ''; $('#dsText').value = s ? s.text : '';
   $('#dsGo').textContent = mode === 'edit' ? 'Save and re-analyse' : mode === 'newproject' ? 'Create and analyse' : 'Add and analyse';
   $('#dsSave').textContent = mode === 'edit' ? 'Save' : mode === 'newproject' ? 'Create without analysing' : 'Add without analysing';
-  const de = defEng(); fillEngSel($('#dsEngSel'), de); fillModelSel($('#dsModel'), $('#dsEngSel').value, defModel($('#dsEngSel').value)); $('#dsDeep').checked = false;
+  const de = defEng(), es = $('#dsEngSel'); fillEngSel(es, de); es.dataset.auto = '1'; fillModelSel($('#dsModel'), es.value, defModel(es.value)); $('#dsDeep').checked = false;
   updEngineUi(); updWc(); setDsTab('paste');
   $('#dlgStory').showModal();
   (mode === 'newproject' ? $('#dsName') : $('#dsStoryTitle')).focus();
@@ -2931,21 +2934,23 @@ function runFromDlg() {
 
 /* ---------- engine settings (written to .env by the local server) ---------- */
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+let engShown = null;      // the settings the form was filled from
 async function openEngDlg() {
   $('#engMsg').textContent = '';
-  for (const d of $$('dialog[open]')) if (d.id !== 'dlgEng') d.close();
+  for (const d of $$('dialog[open]')) if (d.id !== 'dlgEng' && d.id !== 'dlgStory' && d.id !== 'dlgRun') d.close();   // those two stay open underneath
   renderEngBody(); $('#dlgEng').showModal();
   if (!window.claude && /^https?:$/.test(location.protocol)) {
     const was = SRV.on; $('#engMsg').textContent = 'Checking engines…';
     await probeServer(true);
     if (!$('#dlgEng').open) return;
-    if (was !== SRV.on) renderEngBody(); else updEngStatus();
+    if (was !== SRV.on || !engChanges()) renderEngBody(); else updEngStatus();     // refill untouched fields with what .env holds now
     $('#engMsg').textContent = ''; render();
     if (SRV.on) modelList('api').then(updEngLists);
   }
 }
 const stLine = (ok, txt) => `<span class="dot ${ok === true ? 'ok' : ok === false ? 'bad' : ''}"></span><span>${txt}</span>`;
 function renderEngBody() {
+  engShown = SRV.cfg;
   const c = SRV.cfg || {}, a = c.anthropic || {}, o = c.ollama || {};
   const claudeSec = `<fieldset class="eng"><legend>Claude on claude.ai</legend><div class="estat">${stLine(aiState === 'ready' ? true : null, aiState === 'ready' ? 'Available: analyses run on your own Claude account.' : aiState === 'checking' ? 'Checking…' : 'Only when this page is open as an artifact on claude.ai.')}</div></fieldset>`;
   if (!SRV.on) {
@@ -2997,7 +3002,7 @@ function updEngStatus() {
   f.innerHTML = `Settings are saved to <code>${esc(ef.path || '.env')}</code>${ef.exists ? '' : ' (created on first save)'}.${ef.writable === false ? ' <span class="warn">The server cannot write that file; edit it by hand.</span>' : ''}${ov.length ? ` <span class="warn">Set in the server's shell, which wins over .env until the server restarts without it: ${ov.map(esc).join(', ')}.</span>` : ''}`;
 }
 function engChanges() {
-  const c = SRV.cfg || {}, a = c.anthropic || {}, o = c.ollama || {}; const A1 = {}, O1 = {};
+  const c = engShown || SRV.cfg || {}, a = c.anthropic || {}, o = c.ollama || {}; const A1 = {}, O1 = {};
   const v = id => ($('#' + id) ? $('#' + id).value.trim() : '');
   if (v('eaKey')) A1.apiKey = v('eaKey'); else if ($('#eaClear') && $('#eaClear').checked) A1.clearKey = true;
   if (v('eaModel') && v('eaModel') !== (a.model || '')) A1.model = v('eaModel');
@@ -3018,10 +3023,7 @@ async function saveEngines(quiet) {
     const r = await srvFetch('/api/settings', { method: 'POST', body: JSON.stringify(body) });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || j.app !== 'canon-beat-mapper') { $('#engMsg').textContent = 'Not saved: ' + ((j && j.error && j.error.message) || `the server answered ${r.status}`); return false; }
-    SRV.cfg = j;
-    for (const id of ['eaKey', 'eoKey']) if ($('#' + id)) $('#' + id).value = '';
-    const keyChange = (body.anthropic && (body.anthropic.apiKey || body.anthropic.clearKey)) || (body.ollama && (body.ollama.apiKey || body.ollama.clearKey));
-    if (keyChange) renderEngBody(); else updEngStatus();
+    SRV.cfg = j; renderEngBody();      // the fields now show what the server holds, and the key inputs are empty
     $('#engMsg').textContent = 'Saved to .env. Checking…';
     await probeServer(true); updEngStatus(); modelList('api').then(updEngLists);
     $('#engMsg').textContent = 'Saved to .env.'; render();
@@ -3030,16 +3032,16 @@ async function saveEngines(quiet) {
   finally { $('#engSave').disabled = false; }
 }
 async function testEngine(provider) {
-  const out = $(provider === 'anthropic' ? '#etAnthropic' : '#etOllama');
+  const say = t => { const n = $(provider === 'anthropic' ? '#etAnthropic' : '#etOllama'); if (n) n.textContent = t; };   // saving redraws the form, so look the span up each time
   if (engChanges() && !(await saveEngines(true))) return;
-  out.textContent = 'Testing…';
+  say('Testing…');
   try {
     const r = await srvFetch('/api/test', { method: 'POST', body: JSON.stringify({ provider }) });
     const j = await r.json().catch(() => null);
-    out.textContent = j ? (j.ok ? '✓ ' : '✗ ') + (j.message || (j.error && j.error.message) || '') : `The server answered ${r.status}.`;
+    say(j ? (j.ok ? '✓ ' : '✗ ') + (j.message || (j.error && j.error.message) || '') : `The server answered ${r.status}.`);
     if (j && Array.isArray(j.models) && j.models.length) SRV.models[provider === 'anthropic' ? 'api' : 'ollama'] = j.models.map(m => typeof m === 'string' ? { id: m, name: m } : { id: String(m.id || m.name), name: String(m.name || m.id) });
     await probeServer(false); updEngStatus(); updEngLists(); render();
-  } catch (e) { out.textContent = '✗ The local server did not answer.'; }
+  } catch (e) { say('✗ The local server did not answer.'); }
 }
 
 /* ================= project actions ================= */
@@ -3110,10 +3112,15 @@ function exportSvg() { const { svg, W, H } = mapSVG(true, 1280); return { svg, W
 async function svgToPng(svg, w, h) {
   const img = new Image();
   await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
-  const k = Math.max(.25, Math.min(2, 16000 / w, Math.sqrt(1.2e8 / (w * h))));   // keep zoomed-in maps within canvas limits
-  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-  const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
-  return new Promise(res => c.toBlob(res, 'image/png'));
+  for (const maxA of [1.2e8, 6.7e7, 1.67e7]) {   // canvas area limits: desktop, iOS 18+, older iOS
+    const k = Math.max(.25, Math.min(2, 16000 / w, Math.sqrt(maxA / (w * h))));
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    const g = c.getContext('2d'); if (!g) continue;
+    g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+    const b = await new Promise(res => c.toBlob(res, 'image/png'));
+    if (b) return b;
+  }
+  throw Object.assign(new Error('The map is too large to export as PNG at this zoom.'), { code: 'too_big' });
 }
 const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function buildCsv() {
@@ -3190,7 +3197,7 @@ async function doExport(kind) {
     else if (kind === 'md') await saveFile(baseName() + '-report.md', buildMd());
     else if (kind === 'csv') await saveFile(baseName() + '-beat-matrix.csv', buildCsv());
     else if (kind === 'json') await saveFile(baseName() + '.json', JSON.stringify({ format: 'canon-beat-mapper', version: 1, exported: nowIso(), project: serialize(P) }, null, 1));
-  } catch (e) { toast('Export failed.', true); }
+  } catch (e) { toast(e && e.code === 'too_big' ? e.message + ' Zoom out, or export SVG.' : 'Export failed.', true); }
 }
 
 /* ================= events ================= */
@@ -3212,14 +3219,14 @@ document.addEventListener('click', async ev => {
   const act = t.dataset.act; if (!act) return;
   const sid = t.dataset.sid;
   if (act === 'addfic') { if (!orig()) return; openStoryDlg('addfic'); }
-  else if (act === 'analyse') enqueue('analyse', sid, { eng: t.dataset.eng || defEng() });
+  else if (act === 'analyse') enqueue('analyse', sid, { eng: t.dataset.eng || defEng(), model: t.dataset.model != null && t.dataset.eng !== 'quick' ? t.dataset.model : undefined });   // the engine on the label
   else if (act === 'runopts') openRunDlg(t.dataset.kind || 'analyse', sid);
   else if (act === 'realign') enqueue('compare', sid);
   else if (act === 'realignall' || act === 'queueall') {
     const o = orig();
     const list = act === 'realignall' ? fics().filter(f => f.an) : [o, ...fics()].filter(x => x && !x.an && x.text.trim() && (P.sample || !pendingJob(P.id, x.id)));
     let n = 0; const p0 = P; for (const x of list) if (P === p0 && await enqueue(act === 'realignall' ? 'compare' : 'analyse', x.id, { quiet: true })) n++;
-    if (n) toast(`${n} ${act === 'realignall' ? 'comparison' : 'analysis'}${n === 1 ? '' : act === 'realignall' ? 's' : 'es'} queued with ${engDesc(defEng(), defModel(defEng()))}.`);
+    if (n) toast(`${n} ${act === 'realignall' ? (n === 1 ? 'comparison' : 'comparisons') : (n === 1 ? 'analysis' : 'analyses')} queued with ${engDesc(defEng(), defModel(defEng()))}.`);
   }
   else if (act === 'engines') openEngDlg();
   else if (act === 'jobs') openJobs(true);
@@ -3233,7 +3240,7 @@ $('#mapWrap').addEventListener('keydown', ev => { const g = ev.target.closest &&
 /* map: Ctrl/⌘ + wheel or pinch to zoom, drag to pan */
 const mapWrap = $('#mapWrap');
 let zAcc = 1, zAx = null, zRaf = 0;
-const zoomBy = (f, x) => { zAcc *= f; zAx = x; if (!zRaf) zRaf = requestAnimationFrame(() => { zRaf = 0; const k = zAcc; zAcc = 1; zoomTo(ui.zoom * k, zAx); }); };
+const zoomBy = (f, x) => { zAcc *= f; zAx = x; if (!zRaf) zRaf = requestAnimationFrame(() => { zRaf = 0; const t = clamp(ui.zoom * zAcc, ZMIN, ZMAX); zoomTo(t, zAx); zAcc = t / ui.zoom; }); };   // keep what rounding did not apply
 mapWrap.addEventListener('wheel', ev => {
   if (!(ev.ctrlKey || ev.metaKey) || !mapReady()) return;
   ev.preventDefault();
@@ -3298,11 +3305,17 @@ $('#zIn').addEventListener('click', () => zoomStep(1));
 $('#zOut').addEventListener('click', () => zoomStep(-1));
 $('#zFit').addEventListener('click', () => { zoomTo(1); mapWrap.scrollLeft = 0; });
 $('#zRange').addEventListener('input', e => zoomTo(Math.pow(2, Number(e.target.value))));
-$('#dsEngSel').addEventListener('change', e => { fillModelSel($('#dsModel'), e.target.value, defModel(e.target.value)); updEngineUi(); });
+$('#dsEngSel').addEventListener('change', e => { e.target.removeAttribute('data-auto'); fillModelSel($('#dsModel'), e.target.value, defModel(e.target.value)); updEngineUi(); });
 $('#drEng').addEventListener('change', e => { fillModelSel($('#drModel'), e.target.value, defModel(e.target.value)); updRunUi(); });
 $('#drGo').addEventListener('click', runFromDlg);
 $('#fRun').addEventListener('submit', e => { if (e.submitter && e.submitter.value === 'cancel') return; e.preventDefault(); runFromDlg(); });
 $('#engSave').addEventListener('click', () => saveEngines(false));
+$('#dlgEng').addEventListener('close', () => {      // refresh the engine pickers of a dialog left open underneath
+  if ($('#dlgStory').open) { updEngineUi(); fillModelSel($('#dsModel'), $('#dsEngSel').value, $('#dsModel').value || defModel($('#dsEngSel').value)); }
+  if ($('#dlgRun').open) { fillEngSel($('#drEng'), $('#drEng').value); fillModelSel($('#drModel'), $('#drEng').value, $('#drModel').value || defModel($('#drEng').value)); updRunUi(); }
+});
+// Enter in a text field would submit the form through its first button, the header Close: run the main action instead
+for (const [f, go] of [['#fEng', () => saveEngines(false)], ['#fRun', runFromDlg], ['#fStory', () => {}]]) $(f).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('input')) { e.preventDefault(); go(); } });
 $('#fEng').addEventListener('submit', e => { if (e.submitter && e.submitter.value === 'cancel') return; e.preventDefault(); });
 window.addEventListener('beforeunload', e => { if (!Q.db && Q.jobs.some(jobLive)) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
