@@ -66,6 +66,7 @@ select.proj{min-height:44px;max-width:280px;border-radius:9px;border:1.5px solid
 .tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.jobs-btn .badge{margin-left:2px}
 .legend svg{flex:none}
 .tright{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lanes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -185,7 +186,9 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
 .job{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(660px,calc(100vw - 20px));background:#121418;color:#f4f5f7;border-radius:14px;padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.35);z-index:40}
 .job .jl{font-weight:600}
 .job .js{font-size:14px;color:#c2c6cd}
-.job .btn{border-color:#5a606a;color:#f4f5f7;grid-row:span 2}
+.job .btn{border-color:#5a606a;color:#f4f5f7}
+.job .btn:hover{background:#262a33}
+.job .jb{grid-row:span 2;display:flex;gap:6px}
 .job .pb{grid-column:1/-1;height:4px;border-radius:2px;background:#2b2f38;overflow:hidden;margin-top:6px}
 .job .pb i{display:block;height:100%;width:30%;background:#3d8ff0;animation:slide 1.4s ease-in-out infinite}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
@@ -197,6 +200,62 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
 .tip .m{opacity:.75;font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .sample-note{font-size:13px;color:#a9afb9;margin-top:10px}
+/* zoom */
+.zoom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.zoom .zb{width:38px;padding:0;font-size:20px;line-height:1}
+.zoom input[type=range]{width:120px;accent-color:var(--ink)}
+.zlvl{font-size:13px;color:var(--mut);min-width:0}
+.mapwrap{position:relative;touch-action:pan-x pan-y}
+.mapwrap.pan{cursor:grab}
+.mapwrap.dragging{cursor:grabbing;user-select:none}
+.mapin{position:relative}
+.mapheads{position:sticky;left:0;width:0;height:0;z-index:3}
+.mapheads svg{position:absolute;left:0;top:0;opacity:0;pointer-events:none;transition:opacity .15s;filter:drop-shadow(6px 0 6px rgba(0,0,0,.12))}
+.mapheads.on svg{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.mapheads svg{transition:none}}
+#map .tick{cursor:pointer}
+.tbl tr.det td{color:var(--mut)}
+/* jobs */
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#3d8ff0;color:#fff;font-size:13px;font-weight:800}
+.badge.idle{background:#4a505b}
+.jobs{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg);color:var(--ink);border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(0,0,0,.25);z-index:50;display:flex;flex-direction:column}
+.jp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 8px}
+.jp-h h2{font-size:21px}
+.jp-c{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 18px 10px;border-bottom:1px solid var(--line)}
+.jp-c label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.jp-c select{min-height:38px;border-radius:9px;border:1.5px solid var(--rail);background:var(--bg);padding:0 8px}
+.jp-note{padding:8px 18px 0}
+.jlist{list-style:none;margin:0;padding:10px 18px 24px;overflow:auto;display:grid;gap:8px;align-content:start;flex:1}
+.jrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:3px;background:var(--bg)}
+.jrow.running{border-color:var(--same)}
+.jrow.failed{border-color:var(--danger)}
+.jrow .jt{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.jrow .jt b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jst{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);white-space:nowrap}
+.jrow.running .jst{color:var(--same)}
+.jrow.failed .jst{color:var(--danger)}
+.jbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.jbar i{display:block;height:100%;background:var(--same);border-radius:3px}
+.jbar.ind i{width:30%;animation:slide 1.4s ease-in-out infinite}
+.jacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.jacts .btn{min-height:34px;padding:0 10px;font-size:13px}
+.jempty{color:var(--mut);padding:14px 0}
+.jline{font-size:14px;margin-top:4px;color:var(--same);font-weight:600}
+.jline.bad{color:var(--danger)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px;cursor:pointer}
+.chk input{width:18px;height:18px;flex:none}
+.frow3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
+.linkbtn{all:unset;cursor:pointer;color:var(--same);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.linkbtn:focus-visible{outline:3px solid var(--same)}
+fieldset.eng{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0;display:grid;gap:10px}
+fieldset.eng legend{font-weight:800;padding:0 6px;font-size:16px}
+.estat{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--om);flex:none}
+.dot.ok{background:#1e9e5a}.dot.bad{background:var(--danger)}
+.f input[type=password],.f input[type=url]{width:100%;font-size:16px;font-weight:400;border:1.5px solid var(--rail);border-radius:9px;padding:9px 11px;background:var(--bg);min-height:44px}
+code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:5px}
+body.has-pill{padding-bottom:96px}
+body.has-pill .toast{bottom:104px}
 @media (max-width:900px){.head{grid-template-columns:minmax(0,1fr)}.dgrid,.two{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.bar{display:grid;grid-template-columns:1fr 1fr}.brand,select.proj,.status{grid-column:1/-1}select.proj{max-width:100%}.bar .btn{padding:0 8px}.status{text-align:left}.mrow{grid-template-columns:110px minmax(0,1fr) 44px}.ccard .cc{grid-template-columns:minmax(0,1fr)}.frow{grid-template-columns:minmax(0,1fr)}.src{grid-template-columns:minmax(0,1fr)}.src .acts{justify-content:flex-start}.tbl{font-size:13px}.tbl th,.tbl td{padding:6px 5px}.tile .big{font-size:28px}}
 </style>
@@ -212,6 +271,7 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
       <button class="btn" id="bOpen" type="button">Open file</button>
       <button class="btn" id="bSave" type="button">Save file</button>
       <button class="btn pri" id="bExport" type="button">Export</button>
+      <button class="btn jobs-btn" id="bJobs" type="button" aria-controls="jobsPanel" aria-expanded="false">Jobs <span class="badge idle" id="jobsBadge" hidden>0</span></button>
       <input type="file" id="openFile" accept=".json,application/json" hidden>
       <div class="status" id="status" role="status">Starting…</div>
     </div>
@@ -233,6 +293,13 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
     <div class="tools">
       <div class="legend" id="legend"></div>
       <div class="tright">
+        <div class="zoom" role="group" aria-label="Timeline zoom">
+          <button class="btn sm zb" id="zOut" type="button" aria-label="Zoom out: fewer, bigger beats" title="Zoom out (−)">−</button>
+          <input type="range" id="zRange" min="-1" max="3.585" step="0.01" value="0" aria-label="Zoom level" aria-describedby="zLvl">
+          <button class="btn sm zb" id="zIn" type="button" aria-label="Zoom in: more detail" title="Zoom in (+)">+</button>
+          <button class="btn sm" id="zFit" type="button" title="Fit the whole story (0)">Fit</button>
+          <span class="zlvl" id="zLvl" aria-live="polite"></span>
+        </div>
         <button class="btn sm" id="bUndo" type="button" disabled>Undo</button>
         <button class="btn sm pri" id="bAddFic" type="button">Add fanfic</button>
       </div>
@@ -256,7 +323,18 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
   </div>
 </section>
 
-<div class="job" id="job" hidden><div class="jl" id="jobL"></div><button class="btn sm" id="jobStop" type="button">Stop</button><div class="js" id="jobS"></div><div class="pb"><i></i></div></div>
+<div class="job" id="job" hidden role="status"><div class="jl" id="jobL"></div><div class="jb"><button class="btn sm" id="jobOpen" type="button">Jobs</button><button class="btn sm" id="jobStop" type="button">Stop</button></div><div class="js" id="jobS"></div><div class="pb" id="jobPb"><i></i></div></div>
+<aside class="jobs" id="jobsPanel" hidden aria-labelledby="jpTitle">
+  <div class="jp-h"><h2 id="jpTitle">Analysis queue</h2><button class="btn sm" id="jpClose" type="button">Close</button></div>
+  <div class="jp-c">
+    <button class="btn sm" id="jpPause" type="button">Pause queue</button>
+    <label for="jpConc">Run at once <select id="jpConc"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    <button class="btn sm" id="jpClear" type="button">Clear finished</button>
+    <button class="btn sm" type="button" data-act="engines">Engines…</button>
+  </div>
+  <p class="note jp-note" id="jpNote"></p>
+  <ol class="jlist" id="jpList"></ol>
+</aside>
 <div class="toast" id="toast" hidden role="status"></div>
 <div class="tip" id="tip" hidden></div>
 
@@ -275,15 +353,12 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
       </div>
       <label class="f">Text or summary <span class="h">paste the story, a chapter, or a plot summary. Drop a .txt, .md or .html file here too.</span><textarea id="dsText" spellcheck="false"></textarea></label>
       <div class="filebar"><button class="btn sm" type="button" id="dsLoad">Load file</button><input type="file" id="dsFile" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/html,text/markdown" hidden><span id="dsWc">0 words</span></div>
-      <div>
-        <div style="font-size:14px;font-weight:600;margin-bottom:2px">Analyse with</div>
-        <div class="radios" id="dsEng">
-          <label><input type="radio" name="dsEng" value="claude" id="dsEngC"> <span id="dsEngCl">Claude</span></label>
-          <label><input type="radio" name="dsEng" value="quick" id="dsEngQ"> Quick offline (approximate)</label>
-          <label><input type="checkbox" id="dsDeep"> Deep read (slower)</label>
-        </div>
-        <p class="note" id="dsEngNote" style="margin-top:4px"></p>
+      <div class="frow3">
+        <label class="f">Analyse with<select id="dsEngSel"></select></label>
+        <label class="f">Model<select id="dsModel"></select></label>
       </div>
+      <label class="chk"><input type="checkbox" id="dsDeep"> Deep read: more beats, down to small details (slower)</label>
+      <p class="note" id="dsEngNote"></p>
     </div>
     <div class="dlg-b" id="dsOther" hidden>
       <p class="note">Copy a fanfic, with its text and beat analysis, from another of your projects. It is then compared with this project's original.</p>
@@ -304,7 +379,7 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
       <label class="f">Label<input type="text" id="dbLabel" maxlength="70" required></label>
       <label class="f">What happens<textarea id="dbSum" style="min-height:90px" maxlength="400"></textarea></label>
       <div class="frow">
-        <label class="f">Weight<select id="dbWeight"><option value="major">Major beat</option><option value="minor">Minor beat</option></select></label>
+        <label class="f">Weight<select id="dbWeight"><option value="major">Major beat</option><option value="minor">Minor beat</option><option value="detail">Small detail</option></select></label>
         <label class="f">Story function<select id="dbFn"></select></label>
       </div>
       <label class="f">Position in the story <span class="h" id="dbPosOut">50%</span><input type="range" id="dbPos" min="0" max="100" step="1"></label>
@@ -334,7 +409,7 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
   <form method="dialog">
     <div class="dlg-h"><h2>Export</h2><button class="btn sm" value="cancel" type="submit">Close</button></div>
     <div class="dlg-b">
-      <p class="note">Graphs show the lanes currently switched on. Reports cover every fanfic in the project.</p>
+      <p class="note">Graphs show the lanes currently switched on, at the timeline's current zoom: zoom in first to include minor beats and small details. Reports cover every fanfic and every beat.</p>
       <div class="xlist" id="xList">
         <button type="button" data-x="png"><b>Timeline image</b><span>PNG, for slides and posts</span></button>
         <button type="button" data-x="svg"><b>Timeline vector</b><span>SVG, sharp at any size</span></button>
@@ -344,6 +419,31 @@ textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospa
         <button type="button" data-x="json"><b>Project file</b><span>JSON, opens again here</span></button>
       </div>
     </div>
+  </form>
+</dialog>
+
+<dialog id="dlgRun">
+  <form method="dialog" id="fRun">
+    <div class="dlg-h"><h2 id="drTitle">Analyse</h2><button class="btn sm" value="cancel" type="submit" formnovalidate>Close</button></div>
+    <div class="dlg-b">
+      <p class="note" id="drLede"></p>
+      <div class="frow3">
+        <label class="f">Engine<select id="drEng"></select></label>
+        <label class="f">Model<select id="drModel"></select></label>
+      </div>
+      <label class="chk" id="drDeepRow"><input type="checkbox" id="drDeep"> Deep read: more beats, down to small details (slower)</label>
+      <label class="chk"><input type="checkbox" id="drRemember" checked> Use this engine by default</label>
+      <p class="note" id="drNote"></p>
+    </div>
+    <div class="dlg-f"><button class="btn sp" type="button" data-act="engines">Engine settings…</button><button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button><button class="btn pri" type="button" id="drGo">Add to queue</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgEng">
+  <form method="dialog" id="fEng" autocomplete="off">
+    <div class="dlg-h"><h2>Analysis engines</h2><button class="btn sm" value="cancel" type="submit" formnovalidate>Close</button></div>
+    <div class="dlg-b" id="engBody"></div>
+    <div class="dlg-f"><span class="note sp" id="engMsg" role="status"></span><button class="btn" value="cancel" type="submit" formnovalidate>Close</button><button class="btn pri" type="button" id="engSave">Save to .env</button></div>
   </form>
 </dialog>
 
@@ -395,6 +495,8 @@ const fitText = (s, max, size = 13, wt = 600) => {
 /* ================= example project ================= */
 const CH = (id, name, role, traits, motives, arc, aliases = '') => ({ id, name, role, traits: sp(traits), motives: sp(motives), arc, aliases: sp(aliases) });
 const EV = (id, pos, major, fn, title, summary, chars = '', drivers = '', outcome = '') => ({ id, pos, weight: major ? 'major' : 'minor', fn, title, summary, chars: sp(chars), drivers: drivers ? drivers.split(';').map(d => { const [c, ...w] = d.split(':'); return { c, why: w.join(':') }; }) : [], outcome });
+const DT = (...a) => ({ ...EV(a[0], a[1], 0, ...a.slice(2)), weight: 'detail' });
+const byPos = evs => evs.sort((a, b) => a.pos - b.pos);
 const AL = (beats, omitted, chars, themes, divergence, verdict) => ({
   beats: Object.fromEntries(beats.map(([f, o, rel, sim, note]) => [f, { o, rel, sim, note }])),
   omitted: Object.fromEntries(omitted.map(([o, note]) => [o, note])),
@@ -428,7 +530,7 @@ Desperate, Juliet goes to Friar Laurence, who gives her a potion that will make 
         CH('c7', 'Lord Capulet', 'supporting', 'domineering|volatile|proud', 'to secure Juliet\'s future through marriage to Paris', 'From doting father to tyrant, then a mourner who makes peace.', 'Capulet'),
         CH('c8', 'Paris', 'minor', 'courteous|conventional|persistent', 'to marry Juliet', 'Static.', 'Count Paris')
       ],
-      events: [
+      events: byPos([
         EV('e1', 3, 0, 'setup', 'Street brawl', 'Montague and Capulet servants brawl; the Prince decrees death for anyone who breaks the peace again.', 'c5', '', 'The feud now carries a death sentence.'),
         EV('e2', 8, 0, 'setup', 'Romeo pines for Rosaline', 'Lovesick over Rosaline, Romeo is talked into slipping into the Capulet feast.', 'c1|c4', 'c1:hopes to see Rosaline there', 'Romeo goes to the enemy\'s party.'),
         EV('e3', 12, 0, 'setup', 'Paris asks for Juliet', 'Paris asks Lord Capulet for Juliet\'s hand and is told to win her at the feast.', 'c7|c8', 'c8:wants Juliet as his wife;c7:wants a good match for Juliet', 'An arranged match is set in motion.'),
@@ -447,8 +549,13 @@ Desperate, Juliet goes to Friar Laurence, who gives her a potion that will make 
         EV('e16', 86, 0, 'climax', 'Romeo kills Paris', 'At the tomb Romeo fights and kills Paris.', 'c1|c8', 'c8:guards Juliet\'s grave', 'A third death.'),
         EV('e17', 91, 1, 'climax', 'Romeo\'s suicide', 'Believing Juliet dead, Romeo drinks poison beside her.', 'c1|c2', 'c1:will not live without Juliet', 'Romeo dies.'),
         EV('e18', 94, 1, 'climax', 'Juliet\'s suicide', 'Juliet wakes, finds Romeo dead and stabs herself with his dagger.', 'c2|c1', 'c2:will not live without Romeo', 'Both lovers are dead.'),
-        EV('e19', 98, 1, 'resolution', 'Families reconcile', 'The Friar explains everything and the grieving families end their feud.', 'c3|c7', 'c7:grieves his daughter', 'The feud ends.')
-      ]
+        EV('e19', 98, 1, 'resolution', 'Families reconcile', 'Hearing the whole story, the grieving Montagues and Capulets end their feud.', 'c7', 'c7:grieves his daughter', 'The feud ends.'),
+        DT('d1', 20, 'rising action', 'Tybalt swears revenge', 'Tybalt knows Romeo\'s voice at the feast; Capulet stops him fighting, and he swears Romeo will pay.', 'c5|c7', 'c5:feels the Capulet house insulted', 'The grudge that leads to the duel.'),
+        DT('d2', 28, 'subplot', 'The Nurse as go-between', 'The Nurse carries messages between Juliet and Romeo and brings back the plan for the wedding.', 'c6|c2|c1', 'c6:wants Juliet happy', 'The lovers can arrange the wedding.'),
+        DT('d3', 39, 'rising action', 'Romeo refuses to fight', 'Secretly Tybalt\'s kinsman now, Romeo refuses his challenge and speaks of love for the Capulet name.', 'c1|c5|c4', 'c1:wants peace with his new kinsman', 'Mercutio takes up the fight.'),
+        DT('d4', 83, 'falling action', 'Romeo buys poison', 'In Mantua Romeo buys poison from a poor apothecary and rides for Verona.', 'c1', 'c1:means to die beside Juliet', 'Romeo heads for the tomb armed with poison.'),
+        DT('d5', 96, 'resolution', 'The Friar tells all', 'Friar Laurence tells the Prince and the families about the secret marriage and the failed plan.', 'c3', 'c3:wants the truth known', 'The families learn what happened.')
+      ])
     }
   };
   const fa = {
@@ -484,6 +591,7 @@ Juliet and Romeo leave Verona together before sunrise. From Mantua they write to
         EV('e9', 33, 1, 'rising action', 'The sleeping potion', 'The Friar gives Juliet the sleeping potion.', 'c3|c2'),
         EV('e10', 37, 1, 'rising action', 'Laid in the tomb', 'Juliet is mourned and laid in the tomb.', 'c2'),
         EV('e11', 50, 0, 'falling action', 'Storm delays Balthasar', 'A spring storm floods the Mantua road and Balthasar brings the news a day late, so Romeo reaches the vault only at dawn.', 'c8|c1', 'c8:wants to bring Romeo the news', 'Romeo arrives later than in canon.'),
+        DT('e17', 55, 'falling action', 'Romeo sets out with poison', 'Hearing at last that Juliet is dead, Romeo sets out from Mantua with poison.', 'c1', 'c1:means to die beside Juliet'),
         EV('e12', 62, 1, 'climax', 'Juliet wakes in time', 'Juliet wakes as Romeo lifts the poison and knocks the vial from his hand.', 'c2|c1', 'c1:will not live without Juliet;c2:wants Romeo alive', 'The double suicide is averted.'),
         EV('e13', 72, 0, 'climax', 'Romeo spares Paris', 'Paris arrives with a torch; remembering what killing Tybalt cost him, Romeo lowers his sword.', 'c1|c7', 'c1:refuses to kill again', 'Paris lives.'),
         EV('e14', 82, 1, 'falling action', 'Flight from Verona', 'Romeo and Juliet leave Verona together before sunrise.', 'c1|c2', 'c2:wants a life with Romeo', 'The lovers escape together.'),
@@ -503,12 +611,13 @@ Juliet and Romeo leave Verona together before sunrise. From Mantua they write to
       ['e9', 'e13', 'same', .9, 'Same potion plan.'],
       ['e10', 'e14', 'same', .93, 'Same false death and burial.'],
       ['e11', 'e15', 'altered', .6, 'Delayed news replaces the lost letter and changes when Romeo arrives.'],
+      ['e17', 'd4', 'same', .8, 'Same poison and the same ride to the tomb, told in a line.'],
       ['e12', 'e17', 'inverted', .55, 'Juliet wakes before Romeo drinks: his suicide is averted.'],
       ['e13', 'e16', 'inverted', .5, 'Romeo lowers his sword and Paris lives.'],
       ['e14', null, 'new', 0, 'The lovers escape Verona together.'],
-      ['e15', null, 'new', 0, 'Letters home replace the Friar\'s confession at the tomb.'],
+      ['e15', 'd5', 'altered', .5, 'The truth reaches the Prince in the lovers\' own letters, not from the Friar at the tomb.'],
       ['e16', 'e19', 'altered', .66, 'Peace comes from shame at a near-tragedy, not from grief.']
-    ], [['e2', 'Rosaline is cut; Romeo starts the story ready to fall in love.'], ['e3', 'Paris\'s suit happens offstage.'], ['e10', 'No wedding night.'], ['e12', 'The Nurse never appears, so she cannot turn.'], ['e18', 'Juliet has no reason to take her life.']], [
+    ], [['e2', 'Rosaline is cut; Romeo starts the story ready to fall in love.'], ['e3', 'Paris\'s suit happens offstage.'], ['e10', 'No wedding night.'], ['e12', 'The Nurse never appears, so she cannot turn.'], ['e18', 'Juliet has no reason to take her life.'], ['d1', 'Tybalt\'s grudge is assumed, never shown.'], ['d2', 'No go-between: the Nurse does not appear.'], ['d3', 'Romeo never refuses the duel; Tybalt simply kills Mercutio.']], [
       ['c1', 'c1', 'changed', .72, .8, 'impulsive|passionate', 'rash', 'restrained', 'Still wants Juliet above all, but now refuses to kill again.'],
       ['c2', 'c2', 'faithful', .88, .85, 'decisive|brave|devoted', 'resourceful', 'quick-witted', 'Wants a life with Romeo; escape replaces defiance unto death.'],
       ['c3', 'c3', 'faithful', .85, .85, 'well-meaning|scheming', 'cautious|learned', '', 'Same aim: reunite the lovers and end the feud.'],
@@ -552,7 +661,8 @@ I see her come back from the Friar's cell too calm. In the morning I find her co
         EV('e1', 3, 0, 'backstory', 'Susan\'s death', 'The Nurse remembers nursing Juliet after her own daughter Susan died.', 'c1|c9', '', 'Her love for Juliet is a mother\'s.'),
         EV('e2', 9, 0, 'setup', 'Paris\'s suit', 'Lady Capulet tells the Nurse that Count Paris wants Juliet; the Nurse teases Juliet about husbands.', 'c6|c1|c2|c8', 'c6:wants a good match'),
         EV('e3', 15, 1, 'inciting incident', 'Juliet meets a Montague', 'Juliet meets Romeo at the feast and comes home lit like a lantern.', 'c2|c3'),
-        EV('e4', 22, 1, 'rising action', 'Go-between at the orchard', 'The Nurse carries messages between the lovers and keeps watch at the orchard wall.', 'c1|c2|c3', 'c1:wants Juliet happy'),
+        DT('e17', 19, 'subplot', 'Carrying messages', 'The Nurse carries messages between Juliet and the Montague boy.', 'c1|c2|c3', 'c1:wants Juliet happy'),
+        EV('e4', 22, 1, 'rising action', 'Watch at the orchard wall', 'The Nurse keeps watch at the orchard wall while Juliet and Romeo meet.', 'c1|c2|c3', 'c1:wants Juliet happy'),
         EV('e5', 29, 1, 'rising action', 'Secret wedding', 'The Nurse walks Juliet to Friar Laurence\'s cell, where he marries them in secret.', 'c7|c2|c3|c1'),
         EV('e6', 38, 1, 'turning point', 'Tybalt\'s death', 'News reaches the Nurse in the street: Tybalt is dead by Romeo\'s hand, and she grieves him.', 'c1|c4|c3'),
         EV('e7', 43, 1, 'rising action', 'Romeo banished', 'Romeo is banished from Verona.', 'c3'),
@@ -571,6 +681,7 @@ I see her come back from the Friar's cell too calm. In the morning I find her co
       ['e1', null, 'new', 0, 'Invents the Nurse\'s grief for her own daughter as the root of her choices.'],
       ['e2', 'e3', 'altered', .62, 'Paris\'s suit arrives through Lady Capulet and the Nurse, not Capulet.'],
       ['e3', 'e4', 'same', .82, 'Same meeting, seen only in its afterglow.'],
+      ['e17', 'd2', 'same', .85, 'The same go-between role, told by the Nurse herself.'],
       ['e4', 'e5', 'altered', .58, 'The balcony scene happens offstage; the Nurse keeps watch.'],
       ['e5', 'e6', 'same', .9, 'Same secret wedding.'],
       ['e6', 'e8', 'altered', .55, 'Tybalt\'s death is grieved, not justified; Mercutio is never mentioned.'],
@@ -584,7 +695,7 @@ I see her come back from the Friar's cell too calm. In the morning I find her co
       ['e14', 'e18', 'same', .82, 'Juliet\'s death is reported, not shown.'],
       ['e15', 'e19', 'same', .85, 'Same reconciliation over the bodies.'],
       ['e16', null, 'new', 0, 'Adds an epilogue of the Nurse\'s guilt.']
-    ], [['e1', 'No opening brawl; the feud stays in the background.'], ['e2', 'Rosaline is never mentioned.'], ['e7', 'Mercutio\'s death is cut entirely.'], ['e15', 'The lost letter is never explained.'], ['e16', 'Paris\'s death at the tomb goes unmentioned.']], [
+    ], [['e1', 'No opening brawl; the feud stays in the background.'], ['e2', 'Rosaline is never mentioned.'], ['e7', 'Mercutio\'s death is cut entirely.'], ['e15', 'The lost letter is never explained.'], ['e16', 'Paris\'s death at the tomb goes unmentioned.'], ['d1', 'Tybalt is warm here; his grudge never appears.'], ['d3', 'The duel is only reported, so Romeo\'s refusal is lost.'], ['d4', 'The poison is reported, never bought.'], ['d5', 'Nobody explains what happened; the Nurse is left guessing.']], [
       ['c1', 'c3', 'faithful', .7, .85, 'passionate|romantic', 'impulsive|loyal', 'charming', 'Seen from outside; still wants only Juliet.'],
       ['c2', 'c2', 'faithful', .78, .9, 'devoted|brave', 'decisive|resourceful', 'radiant|defiant', 'Same desire to be with Romeo.'],
       ['c3', 'c7', 'faithful', .7, .6, 'well-meaning', 'cautious|scheming|learned', 'secretive|kind', 'His plan is unseen and his motive unstated.'],
@@ -631,6 +742,7 @@ Juliet and Romeo fake a public breakup so their families will relax, but a viral
         EV('e5', 33, 0, 'rising action', 'Dating in secret', 'They date in secret, helped by Nell and by Larry, the landlord sick of the feud.', 'c1|c2|c7|c8', 'c8:wants the feud over'),
         EV('e6', 42, 1, 'turning point', 'Latte-art humiliation', 'At the city latte-art championship Tybalt humiliates Mercutio in front of the judges.', 'c4|c3', 'c3:wants to win'),
         EV('e7', 49, 1, 'turning point', 'The anonymous review', 'Furious, Romeo posts a scathing anonymous review that triggers a health inspection at Capulet Roasters.', 'c1|c4', 'c1:gets back at Tybalt for Mercutio'),
+        DT('e15', 51, 'subplot', 'Health inspection', 'The review triggers a health inspection at Capulet Roasters.', 'c4'),
         EV('e8', 55, 1, 'rising action', 'Banned from the block', 'When it comes out that Romeo wrote the review, Mr Capulet bans him from the block.', 'c5|c1'),
         EV('e9', 62, 1, 'crisis', 'Merger with Paris Co.', 'Mr Capulet announces a merger with Paris Coffee Co. and pushes Juliet to date Paris.', 'c5|c2|c6', 'c5:wants to save the business'),
         EV('e10', 71, 1, 'rising action', 'Fake breakup', 'Juliet and Romeo fake a public breakup so their families will relax.', 'c1|c2', 'c2:wants to protect the relationship'),
@@ -648,6 +760,7 @@ Juliet and Romeo fake a public breakup so their families will relax, but a viral
       ['e5', 'e6', 'altered', .4, 'Secret dating replaces the secret wedding; Larry takes the Friar\'s place.'],
       ['e6', 'e7', 'altered', .45, 'Mercutio is humiliated, not killed.'],
       ['e7', 'e8', 'altered', .45, 'Romeo\'s revenge is a hostile review, not a killing.'],
+      ['e15', null, 'new', 0, 'A business consequence with no canon counterpart.'],
       ['e8', 'e9', 'same', .65, 'Banishment becomes a ban from the block.'],
       ['e9', 'e11', 'same', .7, 'The arranged match is driven by a merger.'],
       ['e10', 'e14', 'altered', .4, 'Faking a breakup replaces faking a death.'],
@@ -655,7 +768,7 @@ Juliet and Romeo fake a public breakup so their families will relax, but a viral
       ['e12', 'e17', 'inverted', .35, 'Romeo\'s despair becomes a public confession instead of suicide.'],
       ['e13', 'e16', 'inverted', .35, 'Paris withdraws instead of dying by Romeo\'s hand.'],
       ['e14', 'e19', 'altered', .55, 'The families unite because the lovers live, not because they die.']
-    ], [['e3', 'Paris arrives only through the merger.'], ['e10', 'No wedding night.'], ['e12', 'Nell never wavers, so there is no betrayal.'], ['e13', 'No potion and no go-between plan.'], ['e18', 'Juliet\'s death is removed.']], [
+    ], [['e3', 'Paris arrives only through the merger.'], ['e10', 'No wedding night.'], ['e12', 'Nell never wavers, so there is no betrayal.'], ['e13', 'No potion and no go-between plan.'], ['e18', 'Juliet\'s death is removed.'], ['d1', 'Tybalt throws Romeo out but swears nothing.'], ['d2', 'Nell helps, but no messages are carried.'], ['d3', 'There is no duel to refuse.'], ['d4', 'No poison.'], ['d5', 'Romeo\'s public speech takes the place of the Friar\'s account.']], [
       ['c1', 'c1', 'changed', .6, .75, 'impulsive|romantic', 'rash|loyal|passionate', 'petty|earnest', 'Still wants Juliet; revenge for his friend survives as pettiness.'],
       ['c2', 'c2', 'changed', .62, .8, 'devoted', 'decisive|resourceful|brave', 'talented|independent|strategic', 'Wants Romeo without wrecking the family business.'],
       ['c3', 'c8', 'changed', .4, .65, '', 'well-meaning|cautious|scheming|learned', 'weary|pragmatic', 'The Friar\'s peacemaking falls to Larry the landlord.'],
@@ -677,8 +790,11 @@ let P = null;                // current project
 let projList = [];           // [{id,name,updated,nf}]
 let AI = null, aiState = 'checking';
 let DL = null;
-let job = null;
-const ui = { tab: 'scores', sel: null, fic: null, undo: [], dlg: null, edit: null };
+const ZMIN = 0.5, ZMAX = 12, ZSTOPS = [0.5, 1, 1.5, 2, 3, 4, 6, 8, 12];
+const ui = { tab: 'scores', sel: null, fic: null, undo: [], dlg: null, edit: null, zoom: clamp(Number(lsGet('cbm:zoom')) || 1, ZMIN, ZMAX), mapGeo: null, run: null };
+const TAB = rid();           // this tab's id, for messages between tabs
+const bc = (() => { try { return new BroadcastChannel('cbm-jobs'); } catch (e) { return null; } })();
+const bcPost = m => { try { bc && bc.postMessage({ ...m, from: TAB }); } catch (e) { } };
 const orig = () => P && P.stories[P.originalId];
 const fics = () => P ? P.ficIds.map(id => P.stories[id]).filter(Boolean) : [];
 const visFics = () => fics().filter(f => !(P.hidden || []).includes(f.id));
@@ -687,7 +803,7 @@ const visFics = () => fics().filter(f => !(P.hidden || []).includes(f.id));
 const CHUNK = 60000;
 const store = { kind: 'memory', col: null, idb: null, sig: {} };
 function storyBody(s, withText) {
-  const b = { id: s.id, role: s.role, title: s.title, author: s.author || '', engine: s.engine || null, analyzedAt: s.analyzedAt || null, textEdited: s.textEdited || null, an: s.an || null, al: s.al || null };
+  const b = { id: s.id, role: s.role, title: s.title, author: s.author || '', engine: s.engine || null, model: s.model || null, analyzedAt: s.analyzedAt || null, textEdited: s.textEdited || null, an: s.an || null, al: s.al || null };
   if (withText) b.text = s.text || '';
   return b;
 }
@@ -728,15 +844,110 @@ async function loadAccount(pid) {
   }
   if (!meta) return null;
   const p = { id: pid, name: meta.name, created: meta.created, updated: meta.updated, originalId: meta.originalId, ficIds: meta.ficIds || [], hidden: meta.hidden || [], stories: {} };
-  for (const [sid, b] of Object.entries(stories)) p.stories[sid] = { id: sid, role: b.role, title: b.title, author: b.author, engine: b.engine, analyzedAt: b.analyzedAt, textEdited: b.textEdited, an: b.an, al: b.al, text: (texts[sid] || []).join('') };
+  for (const [sid, b] of Object.entries(stories)) p.stories[sid] = { id: sid, role: b.role, title: b.title, author: b.author, engine: b.engine, model: b.model || null, analyzedAt: b.analyzedAt, textEdited: b.textEdited, an: b.an, al: b.al, text: (texts[sid] || []).join('') };
   const h = hydrate(p); store.sig[pid] = sigOf(h); return h;
 }
-function idbOpen() { return new Promise((res, rej) => { const r = indexedDB.open('canon-beat-mapper', 1); r.onupgradeneeded = () => r.result.createObjectStore('projects', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
-function idbReq(mode, fn) { return new Promise((res, rej) => { const tx = store.idb.transaction('projects', mode); const r = fn(tx.objectStore('projects')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('canon-beat-mapper', 2);
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' }); if (!db.objectStoreNames.contains('jobs')) db.createObjectStore('jobs', { keyPath: 'id' }); };
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); res(db); };
+    r.onerror = () => rej(r.error);
+  });
+}
+function idbReqIn(db, name, mode, fn) { return new Promise((res, rej) => { const tx = db.transaction(name, mode); const r = fn(tx.objectStore(name)); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+const idbReq = (mode, fn) => idbReqIn(store.idb, 'projects', mode, fn);
 const idbAll = () => idbReq('readonly', s => s.getAll());
 const idbGet = id => idbReq('readonly', s => s.get(id));
 const idbPut = v => idbReq('readwrite', s => s.put(v));
 const idbDel = id => idbReq('readwrite', s => s.delete(id));
+
+/* ---------- several tabs, one project ----------
+   Every tab may change a project: the tab running the queue writes results, another tab may be editing.
+   So each save is merged, field by field, with what other tabs saved since this tab last read or wrote it:
+   a field this tab changed is written; any other field keeps the stored value. */
+let pbase = null;            // the open project as this tab last read or wrote it: { pid, rev, h: { field: hash }, sids }
+const PKEYS = ['name', 'created', 'originalId', 'ficIds', 'hidden'];
+const SKEYS = ['role', 'title', 'author', 'engine', 'model', 'analyzedAt', 'textEdited', 'an', 'al', 'text'];
+const hv = v => hashStr(JSON.stringify(v === undefined ? null : v));
+const canon = p => serialize(hydrate(p));
+function setBase(rec) {
+  const h = {}; for (const k of PKEYS) h['@' + k] = hv(rec[k]);
+  for (const s of Object.values(rec.stories || {})) for (const k of SKEYS) h[s.id + ':' + k] = hv(s[k]);
+  pbase = { pid: rec.id, rev: rec.rev || 0, h, sids: new Set(Object.keys(rec.stories || {})) };
+}
+// take another tab's saved copy into the open project, keeping this tab's unsaved changes; returns what changed
+function rebaseLive(stored) {
+  const b = pbase; if (!P || !b || b.pid !== P.id) return null;
+  const T = canon(stored), O = serialize(P); let changed = false; const touched = new Set();
+  for (const k of PKEYS) if (k !== 'ficIds' && hv(O[k]) === b.h['@' + k] && hv(T[k]) !== b.h['@' + k]) { P[k] = T[k]; changed = true; }
+  for (const sid of new Set([...Object.keys(O.stories), ...Object.keys(T.stories)])) {
+    const o = O.stories[sid], t = T.stories[sid], known = b.sids.has(sid);
+    if (o && !t) { if (known) { delete P.stories[sid]; changed = true; touched.add(sid); } continue; }      // removed there (or new here)
+    if (t && !o) { if (!known) { P.stories[sid] = t; changed = true; touched.add(sid); } continue; }        // added there (or removed here)
+    const ps = P.stories[sid];
+    for (const k of SKEYS) { const bh = b.h[sid + ':' + k]; if (hv(o[k]) === bh && hv(t[k]) !== bh) { ps[k] = t[k]; changed = true; touched.add(sid); } }
+  }
+  // fanfic order: whichever side changed it, then any fanfics only the other side has
+  const mine = hv(O.ficIds) !== b.h['@ficIds'], first = mine ? P.ficIds : T.ficIds, second = mine ? T.ficIds : P.ficIds;
+  const ids = [...first.filter(id => P.stories[id]), ...second.filter(id => P.stories[id] && !first.includes(id))];
+  for (const s of Object.values(P.stories)) if (s.role === 'fanfic' && !ids.includes(s.id)) ids.push(s.id);
+  if (ids.join() !== P.ficIds.join()) { P.ficIds = ids; changed = true; }
+  if (String(T.updated) > String(P.updated)) P.updated = T.updated;
+  stored.rev = stored.rev || 0; setBase({ ...T, rev: stored.rev });
+  if (changed) {
+    const s = ui.sel; if (s && touched.has(s.t === 'c' ? P.originalId : s.fid)) ui.sel = null;
+    if (ui.fic && !P.stories[ui.fic]) ui.fic = null;
+    ui.undo = [];             // an undo would now also take back the other tab's change
+  }
+  return { changed, touched };
+}
+// save the open project in one step: read what is stored, merge in other tabs' changes, write
+function idbSaveLive(p) {
+  return new Promise((res, rej) => {
+    let tx; try { tx = store.idb.transaction('projects', 'readwrite'); } catch (e) { rej(e); return; }
+    const os = tx.objectStore('projects'); let out = null, rb = null, err = null;
+    const g = os.get(p.id);
+    g.onsuccess = () => {
+      try {
+        const cur = g.result;
+        if (cur && p === P && pbase && pbase.pid === p.id && (cur.rev || 0) !== pbase.rev) rb = rebaseLive(cur);
+        out = serialize(p); out.rev = ((cur && cur.rev) || 0) + 1;
+        os.put(out);
+      } catch (e) { err = e; try { tx.abort(); } catch (e2) { } }
+    };
+    tx.oncomplete = () => { if (p === P) setBase(out); res(rb); };
+    tx.onabort = tx.onerror = () => rej(err || tx.error || new Error('The save was not completed.'));
+  });
+}
+// change a stored project that is not open here, in one step (fn must not wait on anything)
+function idbUpdate(pid, fn) {
+  return new Promise((res, rej) => {
+    let tx; try { tx = store.idb.transaction('projects', 'readwrite'); } catch (e) { rej(e); return; }
+    const os = tx.objectStore('projects'); let r, out = null, err = null;
+    const g = os.get(pid);
+    g.onsuccess = () => {
+      try {
+        if (!g.result) throw { code: 'gone' };
+        const p = hydrate(g.result); r = fn(p); p.updated = nowIso();
+        out = serialize(p); out.rev = (g.result.rev || 0) + 1; os.put(out);
+      } catch (e) { err = e; try { tx.abort(); } catch (e2) { } }
+    };
+    tx.oncomplete = () => res({ r, out });
+    tx.onabort = tx.onerror = () => rej(err || tx.error || new Error('The save was not completed.'));
+  });
+}
+// read the open project from storage and merge in anything other tabs saved
+async function syncLive() {
+  if (!P || P.sample || (store.kind !== 'browser' && store.kind !== 'account')) return;
+  const p0 = P, pid = P.id;
+  let cur = null;
+  try { cur = store.kind === 'browser' ? await idbGet(pid) : await loadAccount(pid); } catch (e) { return; }
+  if (!cur || P !== p0 || !pbase || pbase.pid !== pid) return;
+  if (store.kind === 'browser' && (cur.rev || 0) === pbase.rev) return;
+  const rb = rebaseLive(cur);
+  if (rb && rb.changed) render();
+}
 
 async function initStore() {
   setStatus('connecting');
@@ -753,7 +964,8 @@ async function initStore() {
       }
     } catch (e) { }
   }
-  try { store.idb = await idbOpen(); store.kind = 'browser'; } catch (e) { store.kind = 'memory'; }
+  const db = await withTimeout(idbOpen(), 5000);
+  if (db) { store.idb = db; store.kind = 'browser'; } else store.kind = 'memory';
 }
 async function listProjects() {
   try {
@@ -796,29 +1008,45 @@ async function fetchStory(pid, sid) {
   const p = await loadProject(pid); return p && p.stories[sid];
 }
 
-let saveTimer = null, saveChain = Promise.resolve();
+let saveTimer = null, saveChain = Promise.resolve(), pendingSave = null;
 function queueSave() {
   if (!P || P.sample) return;
   P.updated = nowIso();
   setStatus('saving');
   clearTimeout(saveTimer);
-  const p = P;
-  saveTimer = setTimeout(() => { saveChain = saveChain.then(() => saveNow(p)); }, 600);
+  pendingSave = P;
+  saveTimer = setTimeout(flushSave, 600);
 }
+// write any debounced save now; resolves once every queued save has finished
+function flushSave() {
+  clearTimeout(saveTimer); saveTimer = null;
+  const p = pendingSave; pendingSave = null;
+  if (p) saveChain = saveChain.then(() => saveNow(p));
+  return saveChain;
+}
+// returns true once the project is stored, false if the save failed (the status line says why)
 async function saveNow(p) {
   try {
-    if (store.kind === 'account') await saveAccount(p);
-    else if (store.kind === 'browser') await idbPut(serialize(p));
-    else { setStatus('memory'); return; }
-    if (!projList.some(x => x.id === p.id)) projList.unshift({ id: p.id, name: p.name, updated: p.updated, nf: p.ficIds.length });
-    const e = projList.find(x => x.id === p.id); if (e) { e.name = p.name; e.updated = p.updated; e.nf = p.ficIds.length; }
-    renderProjSel(); setStatus('saved');
+    if (store.kind === 'account') { const rec = serialize(p); await saveAccount(p); if (p === P) setBase(rec); }
+    else if (store.kind === 'browser') { const rb = await idbSaveLive(p); if (rb && rb.changed && p === P) render(); }
+    else { setStatus('memory'); return true; }
+    savedList(p); setStatus('saved');
+    return true;
   } catch (e) {
     if (store.kind === 'account' && e && e.code === 'invalid_argument') {
-      try { store.idb = store.idb || await idbOpen(); store.kind = 'browser'; await idbPut(serialize(p)); setStatus('saved', 'Your account storage refused the save, so this project is kept in this browser.'); return; } catch (e2) { }
+      try { store.idb = store.idb || await idbOpen(); store.kind = 'browser'; pbase = null; await idbSaveLive(p); savedList(p); setStatus('saved', 'Your account storage refused the save, so this project is kept in this browser.'); return true; } catch (e2) { }
     }
-    setStatus('error', e && e.code === 'quota_exceeded' ? 'Storage is full. Delete old projects or save a project file.' : (e && (e.message || e.code)) || 'unknown error');
+    setStatus('error', saveErr(e));
+    return false;
   }
+}
+const saveErr = e => e && (e.code === 'quota_exceeded' || e.name === 'QuotaExceededError') ? 'Storage is full. Delete old projects or save a project file.' : (e && (e.message || e.code)) || 'unknown error';
+// a project was stored: tell other tabs and update the project list
+function savedList(p) {
+  bcPost({ t: 'project', pid: p.id });
+  if (!projList.some(x => x.id === p.id)) projList.unshift({ id: p.id, name: p.name, updated: p.updated, nf: p.ficIds.length });
+  const e = projList.find(x => x.id === p.id); if (e) { e.name = p.name; e.updated = p.updated; e.nf = p.ficIds.length; }
+  renderProjSel();
 }
 let statusState = 'connecting';
 function setStatus(st, extra) {
@@ -853,28 +1081,183 @@ function mutate(fn, opts = {}) {
 }
 function undo() {
   if (!ui.undo.length) return;
-  const s = ui.undo.pop(); s.id = P.id; s.sample = P.sample; s.name = s.sample ? s.name : s.name;
-  P = s; queueSave(); render(); toast('Undone');
+  const s = ui.undo.pop(); s.id = P.id; s.sample = P.sample;
+  for (const k of Object.keys(P)) delete P[k];
+  Object.assign(P, s);       // same object, so a save already under way still counts as this project's
+  queueSave(); render(); toast('Undone');
 }
 
-/* ================= Claude engine ================= */
+/* ================= analysis engines ================= */
+// claude: Claude through claude.ai (artifact view). api / ollama: through the local server (server.mjs), which keeps keys in .env. quick: no model.
+const ENG = {
+  claude: { name: 'Claude on claude.ai', short: 'Claude' },
+  api: { name: 'Claude API', short: 'Claude API' },
+  ollama: { name: 'Ollama (local model)', short: 'Ollama' },
+  quick: { name: 'Quick offline (approximate)', short: 'Quick' }
+};
+const isSrvEng = e => e === 'api' || e === 'ollama';
+const SRV = { on: false, cfg: null, models: {}, at: 0 };
+const srvFetch = (path, opt = {}) => fetch(path, { cache: 'no-store', ...opt, headers: { 'x-cbm': '1', ...(opt.body ? { 'content-type': 'application/json' } : {}), ...(opt.headers || {}) } });
+async function probeServer(deep) {
+  if (window.claude || !/^https?:$/.test(location.protocol)) return false;
+  try {
+    const r = await withTimeout(srvFetch('/api/config' + (deep ? '?probe=1' : '')), deep ? 25000 : 8000);
+    if (!r) return SRV.on;
+    const j = r.ok ? await r.json().catch(() => null) : null;
+    if (!j || j.app !== 'canon-beat-mapper') { SRV.on = false; return false; }
+    SRV.on = true; SRV.cfg = j; SRV.at = Date.now();
+    if (j.ollama && Array.isArray(j.ollama.models) && j.ollama.models.length) SRV.models.ollama = j.ollama.models.map(m => typeof m === 'string' ? { id: m, name: m } : { id: String(m.id || m.name), name: String(m.name || m.id) });
+    return true;
+  } catch (e) { return SRV.on; }
+}
+function engState(e) {
+  if (e === 'quick') return { ok: true };
+  if (e === 'claude') return aiState === 'ready' ? { ok: true } : { ok: false, why: aiState === 'checking' ? 'checking…' : 'only on claude.ai' };
+  if (!SRV.on || !SRV.cfg) return { ok: false, why: 'needs the local server' };
+  if (e === 'api') {
+    const a = SRV.cfg.anthropic || {};
+    if (a.ready === true) return { ok: true };
+    if (!a.keySet) return { ok: false, why: 'no API key' };
+    if (a.ready === false) return { ok: false, why: 'key not working' };
+    return { ok: true };
+  }
+  if (e === 'ollama') { const o = SRV.cfg.ollama || {}; return o.ready === false ? { ok: false, why: 'not reachable' } : { ok: true }; }
+  return { ok: false };
+}
+// an engine can be queued when it can work now, or (Ollama) once it is started
+const engUsable = e => e === 'ollama' ? SRV.on : engState(e).ok;
+function defEng() { const p = lsGet('cbm:engine'); if (p && ENG[p] && engState(p).ok) return p; return ['claude', 'api', 'ollama'].find(e => engState(e).ok) || 'quick'; }
+const defModel = e => isSrvEng(e) ? (lsGet('cbm:model:' + e) || '') : '';
+const srvDefModel = e => SRV.cfg ? ((e === 'api' ? (SRV.cfg.anthropic || {}).model : e === 'ollama' ? (SRV.cfg.ollama || {}).model : '') || '') : '';
+const engDesc = (e, m) => (ENG[e] || ENG.quick).short + (isSrvEng(e) ? ' · ' + (m || srvDefModel(e) || 'default model') : '');
+async function modelList(e) {
+  if (!SRV.on || !isSrvEng(e)) return [];
+  try {
+    const r = await withTimeout(srvFetch('/api/models?provider=' + (e === 'api' ? 'anthropic' : 'ollama')), 12000);
+    const j = r && r.ok ? await r.json().catch(() => null) : null;
+    if (j && Array.isArray(j.models)) SRV.models[e] = j.models.map(m => typeof m === 'string' ? { id: m, name: m } : { id: String(m.id || m.name), name: String(m.name || m.id), params: m.params || '', size: m.size || 0 });
+  } catch (e2) { }
+  return SRV.models[e] || [];
+}
+const sameModel = (a, b) => !!a && !!b && (a === b || a.replace(/:latest$/, '') === b.replace(/:latest$/, ''));
+
+// size limits, in characters, for one request. Ollama's depend on the context window (num_ctx) set for the server.
 const AI_MAX = 140000, AI_PART = 110000;
-function extractPrompt(title, text, part) {
+function engLimits(eng) {
+  if (eng === 'ollama') {
+    const n = Number(SRV.cfg && SRV.cfg.ollama && SRV.cfg.ollama.numCtx) || 16384;
+    const room = n - Math.min(8192, Math.floor(n * .4));     // tokens left after the reply
+    const chars = Math.floor((room - 1500) * 3.2);            // ~3.2 characters per token, minus the instructions
+    return { max: clamp(chars, 4000, AI_MAX), part: clamp(chars, 4000, AI_PART), align: clamp(Math.floor((room - 500) * 3.2), 6000, 600000) };
+  }
+  return { max: AI_MAX, part: AI_PART, align: 600000 };
+}
+
+// JSON schemas: the Claude API and Ollama both constrain their replies to these
+const SCH = (() => {
+  const str = { type: 'string' }, num = { type: 'number' }, strs = { type: 'array', items: str }, nstr = { anyOf: [str, { type: 'null' }] };
+  const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
+  const arr = items => ({ type: 'array', items });
+  const beat = obj({ fic: str, canon: nstr, rel: { type: 'string', enum: ['same', 'altered', 'inverted', 'new'] }, sim: num, note: str });
+  return {
+    extract: obj({
+      summary: str, logline: str, themes: strs,
+      characters: arr(obj({ id: str, name: str, aliases: strs, role: str, traits: strs, motivations: strs, arc: str })),
+      events: arr(obj({ id: str, pos: num, title: str, summary: str, weight: { type: 'string', enum: ['major', 'minor', 'detail'] }, function: { type: 'string', enum: FNS }, chars: strs, drivers: arr(obj({ c: str, why: str })), outcome: str }))
+    }),
+    consolidate: obj({ summary: str, logline: str, themes: strs, major: strs, characters: arr(obj({ id: str, traits: strs, motivations: strs, arc: str })) }),
+    align: obj({
+      charMap: arr(obj({ canon: str, fic: str })), beats: arr(beat), omitted: arr(obj({ canon: str, note: str })),
+      characters: arr(obj({ canon: nstr, fic: nstr, status: { type: 'string', enum: ['faithful', 'changed', 'absent', 'new'] }, traitSim: num, motiveSim: num, keptTraits: strs, lostTraits: strs, newTraits: strs, note: str })),
+      themes: obj({ shared: strs, dropped: strs, added: strs }), divergence: str, verdict: str
+    }),
+    alignBeats: obj({ beats: arr(beat) })
+  };
+})();
+
+const TRANSIENT = new Set(['rate_limited', 'overloaded', 'timeout', 'unreachable', 'api_error']);
+function parseLoose(t) {
+  let s = String(t == null ? '' : t).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(s); if (fence) s = fence[1];
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) throw { code: 'invalid_json' };
+  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { throw { code: 'invalid_json' }; }
+}
+// one request through the local server, read as a stream of JSON lines
+async function serverLLM(prompt, ctx, schema) {
+  const provider = ctx.eng === 'api' ? 'anthropic' : 'ollama';
+  let res;
+  try { res = await srvFetch('/api/llm', { method: 'POST', body: JSON.stringify({ provider, model: ctx.model || undefined, prompt, schema, deep: !!ctx.deep }), signal: ctx.signal }); }
+  catch (e) { if (ctx.signal && ctx.signal.aborted) throw { code: 'cancelled' }; throw { code: 'unreachable', message: 'The local server did not answer. Is it still running?' }; }
+  if (!res.ok || !res.body) {
+    const j = await res.json().catch(() => null); const er = j && (typeof j.error === 'object' ? j.error : j);
+    throw { code: (er && er.code) || (res.status === 400 ? 'bad_request' : res.status === 404 ? 'unreachable' : 'api_error'), message: er && typeof er.message === 'string' ? er.message : (typeof (j && j.error) === 'string' ? j.error : ''), status: res.status };
+  }
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', done = null;
+  const who = provider === 'ollama' ? 'Ollama' : 'the Claude API';
+  const line = ln => {
+    let m; try { m = JSON.parse(ln); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'queued') ctx.sub(m.ahead ? `Waiting for ${who}: ${m.ahead} request${m.ahead === 1 ? '' : 's'} ahead` : `Waiting for ${who}…`);
+    else if (m.type === 'start') ctx.started(m.model);
+    else if (m.type === 'progress') ctx.chars(Number(m.chars) || 0, m.phase);
+    else if (m.type === 'retry') ctx.sub(`${m.message || 'Busy'}; trying again in ${Math.max(1, Math.round((m.waitMs || 0) / 1000))} s`);
+    else if (m.type === 'done') done = m;
+    else if (m.type === 'error') throw { code: m.code || 'api_error', message: m.message || '' };
+  };
+  try {
+    for (;;) {
+      const { value, done: end } = await rd.read();
+      if (end) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (ln) line(ln); }
+    }
+    if (buf.trim()) line(buf.trim());
+  } catch (e) {
+    if (ctx.signal && ctx.signal.aborted) throw { code: 'cancelled' };
+    throw e && e.code ? e : { code: 'unreachable', message: 'The connection to the local server was lost.' };
+  }
+  if (!done) throw { code: 'unreachable', message: 'The reply ended early.' };
+  ctx.usage(done.usage);
+  if (done.model) ctx.started(done.model);
+  return done.text;
+}
+async function llmJSON(prompt, ctx, schema) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      if (ctx.signal && ctx.signal.aborted) throw { code: 'cancelled' };
+      if (ctx.eng === 'claude') {
+        if (!AI || aiState !== 'ready') throw { code: 'not_available' };
+        return await AI.json(prompt, { signal: ctx.signal, modelTier: ctx.deep ? 'complex' : 'default', cache: false });
+      }
+      return parseLoose(await serverLLM(prompt, ctx, schema));
+    } catch (e) {
+      if (e && e.code === 'invalid_json' && attempt === 0) { ctx.sub('The reply was not valid data; asking again…'); continue; }
+      throw e;
+    }
+  }
+}
+
+function extractPrompt(title, text, part, deep) {
+  const cap = deep ? 60 : 36;
   const span = part
     ? `This is PART ${part.i + 1} of ${part.n} of one long story. It covers roughly ${Math.round(part.a)}% to ${Math.round(part.b)}% of the whole text. Give each event's "pos" as its position in the WHOLE story (a number between ${Math.round(part.a)} and ${Math.round(part.b)}). List at most ${part.per} events for this part, and only characters who appear in it.`
-    : 'List between 8 and 30 events: roughly one per 300 words of story text, and 8 to 16 for a short summary.';
+    : deep ? `List between 12 and ${cap} events: roughly one per 200 words of story text, and 12 to 24 for a short summary.`
+      : `List between 8 and ${cap} events: roughly one per 300 words of story text, and 8 to 16 for a short summary.`;
   return `You are a story analyst. Map the plot of the story below as structured data. Work from story function and meaning, not from wording. The text may be a complete story, an excerpt, or a plot summary.
 ${span}
 
 Reply with only JSON in exactly this shape:
 {"summary":"3-4 sentences","logline":"one sentence","themes":["up to 6 one- or two-word themes"],
 "characters":[{"id":"c1","name":"the name most used","aliases":["other names or titles used for them"],"role":"protagonist|antagonist|deuteragonist|love interest|mentor|ally|foil|supporting|minor","traits":["3-6 short personality traits"],"motivations":["1-3 short phrases: what they want, and why if stated"],"arc":"one short sentence on how they change, or 'static'"}],
-"events":[{"id":"e1","pos":12,"title":"3-6 word label","summary":"what happens, one sentence under 30 words","weight":"major|minor","function":"setup|backstory|inciting incident|rising action|turning point|midpoint|crisis|climax|falling action|resolution|subplot","chars":["c1"],"drivers":[{"c":"c1","why":"the motivation behind their action here, under 12 words"}],"outcome":"what changes as a result, under 15 words"}]}
+"events":[{"id":"e1","pos":12,"title":"3-6 word label","summary":"what happens, one sentence under 30 words","weight":"major|minor|detail","function":"setup|backstory|inciting incident|rising action|turning point|midpoint|crisis|climax|falling action|resolution|subplot","chars":["c1"],"drivers":[{"c":"c1","why":"the motivation behind their action here, under 12 words"}],"outcome":"what changes as a result, under 15 words"}]}
 
 Rules:
 - Events in the order the reader meets them. "pos" is 0-100: how far through the text the event is narrated.
-- "major" marks a beat the plot could not lose without becoming a different story (usually 5-12 of them). Everything else is "minor".
-- Merge tiny actions into one beat and skip pure description.
+- "major" marks a beat the plot could not lose without becoming a different story (usually 5-12 of them).
+- "detail" marks a small moment a close reader would notice but a plot summary would skip: an errand, a gesture, a brief exchange, a clue. ${deep ? 'Include them: a deep read should catch the small beats too.' : 'Use it sparingly.'}
+- Everything else is "minor".
+- ${deep ? 'Keep distinct actions as separate beats' : 'Merge tiny actions into one beat'} and skip pure description.
 - Up to 12 characters: everyone who drives or is changed by a beat. Refer to them by id in "chars" and "drivers".
 - Use only what the text states or clearly implies.
 
@@ -886,6 +1269,7 @@ ${text}
 }
 const S = (v, n) => trunc(typeof v === 'string' ? v.trim() : (v == null ? '' : String(v)), n);
 const A = v => Array.isArray(v) ? v : [];
+const weightOf = w => /major/i.test(String(w)) ? 'major' : /detail/i.test(String(w)) ? 'detail' : 'minor';
 function cleanAn(raw, range) {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const chars = [], look = {};
@@ -904,7 +1288,7 @@ function cleanAn(raw, range) {
     if (!e || typeof e !== 'object') return;
     const title = S(e.title, 70) || S(e.summary, 40); if (!title) return;
     let pos = Number(e.pos); if (!isFinite(pos)) pos = lo + (hi - lo) * (i + .5) / list.length;
-    evs.push({ id: '', pos: Math.round(clamp(pos, lo, hi) * 10) / 10, title, summary: S(e.summary, 280), weight: /major/i.test(String(e.weight)) ? 'major' : 'minor', fn: S(e.function || e.fn, 30).toLowerCase() || 'rising action', chars: [...new Set(A(e.chars).map(fc).filter(Boolean))], drivers: A(e.drivers).map(d => d && typeof d === 'object' ? { c: fc(d.c), why: S(d.why, 140) } : null).filter(d => d && d.c && d.why), outcome: S(e.outcome, 170) });
+    evs.push({ id: '', pos: Math.round(clamp(pos, lo, hi) * 10) / 10, title, summary: S(e.summary, 280), weight: weightOf(e.weight), fn: S(e.function || e.fn, 30).toLowerCase() || 'rising action', chars: [...new Set(A(e.chars).map(fc).filter(Boolean))], drivers: A(e.drivers).map(d => d && typeof d === 'object' ? { c: fc(d.c), why: S(d.why, 140) } : null).filter(d => d && d.c && d.why), outcome: S(e.outcome, 170) });
   });
   evs.sort((a, b) => a.pos - b.pos); evs.forEach((e, i) => e.id = 'e' + (i + 1));
   return { summary: S(r.summary, 1200), logline: S(r.logline, 280), themes: A(r.themes).map(t => S(t, 30).toLowerCase()).filter(Boolean).slice(0, 8), chars, events: evs };
@@ -918,22 +1302,30 @@ function splitText(t, size) {
   }
   return parts;
 }
-async function aiExtract(story, signal, step, deep) {
-  const opts = { signal, modelTier: deep ? 'complex' : 'default', cache: false };
-  const text = story.text.trim();
-  if (text.length <= AI_MAX) {
-    step('Reading the story and mapping beats, characters and motives…');
-    const an = cleanAn(await AI.json(extractPrompt(story.title, text, null), opts));
-    if (!an.events.length) throw { code: 'empty', message: 'No beats came back.' };
+// ctx: { eng, model, deep, signal, cp, step(), sub(), prog(), chars(), started(), usage(), save() }
+// Long texts are read part by part; each finished part is kept in ctx.cp so a stopped or interrupted job resumes where it was.
+async function llmExtract(story, ctx) {
+  const lim = engLimits(ctx.eng); const text = story.text.trim();
+  if (text.length <= lim.max) {
+    ctx.step('Reading the story and mapping beats, characters and motives…'); ctx.prog(0, 1);
+    const an = cleanAn(await llmJSON(extractPrompt(story.title, text, null, ctx.deep), ctx, SCH.extract));
+    if (!an.events.length) throw { code: 'empty' };
     return an;
   }
-  const parts = splitText(text, AI_PART); const n = parts.length; const per = Math.max(6, Math.ceil(36 / n));
-  const chars = [], byName = {}; const events = []; const sums = []; const themes = {};
+  const parts = splitText(text, lim.part); const n = parts.length; const per = Math.max(6, Math.ceil((ctx.deep ? 60 : 36) / n));
+  const key = hashStr(text) + '|' + lim.part + '|' + (ctx.deep ? 'd' : '');
+  if (!ctx.cp || ctx.cp.kind !== 'extract' || ctx.cp.key !== key) ctx.cp = { kind: 'extract', key, parts: [], syn: null };
+  const cp = ctx.cp;
   let off = 0;
   for (let i = 0; i < n; i++) {
-    const a = off / text.length * 100, b = (off + parts[i].length) / text.length * 100;
-    step(`Mapping part ${i + 1} of ${n}…`);
-    const an = cleanAn(await AI.json(extractPrompt(story.title, parts[i], { i, n, a, b, per }), opts), { a, b });
+    const a = off / text.length * 100, b = (off + parts[i].length) / text.length * 100; off += parts[i].length;
+    if (cp.parts[i]) continue;
+    ctx.step(`Mapping part ${i + 1} of ${n}…`); ctx.prog(i, n + 1);
+    cp.parts[i] = cleanAn(await llmJSON(extractPrompt(story.title, parts[i], { i, n, a, b, per }, ctx.deep), ctx, SCH.extract), { a, b });
+    await ctx.save();
+  }
+  const chars = [], byName = {}; const events = []; const sums = []; const themes = {};
+  for (const an of cp.parts) {
     const remap = {};
     for (const c of an.chars) {
       const keys = [c.name, ...c.aliases].map(k => k.toLowerCase());
@@ -945,48 +1337,71 @@ async function aiExtract(story, signal, step, deep) {
     for (const e of an.events) events.push({ ...e, chars: e.chars.map(c => remap[c]).filter(Boolean), drivers: e.drivers.map(d => ({ ...d, c: remap[d.c] })).filter(d => d.c) });
     if (an.summary) sums.push(an.summary);
     an.themes.forEach(t => themes[t] = (themes[t] || 0) + 1);
-    off += parts[i].length;
   }
   events.sort((x, y) => x.pos - y.pos); events.forEach((e, i) => e.id = 'e' + (i + 1));
   const out = { summary: sums.join(' '), logline: '', themes: Object.entries(themes).sort((x, y) => y[1] - x[1]).map(x => x[0]).slice(0, 6), chars: chars.slice(0, 14), events };
-  step('Weighing major beats across the whole story…');
-  try {
-    const syn = await AI.json(`These beats and characters were extracted part by part from one long story titled "${story.title}". Consolidate them into one view of the whole story.
+  if (!events.length) throw { code: 'empty' };
+  if (!cp.syn) {
+    ctx.step('Weighing major beats across the whole story…'); ctx.prog(n, n + 1);
+    const evLine = (e, full) => `${e.id} | ${Math.round(e.pos)}% | ${e.weight} | ${e.title}${full ? ': ' + e.summary : ''}`;
+    const prompt = full => `These beats and characters were extracted part by part from one long story titled "${story.title}". Consolidate them into one view of the whole story.
 Reply with only JSON: {"summary":"3-4 sentences","logline":"one sentence","themes":["up to 6"],"major":["ids of the 6-12 beats the plot could not lose"],"characters":[{"id":"c1","traits":["3-6"],"motivations":["1-3"],"arc":"one sentence"}]}
 CHARACTERS:
 ${out.chars.map(c => `${c.id} ${c.name} (${c.role}); traits: ${c.traits.join(', ')}; wants: ${c.motives.join('; ')}`).join('\n')}
 EVENTS:
-${out.events.map(e => `${e.id} | ${Math.round(e.pos)}% | ${e.title}: ${e.summary}`).join('\n')}`, opts);
-    if (syn && typeof syn === 'object') {
-      if (syn.summary) out.summary = S(syn.summary, 1200);
-      out.logline = S(syn.logline, 280);
-      if (A(syn.themes).length) out.themes = A(syn.themes).map(t => S(t, 30).toLowerCase()).slice(0, 8);
-      const maj = new Set(A(syn.major).map(x => S(x, 10)));
-      if (maj.size) out.events.forEach(e => e.weight = maj.has(e.id) ? 'major' : 'minor');
-      for (const c of A(syn.characters)) { const t = out.chars.find(x => x.id === S(c && c.id, 10)); if (t) { if (A(c.traits).length) t.traits = A(c.traits).map(x => S(x, 40).toLowerCase()).slice(0, 8); if (A(c.motivations).length) t.motives = A(c.motivations).map(x => S(x, 140)).slice(0, 4); if (c.arc) t.arc = S(c.arc, 220); } }
-    }
-  } catch (e) { if (e && e.code === 'cancelled') throw e; }
+${out.events.map(e => evLine(e, full)).join('\n')}`;
+    let pr = prompt(true); if (pr.length > lim.align) pr = prompt(false);
+    try { cp.syn = await llmJSON(pr, ctx, SCH.consolidate) || {}; }
+    catch (e) { if (e && (e.code === 'cancelled' || TRANSIENT.has(e.code))) throw e; cp.syn = {}; }
+    await ctx.save();
+  }
+  const syn = cp.syn;
+  if (syn && typeof syn === 'object') {
+    if (syn.summary) out.summary = S(syn.summary, 1200);
+    out.logline = S(syn.logline, 280);
+    if (A(syn.themes).length) out.themes = A(syn.themes).map(t => S(t, 30).toLowerCase()).slice(0, 8);
+    const maj = new Set(A(syn.major).map(x => S(x, 10)));
+    if (maj.size) out.events.forEach(e => e.weight = maj.has(e.id) ? 'major' : e.weight === 'major' ? 'minor' : e.weight);
+    for (const c of A(syn.characters)) { const t = out.chars.find(x => x.id === S(c && c.id, 10)); if (t) { if (A(c.traits).length) t.traits = A(c.traits).map(x => S(x, 40).toLowerCase()).slice(0, 8); if (A(c.motivations).length) t.motives = A(c.motivations).map(x => S(x, 140)).slice(0, 4); if (c.arc) t.arc = S(c.arc, 220); } }
+  }
   return out;
 }
-function listing(an, ep, cp) {
+function evListLine(an, e, i, ep, compact) {
+  return `${ep}${i + 1} | ${Math.round(e.pos)}% | ${e.weight} | ${e.fn} | ${e.title}: ${e.summary}${compact ? '' : (e.outcome ? ' Outcome: ' + e.outcome : '') + (e.drivers.length ? ' Why: ' + e.drivers.map(d => (an.chars.find(c => c.id === d.c) || {}).name + ' ' + d.why).join('; ') : '')}`;
+}
+function listing(an, ep, cp, compact, from = 0, to = an.events.length) {
   return `Characters:
 ${an.chars.map((c, i) => `${cp}${i + 1} ${c.name}${c.aliases.length ? ' (also ' + c.aliases.join(', ') + ')' : ''}, ${c.role}; traits: ${c.traits.join(', ') || 'n/a'}; wants: ${c.motives.join('; ') || 'n/a'}`).join('\n')}
 Events (id | position | weight | function | label: summary):
-${an.events.map((e, i) => `${ep}${i + 1} | ${Math.round(e.pos)}% | ${e.weight} | ${e.fn} | ${e.title}: ${e.summary}${e.outcome ? ' Outcome: ' + e.outcome : ''}${e.drivers.length ? ' Why: ' + e.drivers.map(d => (an.chars.find(c => c.id === d.c) || {}).name + ' ' + d.why).join('; ') : ''}`).join('\n')}`;
+${an.events.slice(from, to).map((e, i) => evListLine(an, e, from + i, ep, compact)).join('\n')}`;
 }
-async function aiAlign(o, f, signal, deep) {
-  const oa = o.an, fa = f.an;
-  const prompt = `You compare a fan work with its source ("canon") by story beats, character motivation and ideas, not by wording. A fic may change setting (an AU), point of view or tone and still keep a beat.
+const REL_RULES = `  rel "same": same story function and essentially the same thing happens, even if setting or wording differ.
+  rel "altered": same story function, but the cause, participants, stakes or details change meaningfully.
+  rel "inverted": the beat is there but its outcome or meaning is reversed (a death averted, a betrayal turned into loyalty).
+  rel "new": no canon counterpart, and canon is null.
+  sim is 0-1, how close the two beats are in meaning. note: under 18 words naming what is kept and what changed.
+  Map two fic events to one canon event only when the fic splits that beat.`;
+// w: null for one request covering everything; else { compact, from, to, beatsOnly } for a window of the fic's events
+function alignPrompt(o, f, w) {
+  const oa = o.an, fa = f.an, nF = fa.events.length;
+  const from = w ? w.from : 0, to = w ? w.to : nF;
+  const win = from > 0 || to < nF, range = `F${from + 1}..F${to}`;
+  const head = `You compare a fan work with its source ("canon") by story beats, character motivation and ideas, not by wording. A fic may change setting (an AU), point of view or tone and still keep a beat.
 
 CANON: "${o.title}"
-${listing(oa, 'O', 'OC')}
+${listing(oa, 'O', 'OC', w && w.compact)}
 
-FANFIC: "${f.title}"
-${listing(fa, 'F', 'FC')}
-
+FANFIC: "${f.title}"${fa.summary ? `\nWhole fic in brief: ${fa.summary}` : ''}${win ? `\nOnly events ${range} of its ${nF} events are listed here; the rest are compared separately.` : ''}
+${listing(fa, 'F', 'FC', w && w.compact, from, to)}
+`;
+  if (w && w.beatsOnly) return `${head}
+Reply with ONLY the beats array, as JSON: {"beats":[{"fic":"F${from + 1}","canon":"O3","rel":"same","sim":0.8,"note":"..."}]}
+- beats: exactly one entry per fic event ${range}, in order. "canon" is the corresponding canon event id, or null.
+${REL_RULES}`;
+  return `${head}
 Reply with only JSON:
 {"charMap":[{"canon":"OC1","fic":"FC2"}],
-"beats":[{"fic":"F1","canon":"O3","rel":"same","sim":0.8,"note":"..."}],
+"beats":[{"fic":"F${from + 1}","canon":"O3","rel":"same","sim":0.8,"note":"..."}],
 "omitted":[{"canon":"O7","note":"..."}],
 "characters":[{"canon":"OC1","fic":"FC1","status":"faithful","traitSim":0.8,"motiveSim":0.7,"keptTraits":["..."],"lostTraits":["..."],"newTraits":["..."],"note":"..."}],
 "themes":{"shared":["..."],"dropped":["..."],"added":["..."]},
@@ -994,19 +1409,43 @@ Reply with only JSON:
 
 How to fill it:
 - charMap: pair each fic character with the canon character they are, or whose role they take over (an AU barista can be canon's prince). Leave out characters with no counterpart.
-- beats: exactly one entry per fic event F1..F${fa.events.length}, in order. "canon" is the corresponding canon event id, or null.
-  rel "same": same story function and essentially the same thing happens, even if setting or wording differ.
-  rel "altered": same story function, but the cause, participants, stakes or details change meaningfully.
-  rel "inverted": the beat is there but its outcome or meaning is reversed (a death averted, a betrayal turned into loyalty).
-  rel "new": no canon counterpart, and canon is null.
-  sim is 0-1, how close the two beats are in meaning. note: under 18 words naming what is kept and what changed.
-  Map two fic events to one canon event only when the fic splits that beat.
-- omitted: every canon event no fic event corresponds to, with a note under 15 words on what its absence changes.
+- beats: exactly one entry per fic event ${range}, in order. "canon" is the corresponding canon event id, or null.
+${REL_RULES}
+- omitted: every canon event no fic event corresponds to, with a note under 15 words on what its absence changes.${win ? ' Judge from the brief of the whole fic as well as the events listed.' : ''}
 - characters: one entry per canon character (fic null and status "absent" if missing), plus fic-only characters with canon null and status "new". status "faithful" when traits and motivations match, else "changed". traitSim and motiveSim 0-1. note: under 22 words comparing what they want and why.
 - divergence: one sentence on where (which beat, roughly how far through) and how the fic first departs from canon.
 - verdict: 2-3 sentences on how similar the two stories are in beats and ideas.`;
-  const raw = await AI.json(prompt, { signal, modelTier: deep ? 'complex' : 'default', cache: false });
-  return cleanAl(raw, oa, fa);
+}
+// Compares a fic with the original. When the listings do not fit the engine's context, the fic's events are sent in windows:
+// the first request returns everything for its window, the rest return only beats. Finished windows are kept in ctx.cp.
+async function llmAlign(o, f, ctx) {
+  const oa = o.an, fa = f.an, nF = fa.events.length, lim = engLimits(ctx.eng);
+  const full = alignPrompt(o, f, null);
+  let raw;
+  if (full.length <= lim.align || nF < 2) {
+    ctx.step(`Comparing with “${trunc(o.title, 30)}”…`); ctx.prog(0, 1);
+    raw = await llmJSON(full, ctx, SCH.align);
+  } else {
+    const base = alignPrompt(o, f, { compact: true, from: 0, to: 0 }).length + 400;
+    const lines = fa.events.map((e, i) => evListLine(fa, e, i, 'F', true).length + 1);
+    const avail = Math.max(1500, lim.align - base), wins = [];
+    for (let i = 0, start = 0, acc = 0; i <= nF; i++) {
+      if (i === nF || (acc + lines[i] > avail && i > start)) { wins.push([start, i]); start = i; acc = 0; if (i === nF) break; }
+      acc += lines[i];
+    }
+    const key = hashStr(full) + '|' + wins.length;
+    if (!ctx.cp || ctx.cp.kind !== 'align' || ctx.cp.key !== key) ctx.cp = { kind: 'align', key, done: [] };
+    const cp = ctx.cp;
+    for (let k = 0; k < wins.length; k++) {
+      if (cp.done[k]) continue;
+      ctx.step(`Comparing with “${trunc(o.title, 30)}”, part ${k + 1} of ${wins.length}…`); ctx.prog(k, wins.length);
+      const r = await llmJSON(alignPrompt(o, f, { compact: true, from: wins[k][0], to: wins[k][1], beatsOnly: k > 0 }), ctx, k ? SCH.alignBeats : SCH.align);
+      cp.done[k] = r && typeof r === 'object' && !Array.isArray(r) ? r : {};
+      await ctx.save();
+    }
+    raw = { ...cp.done[0], beats: cp.done.flatMap(r => A(r && r.beats)) };
+  }
+  const al = cleanAl(raw, oa, fa); al.engine = ctx.eng; return al;
 }
 function cleanAl(raw, oa, fa) {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -1140,11 +1579,12 @@ function quickExtract(text) {
   const uniq = [...new Map(picks.map(p => [p.si, p])).values()];
   const sortedScores = uniq.map(p => p.score).sort((a, b) => b - a);
   const cut = sortedScores[Math.max(0, Math.ceil(uniq.length * .4) - 1)] || 0;
+  const lowCut = uniq.length >= 9 ? sortedScores[sortedScores.length - Math.floor(uniq.length / 3)] : -Infinity; // the weakest third become small details
   const fnAt = p => p < 10 ? 'setup' : p < 22 ? 'inciting incident' : p < 48 ? 'rising action' : p < 58 ? 'midpoint' : p < 78 ? 'crisis' : p < 92 ? 'climax' : 'resolution';
   const mkTitle = t => { let s = t.replace(/^[\s"“‘'(]+/, '').replace(/^(then|later|meanwhile|afterwards|finally|eventually|soon|however|but|and|so|that night|the next day|in the end|at last)[,\s]+/i, ''); const w = s.split(/\s+/); const out = w.slice(0, 6).join(' ').replace(/[,;:.!?"”’]+$/, ''); return out.charAt(0).toUpperCase() + out.slice(1) + (w.length > 6 ? '…' : ''); };
   const events = uniq.sort((a, b) => a.s.i - b.s.i).map((p, i) => {
     const pos = Math.round(p.s.i / L * 1000) / 10;
-    return { id: 'e' + (i + 1), pos, title: mkTitle(p.s.t), summary: trunc(p.s.t, 240), weight: p.score >= cut && p.score >= 2 ? 'major' : 'minor', fn: fnAt(pos), chars: p.cs, drivers: [], outcome: '' };
+    return { id: 'e' + (i + 1), pos, title: mkTitle(p.s.t), summary: trunc(p.s.t, 240), weight: p.score >= cut && p.score >= 2 ? 'major' : p.score <= lowCut ? 'detail' : 'minor', fn: fnAt(pos), chars: p.cs, drivers: [], outcome: '' };
   });
   const thc = {}; for (const w of clean.toLowerCase().match(/[a-z’'-]+/g) || []) { const k = SYN[stem(w)]; if (k && ['love', 'die', 'kill', 'feud', 'family', 'betray', 'escape', 'power', 'secret', 'grief', 'reconcile', 'marry'].includes(k)) thc[k] = (thc[k] || 0) + 1; }
   const tName = { die: 'death', kill: 'violence', marry: 'marriage', betray: 'betrayal', escape: 'escape', reconcile: 'reconciliation' };
@@ -1207,6 +1647,8 @@ function quickAlign(oa, fa) {
 
 /* ================= scoring ================= */
 const RELW = { same: 1, altered: .6, inverted: .3 };
+const WEIGHTW = { major: 2, minor: 1, detail: .5 };
+const WLBL = { major: 'major beat', minor: 'minor beat', detail: 'small detail' };
 let SC = {};
 function scoreFic(o, f) {
   const oa = o && o.an, fa = f && f.an, al = f && f.al;
@@ -1217,7 +1659,7 @@ function scoreFic(o, f) {
   let wsum = 0, got = 0, majT = 0, majK = 0;
   const counts = { same: 0, altered: 0, inverted: 0, omitted: 0, new: 0 };
   for (const e of canon) {
-    const w = e.weight === 'major' ? 2 : 1; wsum += w; const r = status[e.id];
+    const w = WEIGHTW[e.weight] || 1; wsum += w; const r = status[e.id];
     if (r) { got += w * RELW[r]; counts[r]++; } else counts.omitted++;
     if (e.weight === 'major') { majT++; if (r === 'same' || r === 'altered') majK++; }
   }
@@ -1291,8 +1733,10 @@ function renderHero() {
   $('#sampleNote').hidden = !P.sample;
   const tiles = fics().map(f => {
     const s = SC[f.id];
-    const body = s ? `<div class="big">${pct(s.overall)}<small>similar</small></div>${segBar(s)}<div class="cap">${s.counts.same} same · ${s.counts.altered} altered · ${s.counts.inverted} inverted · ${s.counts.omitted} dropped · ${s.counts.new} new</div>`
-      : `<div class="cap">${f.an ? 'Needs comparing with the original' : 'Not analysed yet'}</div>`;
+    const pj = !P.sample && pendingJob(P.id, f.id);
+    const pjt = pj ? (pj.status === 'running' ? (pj.kind === 'analyse' ? 'Analysing…' : 'Comparing…') : pj.status === 'waiting' ? 'Waiting to retry' : 'Queued') : '';
+    const body = s ? `<div class="big">${pct(s.overall)}<small>similar</small></div>${segBar(s)}<div class="cap">${s.counts.same} same · ${s.counts.altered} altered · ${s.counts.inverted} inverted · ${s.counts.omitted} dropped · ${s.counts.new} new${pjt ? ` · ${pjt}` : ''}</div>`
+      : `<div class="cap">${pjt || (f.an ? 'Needs comparing with the original' : 'Not analysed yet')}</div>`;
     return `<button class="tile" type="button" data-tile="${esc(f.id)}"><div class="tn">${esc(f.title)}</div>${body}</button>`;
   });
   if (!tiles.length) tiles.push(`<button class="tile empty" type="button" data-act="addfic">Add a fanfic to compare</button>`);
@@ -1306,11 +1750,12 @@ const legendSvg = k => {
   if (k === 'omitted') return `<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="var(--om)" stroke-width="2" stroke-dasharray="3 2"/></svg>`;
   if (k === 'major') return `<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/></svg>`;
   if (k === 'minor') return `<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
+  if (k === 'detail') return `<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/></svg>`;
   const dash = k === 'altered' ? ' stroke-dasharray="5 3"' : k === 'inverted' ? ' stroke-dasharray="1.5 3"' : '';
   return `<svg width="30" height="16" viewBox="0 0 30 16"><path d="M2 8H16" stroke="${c}" stroke-width="3" stroke-linecap="round"${dash}/><circle cx="22" cy="8" r="6" fill="${c}"/></svg>`;
 };
 function renderLegend() {
-  $('#legend').innerHTML = [['same', 'Same beat'], ['altered', 'Altered'], ['inverted', 'Inverted'], ['new', 'New in fic'], ['omitted', 'Dropped from canon'], ['major', 'Major'], ['minor', 'Minor']].map(([k, l]) => `<span>${legendSvg(k)}${l}</span>`).join('');
+  $('#legend').innerHTML = [['same', 'Same beat'], ['altered', 'Altered'], ['inverted', 'Inverted'], ['new', 'New in fic'], ['omitted', 'Dropped from canon'], ['major', 'Major'], ['minor', 'Minor'], ['detail', 'Small detail']].map(([k, l]) => `<span>${legendSvg(k)}${l}</span>`).join('');
 }
 function renderLaneChips() {
   const fs = fics();
@@ -1319,57 +1764,85 @@ function renderLaneChips() {
 
 /* ---------- the beat map ---------- */
 const PAL_EXP = { bg: '#ffffff', ink: '#121418', mut: '#5a606a', line: '#e4e6ea', rail: '#b9bec6', same: '#1f6fd1', alt: '#e89a00', inv: '#d42a5b', om: '#9aa0a8', fl: '#9097a1', onsame: '#ffffff', oninv: '#ffffff', onalt: '#121418' };
-const rad = e => e.weight === 'major' ? 13 : 10.5;
+const rad = e => e.weight === 'major' ? 13 : e.weight === 'detail' ? 8 : 10.5;
+// semantic zoom: below 1 only major beats show, from 1 minor beats too, from 2 small details as well
+const tierOf = e => e.weight === 'major' ? 3 : e.weight === 'detail' ? 1 : 2;
+const thrOf = z => z < 1 ? 3 : z < 2 ? 2 : 1;
+const LVL = { 3: 'Major beats only', 2: 'Major and minor beats', 1: 'Every beat, down to small details' };
 function spread(items, a, b, gap = 4) {
   items.sort((p, q) => p.x - q.x);
   for (let i = 0; i < items.length; i++) { const it = items[i]; it.x = Math.max(it.x, a + it.r); if (i) it.x = Math.max(it.x, items[i - 1].x + items[i - 1].r + it.r + gap); }
   for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.x = Math.min(it.x, b - it.r); if (i < items.length - 1) it.x = Math.min(it.x, items[i + 1].x - items[i + 1].r - it.r - gap); }
 }
+// a fic beat shows if its own weight is shown at this zoom, or if it matches a canon beat that is shown
+function ficShown(f, e, thr, cShown) {
+  if (tierOf(e) >= thr) return true;
+  const al = f.al; if (!al || al.stale) return false;
+  const b = al.beats[e.id]; return !!(b && b.o && b.rel !== 'new' && cShown.has(b.o));
+}
 function mapSVG(exp, availW) {
+  const z = ui.zoom, thr = thrOf(z);
   const col = k => exp ? PAL_EXP[k] : `var(--${k})`;
   const o = orig(), oa = o && o.an;
   const lanes = visFics();
   const narrow = !exp && availW < 560;
   const L = narrow ? 104 : 178, R = 26;
+  const cShownEv = oa ? oa.events.filter(e => tierOf(e) >= thr) : [];
+  const cShown = new Set(cShownEv.map(e => e.id));
+  const fShownEv = f => f.an ? f.an.events.filter(e => ficShown(f, e, thr, cShown)) : [];
   const need = evs => evs.reduce((a, e) => a + 2 * rad(e) + 5, 0) * 1.12;
-  const minPlot = Math.max(need(oa ? oa.events : []), ...lanes.map(f => need(f.an ? f.an.events : [])), 300);
-  const W = Math.max(exp ? 1280 : availW, L + R + minPlot);
+  const fitW = exp ? 1280 : availW;
+  const plotW = Math.round(Math.max((fitW - L - R) * Math.max(1, z), need(cShownEv), ...lanes.map(f => need(fShownEv(f))), 300));
+  const W = L + R + plotW;
   const x0 = L, x1 = W - R; const X = p => x0 + clamp(p, 0, 100) / 100 * (x1 - x0);
-  const TOP = exp ? 70 : 0; const yC = TOP + 84; const LH = 104;
+  const rowsN = z >= 2 ? 3 : 2;
+  const ficLabels = z >= 1.5;
+  const TOP = exp ? 70 : 0; const yC = TOP + (rowsN === 3 ? 108 : 84); const LH = ficLabels ? 128 : 104;
   const H = yC + 36 + lanes.length * LH + (exp ? 64 : 10);
+  const lblW = (narrow ? 90 : 150) * (z >= 3 ? 1.7 : z >= 1.5 ? 1.35 : 1);
   const font = 'Overpass, Arial, Helvetica, sans-serif';
   const halo = exp ? ` stroke="${PAL_EXP.bg}" stroke-width="4" paint-order="stroke" stroke-linejoin="round"` : ` style="paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round"`;
-  const sel = exp ? null : ui.sel; const dimOK = !!(sel && !sel.auto); const out = [];
-  out.push(`<svg ${exp ? 'xmlns="http://www.w3.org/2000/svg" ' : 'id="map" '}width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${font}" role="img" aria-label="Beat map comparing ${esc(o ? o.title : 'the original')} with ${lanes.length} fanfic${lanes.length === 1 ? '' : 's'}">`);
+  const sel = exp ? null : ui.sel; const dimOK = !!(sel && !sel.auto); const out = []; const heads = [];
+  let hidden = 0;
+  out.push(`<svg ${exp ? 'xmlns="http://www.w3.org/2000/svg" ' : 'id="map" '}width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${font}" role="img" aria-label="Beat map comparing ${esc(o ? o.title : 'the original')} with ${lanes.length} fanfic${lanes.length === 1 ? '' : 's'}. ${LVL[thr]}.">`);
   if (exp) {
     out.push(`<rect width="${W}" height="${H}" fill="${PAL_EXP.bg}"/>`);
     out.push(`<text x="24" y="38" font-size="24" font-weight="800" fill="${PAL_EXP.ink}">${esc(P.name)}</text><text x="24" y="60" font-size="14" fill="${PAL_EXP.mut}">${esc(trunc(finding(), 170))}</text>`);
   }
   // canon lane
   const cx = {}; let cItems = [];
-  out.push(`<g class="lanehead"><text x="16" y="${yC - 6}" font-size="13" fill="${col('mut')}">Original</text><text x="16" y="${yC + 13}" font-size="15" font-weight="800" fill="${col('ink')}">${esc(fitText(o ? o.title : '', L - 26, 15, 800))}</text></g>`);
+  const canonHead = `<text x="16" y="${yC - 6}" font-size="13" fill="${col('mut')}">Original</text><text x="16" y="${yC + 13}" font-size="15" font-weight="800" fill="${col('ink')}">${esc(fitText(o ? o.title : '', L - 26, 15, 800))}</text>`;
+  out.push(`<g class="lanehead">${canonHead}</g>`); heads.push(canonHead);
   out.push(`<line x1="${x0 - 12}" y1="${yC}" x2="${x1 + 12}" y2="${yC}" stroke="${col('ink')}" stroke-width="6" stroke-linecap="round"/>`);
   if (oa) {
-    cItems = oa.events.map((e, i) => ({ e, i, x: X(e.pos), r: rad(e) }));
+    const num = Object.fromEntries(oa.events.map((e, i) => [e.id, i + 1]));
+    cItems = cShownEv.map(e => ({ e, i: num[e.id] - 1, x: X(e.pos), r: rad(e) }));
     spread(cItems, x0, x1, 5); cItems.forEach(it => cx[it.e.id] = it.x);
-    // labels, two rows, majors first
-    const rows = [[], []]; const rowY = [yC - 26, yC - 50];
-    const order = [...cItems].sort((a, b) => (a.e.weight === 'major' ? 0 : 1) - (b.e.weight === 'major' ? 0 : 1) || a.x - b.x);
+    for (const e of oa.events) if (!cShown.has(e.id)) { cx[e.id] = X(e.pos); hidden++; }
+    // labels: rows above the line, most important beats placed first
+    const rows = Array.from({ length: rowsN }, () => []); const rowY = [yC - 26, yC - 50, yC - 74];
+    const leaders = [], texts = [];
+    const order = [...cItems].sort((a, b) => tierOf(b.e) - tierOf(a.e) || a.x - b.x);
     for (const it of order) {
-      const maj = it.e.weight === 'major';
-      const txt = fitText(it.e.title, narrow ? 90 : 150, 13, maj ? 600 : 400); if (!txt) continue;
-      const w = tw(txt, 13, maj ? 600 : 400) + 10; const c = clamp(it.x, w / 2 + 2, W - w / 2 - 2);
-      const ri = [0, 1].find(r => rows[r].every(([a, b]) => c + w / 2 < a || c - w / 2 > b));
-      if (ri === undefined) continue;
+      const tier = tierOf(it.e), size = tier === 1 ? 12 : 13, wt = tier === 3 ? 600 : 400;
+      const txt = fitText(it.e.title, tier === 1 ? lblW * .85 : lblW, size, wt); if (!txt) continue;
+      const w = tw(txt, size, wt) + 10; const c = clamp(it.x, w / 2 + 2, W - w / 2 - 2);
+      const ri = rows.findIndex(row => row.every(([a, b]) => c + w / 2 < a || c - w / 2 > b));
+      if (ri < 0) continue;
       rows[ri].push([c - w / 2, c + w / 2]);
       const dim = dimOK && sel.t === 'c' && sel.id !== it.e.id;
-      out.push(`<g opacity="${dim ? .45 : 1}">${ri === 1 ? `<line x1="${it.x}" y1="${rowY[1] + 5}" x2="${it.x}" y2="${yC - it.r - 18}" stroke="${col('rail')}" stroke-width="1"/>` : ''}<text x="${c}" y="${rowY[ri]}" text-anchor="middle" font-size="13" font-weight="${maj ? 600 : 400}" fill="${col(maj ? 'ink' : 'mut')}"${halo}>${esc(txt)}</text></g>`);
+      if (ri > 0) leaders.push(`<line x1="${it.x}" y1="${rowY[ri] + 5}" x2="${it.x}" y2="${yC - it.r - 18}" stroke="${col('rail')}" stroke-width="1" opacity="${dim ? .45 : 1}"/>`);
+      texts.push(`<text x="${c}" y="${rowY[ri]}" text-anchor="middle" font-size="${size}" font-weight="${wt}" fill="${col(tier === 3 ? 'ink' : 'mut')}" opacity="${dim ? .45 : 1}"${halo}>${esc(txt)}</text>`);
     }
+    out.push(...leaders, ...texts);
+    // beats hidden at this zoom: small notches in the line, still clickable
+    for (const e of oa.events) if (!cShown.has(e.id)) out.push(`<g class="st tick" data-k="c|${esc(e.id)}" tabindex="-1" role="button" aria-label="Canon beat ${num[e.id]}: ${esc(e.title)} (zoom in to show)"><circle cx="${cx[e.id]}" cy="${yC}" r="7" fill="transparent"/><circle cx="${cx[e.id]}" cy="${yC}" r="2.3" fill="${col('bg')}"/></g>`);
     for (const it of cItems) {
       const e = it.e; const on = sel && sel.t === 'c' && sel.id === e.id;
       const rel = sel && sel.t === 'f' && P.stories[sel.fid] && P.stories[sel.fid].al && (P.stories[sel.fid].al.beats[sel.id] || {}).o === e.id;
       const dim = dimOK && !on && !rel;
-      out.push(`<g class="st" data-k="c|${esc(e.id)}" tabindex="${exp ? -1 : 0}" role="button" aria-label="Canon beat ${it.i + 1}: ${esc(e.title)}" opacity="${dim ? .55 : 1}"><circle class="ring" cx="${it.x}" cy="${yC}" r="${it.r + 5}" fill="none" stroke="${on || rel ? col('ink') : 'transparent'}" stroke-width="2"/><circle cx="${it.x}" cy="${yC}" r="${it.r + 6}" fill="transparent"/><circle cx="${it.x}" cy="${yC}" r="${it.r}" fill="${col('bg')}" stroke="${col('ink')}" stroke-width="${e.weight === 'major' ? 3.5 : 3}"/><text x="${it.x}" y="${yC + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${col('ink')}">${it.i + 1}</text></g>`);
+      const fs = e.weight === 'detail' ? 11 : 13;
+      out.push(`<g class="st" data-k="c|${esc(e.id)}" tabindex="${exp ? -1 : 0}" role="button" aria-label="Canon beat ${it.i + 1}: ${esc(e.title)}" opacity="${dim ? .55 : 1}"><circle class="ring" cx="${it.x}" cy="${yC}" r="${it.r + 5}" fill="none" stroke="${on || rel ? col('ink') : 'transparent'}" stroke-width="2"/><circle cx="${it.x}" cy="${yC}" r="${it.r + 6}" fill="transparent"/><circle cx="${it.x}" cy="${yC}" r="${it.r}" fill="${col('bg')}" stroke="${col('ink')}" stroke-width="${e.weight === 'major' ? 3.5 : e.weight === 'detail' ? 2.5 : 3}"/><text x="${it.x}" y="${yC + fs * .35}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${col('ink')}">${it.i + 1}</text></g>`);
     }
   }
   // fic lanes
@@ -1380,44 +1853,60 @@ function mapSVG(exp, availW) {
     out.push(`<line x1="0" y1="${top - 4}" x2="${W}" y2="${top - 4}" stroke="${col('line')}" stroke-width="1"/>`);
     const sub = !fa ? 'Not analysed yet' : !usable ? 'Needs comparing again' : `${pct(s.overall)} similar`;
     const selLane = ui.fic === f.id;
-    out.push(`<g class="lanehead" data-lane="${esc(f.id)}"><rect x="0" y="${top}" width="${L - 8}" height="${LH - 8}" fill="transparent"/><text x="16" y="${yF - 6}" font-size="15" font-weight="${selLane ? 800 : 600}" fill="${col('ink')}">${esc(fitText(f.title, L - 26, 15, selLane ? 800 : 600))}</text><text x="16" y="${yF + 14}" font-size="13" fill="${col('mut')}">${esc(sub)}</text></g>`);
+    const headTxt = `<text x="16" y="${yF - 6}" font-size="15" font-weight="${selLane ? 800 : 600}" fill="${col('ink')}">${esc(fitText(f.title, L - 26, 15, selLane ? 800 : 600))}</text><text x="16" y="${yF + 14}" font-size="13" fill="${col('mut')}">${esc(sub)}</text>`;
+    out.push(`<g class="lanehead" data-lane="${esc(f.id)}"><rect x="0" y="${top}" width="${L - 8}" height="${LH - 8}" fill="transparent"/>${headTxt}</g>`);
+    heads.push(`<line x1="0" y1="${top - 4}" x2="${L}" y2="${top - 4}" stroke="${col('line')}" stroke-width="1"/><g class="lanehead" data-lane="${esc(f.id)}" style="cursor:pointer"><rect x="0" y="${top}" width="${L - 8}" height="${LH - 8}" fill="transparent"/>${headTxt}</g>`);
     out.push(`<line x1="${x0 - 12}" y1="${yR}" x2="${x1 + 12}" y2="${yR}" stroke="${col('rail')}" stroke-width="2" stroke-linecap="round"/>`);
-    if (oa) for (const it of cItems) {
-      const st = usable ? (s.status[it.e.id] || 'omitted') : null;
-      const hi = sel && sel.t === 'c' && sel.id === it.e.id;
-      if (!st) out.push(`<circle cx="${it.x}" cy="${yR}" r="3.5" fill="${col('rail')}"/>`);
-      else if (st === 'omitted') out.push(`<circle cx="${it.x}" cy="${yR}" r="${hi ? 7 : 5}" fill="${col('bg')}" stroke="${col('om')}" stroke-width="2" stroke-dasharray="3 2.2"/>`);
-      else out.push(`<circle cx="${it.x}" cy="${yR}" r="${hi ? 6.5 : 4.5}" fill="${col(REL[st].c)}"/>`);
+    const shown = fa ? new Set(fShownEv(f).map(e => e.id)) : new Set();
+    const linked = new Set(); if (usable) for (const id of shown) { const b = al.beats[id]; if (b && b.o && b.rel !== 'new') linked.add(b.o); }
+    if (oa) for (const e of oa.events) {
+      if (!cShown.has(e.id) && !linked.has(e.id)) continue;
+      const x = cx[e.id], small = !cShown.has(e.id);
+      const st = usable ? (s.status[e.id] || 'omitted') : null;
+      const hi = sel && sel.t === 'c' && sel.id === e.id;
+      if (!st) out.push(`<circle cx="${x}" cy="${yR}" r="3.5" fill="${col('rail')}"/>`);
+      else if (st === 'omitted') out.push(`<circle cx="${x}" cy="${yR}" r="${hi ? 7 : small ? 3.5 : 5}" fill="${col('bg')}" stroke="${col('om')}" stroke-width="2" stroke-dasharray="3 2.2"/>`);
+      else out.push(`<circle cx="${x}" cy="${yR}" r="${hi ? 6.5 : small ? 3 : 4.5}" fill="${col(REL[st].c)}"/>`);
     }
     out.push(`<line x1="${x0 - 12}" y1="${yF}" x2="${x1 + 12}" y2="${yF}" stroke="${col('fl')}" stroke-width="5" stroke-linecap="round"/>`);
     if (!fa) { out.push(`<text x="${(x0 + x1) / 2}" y="${yF + 30}" text-anchor="middle" font-size="13" fill="${col('mut')}">Analyse this fanfic in Sources to place its beats</text>`); return; }
-    const items = fa.events.map(e => ({ e, x: X(e.pos), r: rad(e) })); spread(items, x0, x1, 5);
+    for (const e of fa.events) if (!shown.has(e.id)) { hidden++; out.push(`<g class="st tick" data-k="f|${esc(f.id)}|${esc(e.id)}" tabindex="-1" role="button" aria-label="${esc(f.title)} beat: ${esc(e.title)} (zoom in to show)"><circle cx="${X(e.pos)}" cy="${yF}" r="7" fill="transparent"/><circle cx="${X(e.pos)}" cy="${yF}" r="2" fill="${col('bg')}"/></g>`); }
+    const items = fa.events.filter(e => shown.has(e.id)).map(e => ({ e, x: X(e.pos), r: rad(e) })); spread(items, x0, x1, 5);
     const conns = [], stations = [], labels = [];
-    const lrow = [];
+    const lrows = ficLabels ? [[], []] : [[]];
+    const lblOrder = [];
     for (const it of items) {
       const e = it.e; const b = usable ? al.beats[e.id] : null;
       const rel = !usable ? 'unk' : (b && b.o && b.rel !== 'new' && cx[b.o] != null ? b.rel : 'new');
       const on = sel && sel.t === 'f' && sel.fid === f.id && sel.id === e.id;
-      const linked = sel && sel.t === 'c' && b && b.o === sel.id && rel !== 'new';
-      const dim = dimOK && !on && !linked;
+      const lk = sel && sel.t === 'c' && b && b.o === sel.id && rel !== 'new';
+      const dim = dimOK && !on && !lk;
       const op = dim ? .3 : 1;
       if (rel === 'same' || rel === 'altered' || rel === 'inverted') {
-        const ox = cx[b.o], y1 = yF - it.r - 1, y2 = yR + 5, my = (y1 + y2) / 2;
+        const ox = cx[b.o], y1 = yF - it.r - 1, y2 = yR + (cShown.has(b.o) ? 5 : 3), my = (y1 + y2) / 2;
         const dash = rel === 'altered' ? ' stroke-dasharray="6 4"' : rel === 'inverted' ? ' stroke-dasharray="1.5 4.5"' : '';
-        conns.push(`<path d="M${it.x} ${y1} C${it.x} ${my} ${ox} ${my} ${ox} ${y2}" fill="none" stroke="${col(REL[rel].c)}" stroke-width="${on || linked ? 3.5 : 2.5}" stroke-linecap="round"${dash} opacity="${dim ? .18 : .95}"/>`);
+        conns.push(`<path d="M${it.x} ${y1} C${it.x} ${my} ${ox} ${my} ${ox} ${y2}" fill="none" stroke="${col(REL[rel].c)}" stroke-width="${on || lk ? 3.5 : 2.5}" stroke-linecap="round"${dash} opacity="${dim ? .18 : .95}"/>`);
       }
       const n = rel !== 'new' && rel !== 'unk' ? cx[b.o] != null ? canonNum(b.o) : '' : '';
-      const ring = `<circle class="ring" cx="${it.x}" cy="${yF}" r="${it.r + 5}" fill="none" stroke="${on || linked ? col('ink') : 'transparent'}" stroke-width="2"/><circle cx="${it.x}" cy="${yF}" r="${it.r + 6}" fill="transparent"/>`;
+      const ring = `<circle class="ring" cx="${it.x}" cy="${yF}" r="${it.r + 5}" fill="none" stroke="${on || lk ? col('ink') : 'transparent'}" stroke-width="2"/><circle cx="${it.x}" cy="${yF}" r="${it.r + 6}" fill="transparent"/>`;
+      const fs = e.weight === 'detail' ? 10 : 13;
       let shape;
-      if (rel === 'new') { const d = it.r + 2; shape = `<path d="M${it.x} ${yF - d} L${it.x + d} ${yF} L${it.x} ${yF + d} L${it.x - d} ${yF} Z" fill="${col('ink')}" stroke="${col('bg')}" stroke-width="2"/><text x="${it.x}" y="${yF + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${col('bg')}">+</text>`; }
+      if (rel === 'new') { const d = it.r + 2; shape = `<path d="M${it.x} ${yF - d} L${it.x + d} ${yF} L${it.x} ${yF + d} L${it.x - d} ${yF} Z" fill="${col('ink')}" stroke="${col('bg')}" stroke-width="2"/><text x="${it.x}" y="${yF + (e.weight === 'detail' ? 4 : 5)}" text-anchor="middle" font-size="${e.weight === 'detail' ? 12 : 15}" font-weight="800" fill="${col('bg')}">+</text>`; }
       else if (rel === 'unk') shape = `<circle cx="${it.x}" cy="${yF}" r="${it.r}" fill="${col('om')}" stroke="${col('bg')}" stroke-width="2"/>`;
-      else { const fillK = REL[rel].c; const txtK = { same: 'onsame', alt: 'onalt', inv: 'oninv' }[fillK]; shape = `<circle cx="${it.x}" cy="${yF}" r="${it.r}" fill="${col(fillK)}" stroke="${col('bg')}" stroke-width="2"/><text x="${it.x}" y="${yF + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${col(txtK)}">${n}</text>`; }
+      else { const fillK = REL[rel].c; const txtK = { same: 'onsame', alt: 'onalt', inv: 'oninv' }[fillK]; shape = `<circle cx="${it.x}" cy="${yF}" r="${it.r}" fill="${col(fillK)}" stroke="${col('bg')}" stroke-width="2"/><text x="${it.x}" y="${yF + fs * .35}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${col(txtK)}">${n}</text>`; }
       const aria = `${f.title} beat: ${e.title}. ${rel === 'new' ? 'New in fic' : rel === 'unk' ? '' : REL[rel].verb + ' canon beat ' + n}`;
       stations.push(`<g class="st" data-k="f|${esc(f.id)}|${esc(e.id)}" tabindex="${exp ? -1 : 0}" role="button" aria-label="${esc(aria)}" opacity="${op}">${ring}${shape}</g>`);
-      if (rel === 'new' && e.weight === 'major' && !narrow) {
-        const txt = fitText(e.title, 140, 13, 600); const w = tw(txt, 13, 600) + 10; const c = clamp(it.x, x0 + w / 2 - 20, W - w / 2 - 2);
-        if (txt && lrow.every(([a, z]) => c + w / 2 < a || c - w / 2 > z)) { lrow.push([c - w / 2, c + w / 2]); labels.push(`<text x="${c}" y="${yF + it.r + 17}" text-anchor="middle" font-size="13" font-weight="600" fill="${col('ink')}" opacity="${op}"${halo}>${esc(txt)}</text>`); }
-      }
+      if (ficLabels || (rel === 'new' && e.weight === 'major' && !narrow)) lblOrder.push({ it, rel, op });
+    }
+    lblOrder.sort((a, b) => (b.rel === 'new') - (a.rel === 'new') || tierOf(b.it.e) - tierOf(a.it.e) || a.it.x - b.it.x);
+    for (const { it, rel, op } of lblOrder) {
+      const tier = tierOf(it.e), size = ficLabels ? 12 : 13, wt = tier === 3 || rel === 'new' ? 600 : 400;
+      const txt = fitText(it.e.title, ficLabels ? lblW * .9 : 140, size, wt); if (!txt) continue;
+      const w = tw(txt, size, wt) + 10; const c = clamp(it.x, x0 + w / 2 - 20, W - w / 2 - 2);
+      const ri = lrows.findIndex(row => row.every(([a, zz]) => c + w / 2 < a || c - w / 2 > zz)); if (ri < 0) continue;
+      lrows[ri].push([c - w / 2, c + w / 2]);
+      const y = ficLabels ? yF + 31 + ri * 16 : yF + it.r + 17;
+      labels.push(`<text x="${c}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${wt}" fill="${col(rel === 'new' || tier === 3 ? 'ink' : 'mut')}" opacity="${op}"${halo}>${esc(txt)}</text>`);
     }
     out.push(...conns, ...stations, ...labels);
   });
@@ -1430,27 +1919,83 @@ function mapSVG(exp, availW) {
     item(x => `<path d="M${x + 10} ${ly - 9} L${x + 19} ${ly} L${x + 10} ${ly + 9} L${x + 1} ${ly} Z" fill="${PAL_EXP.ink}"/>`, 'New in fic');
     item(x => `<circle cx="${x + 10}" cy="${ly}" r="6" fill="#fff" stroke="${PAL_EXP.om}" stroke-width="2" stroke-dasharray="3 2.2"/>`, 'Dropped canon beat');
     item(x => `<circle cx="${x + 10}" cy="${ly}" r="8" fill="#fff" stroke="${PAL_EXP.ink}" stroke-width="3"/>`, 'Numbers = canon beat');
+    out.push(`<text x="${W - 24}" y="${ly + 5}" text-anchor="end" font-size="13" fill="${PAL_EXP.mut}">${esc(LVL[thr])}${hidden ? ` (${hidden} smaller beats not shown)` : ''}</text>`);
   }
   out.push('</svg>');
-  return { svg: out.join(''), W, H };
+  const hw = L - 6;
+  const headSvg = exp ? '' : `<svg width="${hw}" height="${H}" viewBox="0 0 ${hw} ${H}" font-family="${font}" aria-hidden="true"><rect width="${hw}" height="${H}" fill="${col('bg')}"/><line x1="${hw - .5}" y1="0" x2="${hw - .5}" y2="${H}" stroke="${col('line')}"/>${heads.join('')}</svg>`;
+  return { svg: out.join(''), W, H, heads: headSvg, geo: { L, plotW: x1 - x0 }, hidden, thr };
 }
+function mapReady() { const o = orig(); return !!(o && o.an); }
 function drawMap() {
   const wrap = $('#mapWrap'); const o = orig();
   if (!o || !o.an) {
-    wrap.innerHTML = `<div class="empty-map"><p>${o ? `“${esc(o.title)}” has not been analysed yet. Map its beats to draw the timeline.` : 'This project has no original yet.'}</p>${o ? `<button class="btn pri" type="button" data-act="analyse" data-sid="${esc(o.id)}" data-eng="claude" ${aiState === 'ready' ? '' : 'disabled'}>Analyse with Claude</button> <button class="btn" type="button" data-act="analyse" data-sid="${esc(o.id)}" data-eng="quick">Quick analyse</button>` : ''}</div>`;
-    return;
+    ui.mapGeo = null; wrap.classList.remove('pan');
+    const pj = o && !P.sample ? pendingJob(P.id, o.id) : null; const de = defEng();
+    wrap.innerHTML = `<div class="empty-map"><p>${o ? `“${esc(o.title)}” has not been analysed yet. Map its beats to draw the timeline.` : 'This project has no original yet.'}</p>${o ? (pj ? `<p class="jline" data-jl="${esc(o.id)}">${esc(storyJobText(o.id))}</p><p><button class="btn" type="button" data-act="jobs">Show the queue</button></p>` : `<button class="btn pri" type="button" data-act="analyse" data-sid="${esc(o.id)}">Analyse with ${esc(engDesc(de, defModel(de)))}</button> <button class="btn" type="button" data-act="runopts" data-kind="analyse" data-sid="${esc(o.id)}">Options…</button> ${de === 'quick' ? '' : `<button class="btn" type="button" data-act="analyse" data-sid="${esc(o.id)}" data-eng="quick">Quick analyse</button>`}`) : ''}</div>`;
+    updZoomUi(null); return;
   }
-  const w = wrap.clientWidth || 900;
-  wrap.innerHTML = mapSVG(false, w - 2).svg;
+  const w = wrap.clientWidth || 900; const sl = wrap.scrollLeft;
+  const m = mapSVG(false, w - 2);
+  wrap.innerHTML = `<div class="mapin" style="width:${m.W}px"><div class="mapheads" id="mapHeads">${m.heads}</div>${m.svg}</div>`;
+  wrap.scrollLeft = sl;
+  ui.mapGeo = m.geo;
+  wrap.classList.toggle('pan', m.W > w + 2);
+  updHeads(); updZoomUi(m);
+}
+function updHeads() { const h = $('#mapHeads'); if (h) h.classList.toggle('on', $('#mapWrap').scrollLeft > 4); }
+function updZoomUi(m) {
+  const ok = !!m; const z = ui.zoom;
+  $('#zRange').value = String(Math.log2(z)); $('#zRange').disabled = !ok;
+  $('#zOut').disabled = !ok || z <= ZMIN + 1e-6; $('#zIn').disabled = !ok || z >= ZMAX - 1e-6; $('#zFit').disabled = !ok || Math.abs(z - 1) < 1e-6;
+  $('#zRange').setAttribute('aria-valuetext', `${Math.round(z * 100)}%, ${LVL[thrOf(z)]}`);
+  $('#zLvl').textContent = ok ? `${Math.round(z * 100)}% · ${LVL[m.thr]}${m.hidden ? ` · ${m.hidden} smaller hidden` : ''}` : '';
+}
+// zoom to z, keeping the story position under clientX (or the middle of the view) where it was
+function zoomTo(z, clientX) {
+  z = clamp(Math.round(z * 1000) / 1000, ZMIN, ZMAX); if (!mapReady() || Math.abs(z - ui.zoom) < 1e-4) return;
+  const wrap = $('#mapWrap'), g = ui.mapGeo, r = wrap.getBoundingClientRect();
+  const vx = clientX == null ? wrap.clientWidth / 2 : clamp(clientX - r.left, 0, wrap.clientWidth);
+  const frac = g ? (wrap.scrollLeft + vx - g.L) / g.plotW : 0;
+  ui.zoom = z; lsSet('cbm:zoom', String(z));
+  if (ui.sel && ui.sel.auto) { ui.sel = pickDefault(); renderDetail(); }
+  drawMap();
+  const g2 = ui.mapGeo; if (g && g2) { wrap.scrollLeft = g2.L + frac * g2.plotW - vx; updHeads(); }
+}
+function zoomStep(dir, clientX) {
+  const z = ui.zoom;
+  const next = dir > 0 ? ZSTOPS.find(s => s > z + 1e-3) : [...ZSTOPS].reverse().find(s => s < z - 1e-3);
+  if (next != null) zoomTo(next, clientX);
+}
+// which zoom shows a selected beat: its own weight, or the weight of the canon beat it matches
+function selTier(sel) {
+  const o = orig(); if (!sel || !o || !o.an) return 3;
+  if (sel.t === 'c') { const e = o.an.events.find(x => x.id === sel.id); return e ? tierOf(e) : 3; }
+  const f = P.stories[sel.fid]; const e = f && f.an && f.an.events.find(x => x.id === sel.id); if (!e) return 3;
+  let t = tierOf(e); const b = f.al && !f.al.stale && f.al.beats[e.id];
+  if (b && b.o && b.rel !== 'new') { const c = o.an.events.find(x => x.id === b.o); if (c) t = Math.max(t, tierOf(c)); }
+  return t;
+}
+function revealSel(smooth = true) {
+  const sel = ui.sel; if (!sel || sel.auto || !mapReady()) return;
+  const t = selTier(sel);
+  if (t < thrOf(ui.zoom)) { ui.zoom = t === 2 ? Math.max(1, Math.min(ui.zoom, 1.99)) : 2; lsSet('cbm:zoom', String(ui.zoom)); drawMap(); }
+  const key = sel.t === 'c' ? `c|${sel.id}` : `f|${sel.fid}|${sel.id}`;
+  const wrap = $('#mapWrap'); const n = $(`#mapWrap .st:not(.tick)[data-k="${CSS.escape(key)}"]`); if (!n) return;
+  const r = n.getBoundingClientRect(), w = wrap.getBoundingClientRect(), L = ui.mapGeo ? ui.mapGeo.L : 0;
+  if (r.left < w.left + (wrap.scrollLeft > 4 ? L : 0) || r.right > w.right - 8) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    wrap.scrollTo({ left: wrap.scrollLeft + (r.left + r.width / 2) - (w.left + w.width / 2), behavior: smooth && !reduce ? 'smooth' : 'auto' });
+  }
 }
 
 /* ---------- detail strip ---------- */
 function pickDefault() {
   const o = orig(); if (!o || !o.an || !o.an.events.length) return null;
-  let best = null, bestN = -1;
+  let best = null, bestN = -Infinity; const thr = thrOf(ui.zoom);
   for (const e of o.an.events) {
     let n = 0; for (const f of visFics()) { const s = SC[f.id]; if (s && s.status[e.id] !== 'same') n++; }
-    const k = n + (e.weight === 'major' ? 1.5 : 0);
+    const k = n + (e.weight === 'major' ? 1.5 : e.weight === 'detail' ? -.5 : 0) + (tierOf(e) >= thr ? 100 : 0);
     if (k > bestN) { bestN = k; best = e; }
   }
   return { t: 'c', id: best.id, auto: true };
@@ -1479,7 +2024,7 @@ function renderDetail() {
       const matches = f.an.events.filter(x => (f.al.beats[x.id] || {}).o === e.id);
       return matches.map(fe => { const b = f.al.beats[fe.id]; return `<li><button type="button" data-goto="f|${esc(f.id)}|${esc(fe.id)}">${relChip(b.rel)} <b>${esc(f.title)}</b> · ${Math.round(fe.pos)}%: ${esc(fe.title)}<div class="note">${esc(b.note || fe.summary)}</div></button></li>`; }).join('');
     }).join('');
-    box.innerHTML = `<div class="dhead"><span class="dnum">${i + 1}</span><div class="dtit"><h3>${esc(e.title)}</h3><p class="meta">Original · ${e.weight} beat · ${esc(e.fn)} · ${Math.round(e.pos)}% through</p></div><div class="dact"><button class="btn sm" type="button" data-act="editbeat" data-sid="${esc(o.id)}" data-eid="${esc(e.id)}">Edit beat</button><button class="btn sm" type="button" data-act="addbeat" data-sid="${esc(o.id)}" data-pos="${e.pos}">Add beat</button></div></div>
+    box.innerHTML = `<div class="dhead"><span class="dnum">${i + 1}</span><div class="dtit"><h3>${esc(e.title)}</h3><p class="meta">Original · ${WLBL[e.weight] || e.weight} · ${esc(e.fn)} · ${Math.round(e.pos)}% through</p></div><div class="dact"><button class="btn sm" type="button" data-act="editbeat" data-sid="${esc(o.id)}" data-eid="${esc(e.id)}">Edit beat</button><button class="btn sm" type="button" data-act="addbeat" data-sid="${esc(o.id)}" data-pos="${e.pos}">Add beat</button></div></div>
     <div class="dgrid"><div><h4>What happens</h4><p>${esc(e.summary)}</p>${e.outcome ? `<p><b>Result:</b> ${esc(e.outcome)}</p>` : ''}${driversHtml(o.an, e)}${charsHtml(o.an, e)}</div>
     <div><h4>In the fanfics</h4>${rows ? `<ul class="flist">${rows}</ul>` : '<p class="note">Add a fanfic to see how it treats this beat.</p>'}</div></div>`;
   } else {
@@ -1491,7 +2036,7 @@ function renderDetail() {
       : oe ? `<p>${relChip(rel)} canon beat ${canonNum(oe.id)}: <b>${esc(oe.title)}</b></p><p class="note">${esc(b.note)}</p><p style="margin-top:8px">${esc(oe.summary)}</p>${driversHtml(o.an, oe)}`
         : `<p>${relChip('new')}</p><p class="note">${esc(b.note || 'No canon counterpart.')}</p>`;
     const fillC = rel && rel !== 'new' ? REL[rel].c : 'ink';
-    box.innerHTML = `<div class="dhead"><span class="dnum f" style="background:var(--${fillC});color:var(--${fillC === 'alt' ? 'onalt' : fillC === 'ink' ? 'bg' : 'onsame'})">${oe ? canonNum(oe.id) : '+'}</span><div class="dtit"><h3>${esc(e.title)}</h3><p class="meta">${esc(f.title)} · ${e.weight} beat · ${esc(e.fn)} · ${Math.round(e.pos)}% through${oe ? ` (canon: ${Math.round(oe.pos)}%)` : ''}</p></div><div class="dact"><button class="btn sm" type="button" data-act="editbeat" data-sid="${esc(f.id)}" data-eid="${esc(e.id)}">Edit or rematch</button><button class="btn sm" type="button" data-act="addbeat" data-sid="${esc(f.id)}" data-pos="${e.pos}">Add beat</button></div></div>
+    box.innerHTML = `<div class="dhead"><span class="dnum f" style="background:var(--${fillC});color:var(--${fillC === 'alt' ? 'onalt' : fillC === 'ink' ? 'bg' : 'onsame'})">${oe ? canonNum(oe.id) : '+'}</span><div class="dtit"><h3>${esc(e.title)}</h3><p class="meta">${esc(f.title)} · ${WLBL[e.weight] || e.weight} · ${esc(e.fn)} · ${Math.round(e.pos)}% through${oe ? ` (canon: ${Math.round(oe.pos)}%)` : ''}</p></div><div class="dact"><button class="btn sm" type="button" data-act="editbeat" data-sid="${esc(f.id)}" data-eid="${esc(e.id)}">Edit or rematch</button><button class="btn sm" type="button" data-act="addbeat" data-sid="${esc(f.id)}" data-pos="${e.pos}">Add beat</button></div></div>
     <div class="dgrid"><div><h4>In “${esc(f.title)}”</h4><p>${esc(e.summary)}</p>${e.outcome ? `<p><b>Result:</b> ${esc(e.outcome)}</p>` : ''}${driversHtml(f.an, e)}${charsHtml(f.an, e)}</div><div><h4>Against the original</h4>${right}</div></div>`;
   }
 }
@@ -1509,28 +2054,28 @@ function tabScores() {
   if (!fs.length) return `<p class="lede">No fanfics yet. <button class="btn sm pri" type="button" data-act="addfic">Add a fanfic</button></p>`;
   const rows = fs.map(f => {
     const s = SC[f.id];
-    if (!s) return `<div class="srow"><div><h3>${esc(f.title)}</h3><p class="meta">${esc(f.author || '')}</p></div><div><p class="note">${f.an ? 'This fanfic needs comparing with the current original.' : 'Not analysed yet.'}</p><p style="margin-top:8px">${f.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(f.id)}">Compare again</button>` : `<button class="btn sm" type="button" data-act="analyse" data-sid="${esc(f.id)}" data-eng="${aiState === 'ready' ? 'claude' : 'quick'}">Analyse</button>`}</p></div></div>`;
+    if (!s) return `<div class="srow"><div><h3>${esc(f.title)}</h3><p class="meta">${esc(f.author || '')}</p></div><div><p class="note">${f.an ? 'This fanfic needs comparing with the current original.' : 'Not analysed yet.'}</p><p class="jline" data-jl="${esc(f.id)}" hidden></p><p style="margin-top:8px">${P.sample || !pendingJob(P.id, f.id) ? (f.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(f.id)}">Compare again</button>` : `<button class="btn sm" type="button" data-act="analyse" data-sid="${esc(f.id)}">Analyse with ${esc(ENG[defEng()].short)}</button>`) : ''}</p></div></div>`;
     const div = s.div ? `First departure: beat ${canonNum(s.div.id)}, “${esc(s.div.title)}” (${REL[s.divRel].label.toLowerCase()}) at ${Math.round(s.div.pos)}% of canon.` : 'No departure from canon beats.';
     return `<div class="srow"><div><h3>${esc(f.title)}</h3><p class="meta">${esc(f.author || 'Unknown author')} · ${f.an.events.length} beats</p><div class="big">${pct(s.overall)}<small>similar overall</small></div><p class="note" style="margin-top:8px">${div}</p></div>
     <div><div style="font-size:14px">Canon beats: ${s.counts.same} same, ${s.counts.altered} altered, ${s.counts.inverted} inverted, ${s.counts.omitted} dropped; ${s.counts.new} new beats added</div>${segBar(s, 'seg')}
     <div class="meters">${meter('Beats kept (weighted)', s.retention)}${meter('Major beats kept', s.majT ? s.majK / s.majT : 0, `${s.majK}/${s.majT}`)}${meter('Order preserved', s.order)}${meter('Motivations', s.motives)}${meter('Characters', s.chars)}${meter('Invented beats', s.invention)}${meter('Pacing shift', clamp(s.drift / 50, 0, 1), Math.round(s.drift) + ' pts')}</div></div></div>`;
   }).join('');
-  return `<div class="sec"><h2>How close each fanfic stays to the original</h2><p class="lede">Similarity weighs kept beats (major count double), their order, characters' motivations and traits, and how much is invented. Pacing shift is the average distance between where a beat falls in canon and in the fic.</p>${rows}</div>${howHtml()}`;
+  return `<div class="sec"><h2>How close each fanfic stays to the original</h2><p class="lede">Similarity weighs kept beats (major beats count double, small details half), their order, characters' motivations and traits, and how much is invented. Pacing shift is the average distance between where a beat falls in canon and in the fic.</p>${rows}</div>${howHtml()}`;
 }
 function howHtml() {
   return `<details class="how"><summary>How the scores are worked out</summary>
-  <ul><li><b>Beats kept</b>: each canon beat scores 1 if a fic keeps it, 0.6 if altered, 0.3 if inverted, 0 if dropped; major beats count double.</li>
+  <ul><li><b>Beats kept</b>: each canon beat scores 1 if a fic keeps it, 0.6 if altered, 0.3 if inverted, 0 if dropped; major beats count double and small details half.</li>
   <li><b>Order preserved</b>: share of pairs of kept beats that appear in the same order as canon.</li>
   <li><b>Motivations</b> and <b>Characters</b>: the motive and trait similarity of each canon character's counterpart (0 if absent), with protagonists and antagonists counting double.</li>
   <li><b>Invented beats</b>: share of the fic's beats with no canon counterpart.</li>
   <li><b>Similarity overall</b> = 40% beats kept + 10% order + 20% motivations + 15% characters + 15% (1 − invented).</li></ul>
-  <p>Beat matches come from Claude's reading of both stories, or from word and concept overlap in quick offline mode, which is approximate. Any match can be corrected with “Edit or rematch”.</p></details>`;
+  <p>Beat matches come from a language model's reading of both stories (Claude, the Claude API or a local Ollama model), or from word and concept overlap in quick offline mode, which is approximate. Any match can be corrected with “Edit or rematch”.</p></details>`;
 }
 function tabMatrix() {
   const o = orig(); if (!o || !o.an) return '<p class="lede">Analyse the original to build the matrix.</p>';
   const fs = fics();
   const head = `<tr><th class="n">#</th><th>Canon beat</th><th>Weight</th><th class="n">At</th>${fs.map(f => `<th>${esc(trunc(f.title, 28))}</th>`).join('')}</tr>`;
-  const body = o.an.events.map((e, i) => `<tr class="${e.weight === 'major' ? 'maj' : ''}"><td class="n">${i + 1}</td><td>${esc(e.title)}</td><td>${e.weight}</td><td class="n">${Math.round(e.pos)}%</td>${fs.map(f => {
+  const body = o.an.events.map((e, i) => `<tr class="${e.weight === 'major' ? 'maj' : e.weight === 'detail' ? 'det' : ''}"><td class="n">${i + 1}</td><td>${esc(e.title)}</td><td>${e.weight === 'detail' ? 'detail' : e.weight}</td><td class="n">${Math.round(e.pos)}%</td>${fs.map(f => {
     const s = SC[f.id]; if (!s) return '<td class="note">n/a</td>';
     const st = s.status[e.id] || 'omitted';
     if (st === 'omitted') return `<td>${relChip('omitted')}</td>`;
@@ -1585,96 +2130,431 @@ function tabAnalysis() {
 }
 function engineLabel(s) {
   if (!s.an) return 'not analysed';
-  const e = { claude: 'analysed with Claude', quick: 'quick offline analysis (approximate)', sample: 'example analysis written for this page' }[s.engine] || 'analysed';
-  return e + (s.analyzedAt && s.engine !== 'sample' ? ' ' + fmtWhen(s.analyzedAt) : '');
+  const e = { claude: 'analysed with Claude', api: 'analysed with the Claude API', ollama: 'analysed with Ollama', quick: 'quick offline analysis (approximate)', sample: 'example analysis written for this page' }[s.engine] || 'analysed';
+  return e + (s.model && isSrvEng(s.engine) ? ` (${s.model})` : '') + (s.analyzedAt && s.engine !== 'sample' ? ' ' + fmtWhen(s.analyzedAt) : '');
 }
 function tabSources() {
-  const o = orig();
+  const o = orig(); const de = defEng(), dm = defModel(de);
   const card = s => {
     const isO = s.role === 'original';
     const stale = !isO && s.an && (!s.al || s.al.stale) && o && o.an;
     const edited = s.an && s.textEdited && s.analyzedAt && s.textEdited > s.analyzedAt;
-    return `<div class="src"><div><div class="note">${isO ? 'Original' : 'Fanfic'} · ${wordCount(s.text).toLocaleString()} words · ${engineLabel(s)}</div><h3>${esc(s.title)}${s.author ? ` <span class="note" style="font-weight:400">by ${esc(s.author)}</span>` : ''}</h3>${s.an ? `<p class="note">${s.an.events.length} beats, ${s.an.chars.length} characters</p>` : ''}${stale ? '<p class="warn">The original changed since this was compared. Compare again to refresh its matches.</p>' : ''}${edited ? '<p class="warn">The text was edited after the last analysis.</p>' : ''}</div>
-    <div class="acts"><button class="btn sm" type="button" data-act="edittext" data-sid="${esc(s.id)}">Edit text</button><button class="btn sm${s.an ? '' : ' pri'}" type="button" data-act="analyse" data-sid="${esc(s.id)}" data-eng="claude" ${aiState === 'ready' ? '' : 'disabled'}>${s.an ? 'Re-analyse' : 'Analyse'} with Claude</button><button class="btn sm" type="button" data-act="analyse" data-sid="${esc(s.id)}" data-eng="quick">Quick analyse</button>${!isO && s.an && o && o.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(s.id)}">Compare again</button>` : ''}${isO ? '' : `<button class="btn sm danger" type="button" data-act="removefic" data-sid="${esc(s.id)}">Remove</button>`}</div></div>`;
+    const pend = !P.sample && pendingJob(P.id, s.id);
+    const jl = storyJobText(s.id);
+    return `<div class="src"><div><div class="note">${isO ? 'Original' : 'Fanfic'} · ${wordCount(s.text).toLocaleString()} words · ${engineLabel(s)}</div><h3>${esc(s.title)}${s.author ? ` <span class="note" style="font-weight:400">by ${esc(s.author)}</span>` : ''}</h3>${s.an ? `<p class="note">${s.an.events.length} beats (${s.an.events.filter(e => e.weight === 'major').length} major, ${s.an.events.filter(e => e.weight === 'detail').length} small details), ${s.an.chars.length} characters</p>` : ''}${stale && !pend ? '<p class="warn">The original changed since this was compared. Compare again to refresh its matches.</p>' : ''}${edited && !pend ? '<p class="warn">The text was edited after the last analysis.</p>' : ''}<p class="jline${/^Last .* failed/.test(jl) ? ' bad' : ''}" data-jl="${esc(s.id)}"${jl ? '' : ' hidden'}>${esc(jl)}</p></div>
+    <div class="acts"><button class="btn sm" type="button" data-act="edittext" data-sid="${esc(s.id)}">Edit text</button>${pend ? `<button class="btn sm" type="button" data-act="jobs">Show in queue</button>` : `<button class="btn sm${s.an ? '' : ' pri'}" type="button" data-act="analyse" data-sid="${esc(s.id)}">${s.an ? 'Re-analyse' : 'Analyse'} with ${esc(ENG[de].short)}</button><button class="btn sm" type="button" data-act="runopts" data-kind="analyse" data-sid="${esc(s.id)}">Options…</button>${de === 'quick' ? '' : `<button class="btn sm" type="button" data-act="analyse" data-sid="${esc(s.id)}" data-eng="quick">Quick analyse</button>`}${!isO && s.an && o && o.an ? `<button class="btn sm" type="button" data-act="realign" data-sid="${esc(s.id)}">Compare again</button>` : ''}`}${isO ? '' : `<button class="btn sm danger" type="button" data-act="removefic" data-sid="${esc(s.id)}">Remove</button>`}</div></div>`;
   };
-  const aiNote = aiState === 'ready' ? 'Claude analysis runs on your own Claude account; the first run asks your permission.' : aiState === 'checking' ? 'Checking whether Claude is available here…' : 'Claude analysis is not available in this view, so only quick offline analysis can run. Open the page on claude.ai to use Claude.';
-  return `<div class="sec"><h2>Texts in this project</h2><p class="lede">${aiNote}</p>${o ? card(o) : ''}${fics().map(card).join('')}<p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn pri" type="button" data-act="addfic">Add fanfic</button><button class="btn" type="button" data-act="realignall" ${fics().some(f => f.an) && o && o.an ? '' : 'disabled'}>Compare all again</button><button class="btn danger" type="button" data-act="delproject">${P.sample ? 'Close example' : 'Delete project'}</button></p></div>`;
+  const llmOK = ['claude', 'api', 'ollama'].some(e => engState(e).ok);
+  const engNote = llmOK ? `Analyses run with <b>${esc(engDesc(de, dm))}</b>. Each one joins the <button class="linkbtn" type="button" data-act="jobs">queue</button>, so you can line up several slow analyses and keep working. <button class="linkbtn" type="button" data-act="engines">Change engines</button>`
+    : aiState === 'checking' ? 'Checking which analysis engines are available…'
+      : `Only quick offline analysis is available here. To read stories with a model, run the local server for the Claude API or Ollama, or open this page on claude.ai. <button class="linkbtn" type="button" data-act="engines">How to set up engines</button>`;
+  const todo = [o, ...fics()].filter(s => s && !s.an && s.text.trim() && (P.sample || !pendingJob(P.id, s.id)));
+  return `<div class="sec"><h2>Texts in this project</h2><p class="lede">${engNote}</p>${o ? card(o) : ''}${fics().map(card).join('')}<p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><button class="btn pri" type="button" data-act="addfic">Add fanfic</button><button class="btn" type="button" data-act="queueall" ${todo.length ? '' : 'disabled'}>Analyse all not yet analysed${todo.length ? ` (${todo.length})` : ''}</button><button class="btn" type="button" data-act="realignall" ${fics().some(f => f.an) && o && o.an ? '' : 'disabled'}>Compare all again</button><button class="btn danger" type="button" data-act="delproject">${P.sample ? 'Close example' : 'Delete project'}</button></p></div>`;
 }
 
-/* ================= jobs ================= */
-function errMsg(e) {
+/* ================= analysis queue ================= */
+// Jobs persist in IndexedDB, so a queue survives reloads and resumes from its last finished request.
+// One tab (holding the 'cbm-queue' lock) runs the jobs; other tabs show the queue and send it commands.
+function errMsg(e, eng) {
   const c = e && e.code;
-  return ({
-    not_granted: 'Claude was not allowed for this page. Use quick analysis, or reload and allow it.',
+  const who = eng === 'ollama' ? 'Ollama' : eng === 'api' ? 'The Claude API' : 'Claude';
+  const m = {
+    not_granted: 'Claude was not allowed for this page. Reload and allow it, or choose another engine.',
+    not_available: 'Claude is not available in this view.',
     sampling_disabled: 'Claude is not available on this account.',
-    rate_limited: 'Claude is busy or a usage limit was reached. Try again in a little while.',
+    rate_limited: `${who} is busy or a usage limit was reached.`,
+    overloaded: `${who} is overloaded right now.`,
     prompt_too_large: 'That text is too long for one request. Try a shorter text or a summary.',
-    invalid_json: 'Claude\'s reply could not be read as data. Try again.',
-    refused: 'Claude declined to analyse this text.',
+    invalid_json: `${who}'s reply could not be read as data, twice.`,
+    refused: `${who} declined to analyse this text.`,
     session_expired: 'Sign in to Claude again, then retry.',
-    empty_completion: 'Claude returned nothing. Try again with a shorter text.',
-    empty: 'No beats were found in that text.'
-  })[c] || ('Analysis failed' + (c ? ` (${c})` : '') + '. Try again.');
+    empty_completion: `${who} returned nothing.`,
+    empty: 'No beats were found in that text.',
+    no_key: 'No Claude API key is set. Add one in Engines.',
+    auth: 'The Claude API key was rejected. Check it in Engines.',
+    truncated: eng === 'ollama' ? 'The reply was cut off. Raise the context size (num_ctx) in Engines, or use a shorter text.' : 'The reply was cut off before it finished. Try a shorter text.',
+    model_not_found: eng === 'ollama' ? 'That model is not installed in Ollama. Pull it with “ollama pull”, or pick another in Engines.' : 'That model is not available to this API key. Pick another in Engines.',
+    unreachable: eng === 'ollama' ? 'Could not reach Ollama. Is it running?' : eng === 'api' ? 'Could not reach the Claude API or the local server.' : 'Could not reach Claude.',
+    timeout: `${who} took too long to answer.`,
+    bad_request: 'The request was rejected.',
+    api_error: `${who} returned an error.`,
+    gone: 'The project or text was removed.',
+    save_failed: 'The result could not be saved.',
+    notext: 'This text is empty.',
+    noorig: 'The original has not been analysed yet.',
+    nofic: 'This fanfic has not been analysed yet.'
+  }[c];
+  const extra = e && typeof e.message === 'string' && e.message && (!m || ['bad_request', 'api_error', 'unreachable', 'refused', 'model_not_found', 'save_failed'].includes(c)) ? ' ' + trunc(e.message, 180) : '';
+  return (m || `Analysis failed${c ? ` (${c})` : ''}.`) + extra;
 }
-async function runJob(label, fn) {
-  if (job) { toast('An analysis is already running.'); return false; }
-  const ctl = new AbortController();
-  job = { ctl }; $('#jobL').textContent = label; $('#jobS').textContent = 'Starting…'; $('#job').hidden = false; $('#toast').hidden = true;
-  let ok = true;
-  try { await fn(ctl.signal, t => { $('#jobS').textContent = t; }); }
-  catch (e) {
-    ok = false;
-    if (e && (e.code === 'not_granted' || e.code === 'sampling_disabled')) { aiState = 'off'; }
-    if (!(e && e.code === 'cancelled')) toast(errMsg(e), true); else toast('Stopped.');
+const Q = { jobs: [], paused: lsGet('cbm:qpaused') === '1', conc: clamp(Number(lsGet('cbm:qconc')) || 1, 1, 3), db: null, leader: false, ready: false, running: new Map(), seq: 0, unsaved: new Set() };
+let qLoaded; Q.loaded = new Promise(r => qLoaded = r);     // resolves once stored jobs are read
+const UNFIN = new Set(['queued', 'running', 'waiting']);
+const jobLive = j => UNFIN.has(j.status);
+const jobById = id => Q.jobs.find(j => j.id === id);
+const jobCmp = (a, b) => (a.ord - b.ord) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+const sortJobs = () => Q.jobs.sort(jobCmp);
+const pendingJob = (pid, sid) => Q.jobs.find(j => j.pid === pid && j.sid === sid && jobLive(j)) || null;
+function lastFailed(pid, sid, since) { let r = null; for (const j of Q.jobs) if (j.pid === pid && j.sid === sid && j.status === 'failed' && (!since || String(j.finished) > since)) r = j; return r; }
+const jobStore = (mode, fn) => idbReqIn(Q.db, 'jobs', mode, fn);
+async function saveJob(j) { if (!Q.db) return; try { await jobStore('readwrite', s => s.put(JSON.parse(JSON.stringify(j)))); } catch (e) { } }
+async function dropJobs(ids) { if (!Q.db || !ids.length) return; try { await jobStore('readwrite', s => { ids.forEach(id => s.delete(id)); }); } catch (e) { } }
+let jobsBcT = null; const jobsChanged = () => { clearTimeout(jobsBcT); jobsBcT = setTimeout(() => bcPost({ t: 'jobs' }), 100); };
+const saveTimers = {};
+// a job changed: refresh what shows it, and store it (at once for status changes, at most every 1.2 s for progress)
+function touch(j, big) {
+  scheduleJobsUi(big);
+  if (!Q.leader || !Q.db) return;
+  const go = () => { clearTimeout(saveTimers[j.id]); delete saveTimers[j.id]; saveJob(j).then(jobsChanged); };
+  if (big) go(); else if (!saveTimers[j.id]) saveTimers[j.id] = setTimeout(go, 1200);
+}
+// a job waits for unfinished jobs queued before it on the same text, and for any running one; a comparison also waits for the original
+const blockedBy = j => Q.jobs.find(k => k !== j && jobLive(k) && (k.status === 'running' || jobCmp(k, j) < 0) && k.pid === j.pid && (k.sid === j.sid || (j.kind === 'compare' && k.sid === j.oid))) || null;
+// keep unfinished jobs in this order: give each a sort key above the one before it (keys are whole numbers)
+function setOrder(list) {
+  let prev = -Infinity;
+  for (const j of list) { if (!(j.ord > prev)) { j.ord = Math.floor(prev) + 1; touch(j, true); } prev = j.ord; }
+  sortJobs();
+}
+
+function addJob(f) {
+  const dup = Q.jobs.find(j => j.status === 'queued' && j.kind === f.kind && j.pid === f.pid && j.sid === f.sid && j.eng === f.eng && j.model === f.model && j.deep === f.deep);
+  if (dup) return { job: dup, dup: true };
+  const j = { id: 'j' + rid(), kind: f.kind, pid: f.pid, pname: f.pname, sid: f.sid, stitle: f.stitle, role: f.role, oid: f.oid, eng: f.eng, model: f.model || '', deep: !!f.deep, status: 'queued', ord: f.ord != null ? f.ord : Date.now() * 1000 + (Q.seq++ % 1000), created: nowIso(), started: null, finished: null, step: '', sub: '', prog: null, chars: 0, error: null, errCode: null, note: '', attempts: 0, retryAt: 0, cp: null, phase: '', usage: null, modelUsed: '' };
+  Q.jobs.push(j); sortJobs();
+  return { job: j, dup: false };
+}
+// queue an analysis ('analyse') or comparison ('compare') of a text in the open project
+async function enqueue(kind, sid, o = {}) {
+  if (!P) return null;
+  await Q.loaded;
+  if (P.sample) { materialize(); queueSave(); render(); }
+  const s = P.stories[sid]; if (!s) return null;
+  const eng = o.eng || defEng();
+  if (eng === 'claude' && aiState !== 'ready') { toast('Claude is not available here. Choose another engine.', true); return null; }
+  if (isSrvEng(eng) && !SRV.on) { toast(`Start the local server to use ${ENG[eng].short}: run npm start, then open http://localhost:8787.`, true); return null; }
+  if (kind === 'analyse' && !s.text.trim()) { toast(`Add the text of “${trunc(s.title, 30)}” first.`, true); return null; }
+  if (kind === 'compare') { const og = orig(); if (!og || !og.an) { toast('Analyse the original first.', true); return null; } if (!s.an) { toast('Analyse this fanfic first.', true); return null; } }
+  const model = isSrvEng(eng) ? (o.model != null ? o.model : defModel(eng)) : '';
+  const deep = !!o.deep && eng !== 'quick';
+  await flushSave();
+  if (!Q.leader && Q.db) {     // another tab runs the queue: hand the job over through the database
+    const known = Q.jobs.find(j => j.status === 'queued' && j.kind === kind && j.pid === P.id && j.sid === sid && j.eng === eng && j.model === model && j.deep === deep);
+    if (known) { if (!o.quiet) toast('That is already in the queue.'); return known; }
   }
-  job = null; $('#job').hidden = true; render();
-  if (ok) toast(label.replace(/…$/, '') + ': done');
-  return ok;
+  const { job, dup } = addJob({ kind, pid: P.id, pname: P.name, sid, stitle: s.title, role: s.role, oid: P.originalId, eng, model, deep });
+  if (dup) { if (!o.quiet) toast('That is already in the queue.'); return job; }
+  if (Q.leader) { touch(job, true); pump(); }
+  else { Q.unsaved.add(job.id); await saveJob(job); Q.unsaved.delete(job.id); jobsChanged(); scheduleJobsUi(true); }
+  if (!o.quiet && eng !== 'quick') {
+    const ahead = Q.jobs.filter(k => jobLive(k) && k !== job && k.ord < job.ord).length;
+    toast(`${kind === 'analyse' ? 'Analysis' : 'Comparison'} of “${trunc(s.title, 32)}” queued with ${engDesc(eng, model)}${ahead ? `, after ${ahead} other job${ahead === 1 ? '' : 's'}` : ''}.`);
+  }
+  return job;
 }
-function useClaude(eng) { return eng === 'claude' && AI && aiState === 'ready'; }
-async function analyse(sid, eng, deep) {
-  const p = P; const s = p.stories[sid]; if (!s) return;
-  if (!s.text.trim()) { toast('Add the story text first.', true); return; }
-  if (eng === 'claude' && !useClaude(eng)) { toast('Claude is not available here; using quick analysis.'); eng = 'quick'; }
-  await runJob(`Analysing “${trunc(s.title, 40)}”…`, async (signal, step) => {
-    const an = eng === 'claude' ? await aiExtract(s, signal, step, deep) : (step('Scanning sentences for events and names…'), quickExtract(s.text));
+
+let pumpT = null;
+function pump() {
+  if (!Q.leader || !Q.ready) return;
+  clearTimeout(pumpT); let wake = Infinity; const now = Date.now();
+  let active = 0; for (const id of Q.running.keys()) { const r = jobById(id); if (r && r.eng !== 'quick') active++; }
+  for (const j of Q.jobs) {
+    if (j.status === 'waiting' && j.retryAt > now) { wake = Math.min(wake, j.retryAt); continue; }
+    if (j.status !== 'queued' && j.status !== 'waiting') continue;
+    if (Q.paused || blockedBy(j)) continue;
+    if (j.eng === 'claude' && aiState === 'checking') continue;
+    if (j.eng !== 'quick') { if (active >= Q.conc) continue; active++; }
+    runJob(j);
+  }
+  if (wake < Infinity) pumpT = setTimeout(pump, Math.max(300, wake - Date.now() + 50));
+}
+function jobCtx(j, signal) {
+  const ctx = {
+    eng: j.eng, model: j.model, deep: j.deep, signal, cp: j.cp,
+    step: t => { j.step = t; j.sub = ''; j.chars = 0; touch(j, false); },
+    sub: t => { j.sub = t; touch(j, false); },
+    prog: (i, n) => { j.prog = { i, n }; touch(j, false); },
+    chars: c => { j.chars = c; if (/^Waiting/.test(j.sub)) j.sub = ''; touch(j, false); },
+    started: m => { if (m && typeof m === 'string') j.modelUsed = m; if (/^Waiting/.test(j.sub)) j.sub = ''; touch(j, false); },
+    usage: u => { if (!u || typeof u !== 'object') return; const g = j.usage || { input: 0, output: 0 }; g.input += Number(u.input) || 0; g.output += Number(u.output) || 0; j.usage = g; },
+    save: async () => { j.cp = ctx.cp; await saveJob(j); jobsChanged(); }
+  };
+  return ctx;
+}
+async function runJob(j) {
+  const ctl = new AbortController(); Q.running.set(j.id, ctl);
+  j.status = 'running'; j.started = j.started || nowIso(); j.attempts++; j.error = null; j.errCode = null; j.retryAt = 0; j.step = j.cp || j.phase ? 'Resuming…' : 'Starting…'; j.sub = ''; j.chars = 0;
+  touch(j, true);
+  const ctx = jobCtx(j, ctl.signal);
+  try {
+    if (j.kind === 'analyse') await jobAnalyse(j, ctx); else await jobCompare(j, ctx);
+    j.status = 'done'; j.cp = null; j.step = ''; j.sub = ''; j.prog = null;
+    toast(`${j.kind === 'analyse' ? 'Analysed' : 'Compared'} “${trunc(j.stitle, 36)}”${j.note ? `; ${j.note}` : ''}.`);
+  } catch (e) {
+    const c = e && e.code;
+    if (ctl.signal.aborted || c === 'cancelled') j.status = 'cancelled';
+    else if (TRANSIENT.has(c) && j.attempts <= 3 && !(c === 'api_error' && e.status && e.status < 500)) {
+      j.status = 'waiting'; j.retryAt = Date.now() + [30e3, 120e3, 300e3][j.attempts - 1]; j.error = errMsg(e, j.eng); j.errCode = c;
+    } else {
+      j.status = 'failed'; j.error = errMsg(e, j.eng); j.errCode = c || 'error';
+      if (c === 'not_granted' || c === 'sampling_disabled') { aiState = 'off'; render(); }
+      if (!c) console.error(e);
+      toast(`Could not ${j.kind === 'analyse' ? 'analyse' : 'compare'} “${trunc(j.stitle, 30)}”: ${j.error}`, true);
+    }
+  }
+  if (!jobLive(j)) j.finished = nowIso();
+  Q.running.delete(j.id);
+  touch(j, true); pump();
+}
+// the open project if it is the job's (with other tabs' changes merged in), else a fresh copy from storage
+async function getProject(pid) {
+  if (P && P.id === pid && !P.sample) { await syncLive(); if (P && P.id === pid && !P.sample) return P; }
+  await (pLocks.get(pid) || Promise.resolve());
+  await flushSave();
+  return loadProject(pid);
+}
+// run fn after any earlier change to the same project in this tab has finished
+const pLocks = new Map();
+function lockProject(pid, fn) {
+  const run = (pLocks.get(pid) || Promise.resolve()).then(fn);
+  const tail = run.catch(() => { }); pLocks.set(pid, tail);
+  tail.then(() => { if (pLocks.get(pid) === tail) pLocks.delete(pid); });
+  return run;
+}
+// apply a job's result to a project, open or not; resolves only once the result is stored
+function withProject(pid, fn) {
+  return lockProject(pid, async () => {
+    if (P && P.id === pid && !P.sample) {
+      await syncLive();                       // take in other tabs' changes first, so fn sees them
+      if (P && P.id === pid && !P.sample) {
+        pushUndo(); const r = fn(P); queueSave(); render();
+        if (!(await flushSave())) throw { code: 'save_failed', message: $('#status').textContent.replace(/^Save failed: /, '') };
+        return r;
+      }
+    }
+    await flushSave();
+    let r;
+    try {
+      if (store.kind === 'browser') { const u = await idbUpdate(pid, fn); r = u.r; savedList(u.out); }
+      else if (store.kind === 'account') { const p = await loadAccount(pid); if (!p) throw { code: 'gone' }; r = fn(p); p.updated = nowIso(); await saveAccount(p); savedList(p); }
+      else throw { code: 'gone' };
+    } catch (e) { if (e && (e.code === 'gone' || e.code === 'cancelled')) throw e; throw { code: 'save_failed', message: saveErr(e) }; }
+    if (P && P.id === pid) await syncLive();  // the project was opened meanwhile
+    return r;
+  });
+}
+const snap = an => JSON.parse(JSON.stringify(an));
+async function jobAnalyse(j, ctx) {
+  if (j.phase !== 'align') {
+    const p0 = await getProject(j.pid); const s0 = p0 && p0.stories[j.sid];
+    if (!s0) throw { code: 'gone' };
+    const src = { title: s0.title, text: s0.text };
+    if (!src.text.trim()) throw { code: 'notext' };
+    j.stitle = s0.title;
+    let an;
+    if (j.eng === 'quick') { ctx.step('Scanning sentences for events and names…'); await new Promise(r => setTimeout(r, 20)); an = quickExtract(src.text); }
+    else an = await llmExtract(src, ctx);
     if (!an.events.length) throw { code: 'empty' };
-    if (P !== p || !p.stories[sid]) return;
-    pushUndo(); materialize();
-    s.an = an; s.engine = eng; s.analyzedAt = nowIso();
-    if (s.role === 'original') for (const id of p.ficIds) { const f = p.stories[id]; if (f && f.al) f.al.stale = true; }
-    ui.sel = null; queueSave(); render();
-    const o = p.stories[p.originalId];
-    const targets = s.role === 'original' ? p.ficIds.filter(id => p.stories[id] && p.stories[id].an) : [sid];
-    if (o && o.an) for (let i = 0; i < targets.length; i++) {
-      const f = p.stories[targets[i]];
-      step(`Comparing “${trunc(f.title, 30)}” with the original${targets.length > 1 ? ` (${i + 1} of ${targets.length})` : ''}…`);
-      f.al = eng === 'claude' ? await aiAlign(o, f, signal, deep) : quickAlign(o.an, f.an);
-      queueSave(); render();
+    const info = await withProject(j.pid, p => {
+      const t = p.stories[j.sid]; if (!t) throw { code: 'gone' };
+      t.an = an; t.engine = j.eng; t.model = isSrvEng(j.eng) ? (j.modelUsed || j.model || srvDefModel(j.eng) || null) : null; t.analyzedAt = j.started;
+      if (t.role === 'original') { for (const id of p.ficIds) { const f = p.stories[id]; if (f && f.al) f.al.stale = true; } }
+      else t.al = null;     // its old matches point at beats that no longer exist
+      if (P === p) ui.sel = null;
+      const og = p.stories[p.originalId];
+      return { role: t.role, fics: t.role === 'original' ? p.ficIds.map(id => p.stories[id]).filter(f => f && f.an).map(f => ({ id: f.id, title: f.title })) : [], origReady: !!(og && og.an), pname: p.name };
+    });
+    j.phase = 'align'; j.cp = null; ctx.cp = null; j.pname = info.pname || j.pname; await saveJob(j);
+    if (info.role === 'original') {
+      // compare every analysed fanfic with the new beats, straight after this job, unless it has a job of its own
+      const added = [];
+      for (const f of info.fics) {
+        if (Q.jobs.some(k => k !== j && jobLive(k) && k.pid === j.pid && k.sid === f.id)) continue;
+        const r = addJob({ kind: 'compare', pid: j.pid, pname: j.pname, sid: f.id, stitle: f.title, role: 'fanfic', oid: j.sid, eng: j.eng, model: j.model, deep: false, ord: j.ord });
+        if (!r.dup) added.push(r.job);
+      }
+      const n = added.length;
+      if (n) { const live = Q.jobs.filter(k => jobLive(k) && !added.includes(k)); live.splice(live.indexOf(j) + 1, 0, ...added); setOrder(live); added.forEach(k => touch(k, true)); }
+      if (n) j.note = `comparing ${n} fanfic${n === 1 ? '' : 's'} with it next`;
+      return;
     }
+    if (!info.origReady) { j.note = 'analyse the original to compare it'; return; }
+  }
+  if (j.role === 'original' || j.sid === j.oid) return;
+  if (Q.jobs.some(k => k !== j && jobLive(k) && k.pid === j.pid && k.sid === j.oid)) { j.note = 'it will be compared when the original is done'; return; }
+  await alignJob(j, ctx);
+}
+const jobCompare = (j, ctx) => alignJob(j, ctx);
+async function alignJob(j, ctx) {
+  const p = await getProject(j.pid); const o = p && p.stories[p.originalId], f = p && p.stories[j.sid];
+  if (!f) throw { code: 'gone' }; if (!f.an) throw { code: 'nofic' }; if (!o || !o.an) throw { code: 'noorig' };
+  const oSig = o.analyzedAt, fSig = f.analyzedAt;
+  const O = { title: o.title, an: snap(o.an) }, F = { title: f.title, an: snap(f.an) };
+  j.stitle = f.title;
+  let al;
+  if (j.eng === 'quick') { ctx.step('Matching beats by shared words and ideas…'); await new Promise(r => setTimeout(r, 20)); al = quickAlign(O.an, F.an); }
+  else al = await llmAlign(O, F, ctx);
+  await withProject(j.pid, p2 => {
+    const o2 = p2.stories[p2.originalId], f2 = p2.stories[j.sid]; if (!f2) throw { code: 'gone' };
+    if (!o2 || o2.analyzedAt !== oSig || f2.analyzedAt !== fSig) { al.stale = true; j.note = 'one of the texts was re-analysed meanwhile, so compare it again'; }
+    f2.al = al;
   });
 }
-async function realign(ids, eng) {
-  const p = P; const o = orig(); if (!o || !o.an) return;
-  const list = ids.map(id => p.stories[id]).filter(f => f && f.an);
-  if (!list.length) return;
-  if (eng === 'claude' && !useClaude(eng)) eng = 'quick';
-  await runJob(list.length > 1 ? 'Comparing all fanfics again…' : `Comparing “${trunc(list[0].title, 40)}”…`, async (signal, step) => {
-    pushUndo(); materialize();
-    for (let i = 0; i < list.length; i++) {
-      step(`Comparing “${trunc(list[i].title, 30)}” with the original${list.length > 1 ? ` (${i + 1} of ${list.length})` : ''}…`);
-      list[i].al = eng === 'claude' ? await aiAlign(o, list[i], signal) : quickAlign(o.an, list[i].an);
-      queueSave(); render();
+// commands work in any tab: the tab running the queue carries them out
+function jobCmd(op, id, arg) {
+  if (op === 'pause') { Q.paused = !!arg; lsSet('cbm:qpaused', Q.paused ? '1' : '0'); }
+  if (op === 'conc') { Q.conc = clamp(Number(arg) || 1, 1, 3); lsSet('cbm:qconc', String(Q.conc)); }
+  if (!Q.leader) { bcPost({ t: 'cmd', op, id, arg }); scheduleJobsUi(true); return; }
+  const j = id ? jobById(id) : null;
+  if (op === 'cancel' && j) {
+    if (j.status === 'running') { const c = Q.running.get(j.id); if (c) c.abort(); }
+    else if (j.status === 'queued' || j.status === 'waiting') { j.status = 'cancelled'; j.finished = nowIso(); touch(j, true); }
+  } else if (op === 'retry' && j && !jobLive(j)) {
+    Object.assign(j, { status: 'queued', attempts: 0, error: null, errCode: null, finished: null, retryAt: 0, note: '' }); touch(j, true);
+  } else if (op === 'now' && j && j.status === 'waiting') { j.retryAt = 0; touch(j, true); }
+  else if (op === 'remove' && j && j.status !== 'running') { Q.jobs = Q.jobs.filter(x => x !== j); dropJobs([j.id]).then(jobsChanged); scheduleJobsUi(true); }
+  else if ((op === 'up' || op === 'down') && j) {
+    const lv = Q.jobs.filter(x => x.status === 'queued' || x.status === 'waiting'); const i = lv.indexOf(j); const k = lv[op === 'up' ? i - 1 : i + 1];
+    if (i >= 0 && k) {
+      const t = j.ord; j.ord = k.ord; k.ord = t;
+      const all = Q.jobs.filter(jobLive); const a = all.indexOf(j), b = all.indexOf(k); all[a] = k; all[b] = j;   // the order before the swap, with the two exchanged
+      setOrder(all); touch(j, true); touch(k, true);
     }
-  });
+  } else if (op === 'clear') { const gone = Q.jobs.filter(x => !jobLive(x)); Q.jobs = Q.jobs.filter(jobLive); dropJobs(gone.map(x => x.id)).then(jobsChanged); scheduleJobsUi(true); }
+  else if (op === 'cancelwhere' && arg) { for (const x of Q.jobs) if (jobLive(x) && x.pid === arg.pid && (!arg.sid || x.sid === arg.sid)) jobCmd('cancel', x.id); }
+  else if (op === 'pause' || op === 'conc') { jobsChanged(); scheduleJobsUi(true); }
+  pump();
+}
+async function reloadJobs() {
+  if (!Q.db) return;
+  let list; try { list = (await jobStore('readonly', s => s.getAll())) || []; } catch (e) { return; }
+  if (Q.leader) { for (const r of list) if (!jobById(r.id)) Q.jobs.push(r); }   // the running tab's copy is the truth; take only new jobs
+  else Q.jobs = list.concat(Q.jobs.filter(j => Q.unsaved.has(j.id) && !list.some(r => r.id === j.id)));
+  sortJobs();
+}
+async function initQueue() {
+  try { Q.db = store.idb || await withTimeout(idbOpen(), 5000); await reloadJobs(); } finally { qLoaded(); }
+  const lead = async () => {
+    if (Q.db) {
+      try {
+        const list = (await jobStore('readonly', s => s.getAll())) || [];
+        const mine = Q.jobs.filter(j => Q.unsaved.has(j.id) && !list.some(r => r.id === j.id));   // queued in this tab, still being stored
+        Q.jobs = list.concat(mine); sortJobs(); for (const j of mine) await saveJob(j);
+      } catch (e) { }
+    }
+    Q.leader = true;
+    for (const j of Q.jobs) if (j.status === 'running') { j.status = 'queued'; j.step = ''; await saveJob(j); }  // its tab closed mid-job: resume from the checkpoint
+    Q.ready = true; jobsChanged(); scheduleJobsUi(true); pump();
+  };
+  if (Q.db && navigator.locks && navigator.locks.request) navigator.locks.request('cbm-queue', () => { lead(); return new Promise(() => { }); }).catch(lead);
+  else lead();
+  scheduleJobsUi(true);
+}
+// another tab saved a project: if it is open here, merge its changes in (this tab's unsaved edits stay)
+async function externalProjectChange(pid) {
+  await listProjects();
+  if (P && !P.sample && P.id === pid) await lockProject(pid, syncLive);
+}
+if (bc) bc.onmessage = async ev => {
+  const m = ev.data || {}; if (m.from === TAB) return;
+  if (m.t === 'jobs') { Q.paused = lsGet('cbm:qpaused') === '1'; Q.conc = clamp(Number(lsGet('cbm:qconc')) || 1, 1, 3); await reloadJobs(); scheduleJobsUi(true); pump(); }
+  else if (m.t === 'cmd' && Q.leader) jobCmd(m.op, m.id, m.arg);
+  else if (m.t === 'project' && m.pid) externalProjectChange(m.pid);
+};
+
+/* ---------- queue display ---------- */
+const JST = { queued: 'Queued', running: 'Running', waiting: 'Retrying soon', done: 'Done', failed: 'Failed', cancelled: 'Stopped' };
+const jobTitle = (j, ing) => `${j.kind === 'analyse' ? (ing ? 'Analysing' : 'Analyse') : (ing ? 'Comparing' : 'Compare')} “${trunc(j.stitle, 44)}”`;
+function dur(ms) { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`; }
+const elapsed = j => j.started ? dur((j.finished ? Date.parse(j.finished) : Date.now()) - Date.parse(j.started)) : '';
+function jobDyn(j) {
+  if (j.status === 'running') return [j.step, j.sub, j.chars ? `${j.chars.toLocaleString()} characters received` : '', elapsed(j)].filter(Boolean).join(' · ');
+  if (j.status === 'waiting') return `${j.error || 'Busy.'} Trying again ${j.retryAt > Date.now() ? 'in ' + dur(j.retryAt - Date.now()) : 'now'} (attempt ${j.attempts + 1} of 4).`;
+  if (j.status === 'queued') { const b = blockedBy(j); return Q.paused ? 'Queue paused.' : b ? `Waits for “${trunc(b.stitle, 30)}” to finish.` : j.eng === 'claude' && aiState !== 'ready' ? 'Waiting for Claude.' : j.phase === 'align' || j.cp ? 'Will resume where it stopped.' : 'Waiting for a free slot.'; }
+  if (j.status === 'done') return `Done in ${elapsed(j)}${j.note ? `; ${j.note}` : ''}.${j.usage && (j.usage.input || j.usage.output) ? ` ${(j.usage.input + j.usage.output).toLocaleString()} tokens.` : ''}`;
+  if (j.status === 'cancelled') return `Stopped ${fmtWhen(j.finished)}.${j.cp || j.phase ? ' Retry resumes where it stopped.' : ''}`;
+  return fmtWhen(j.finished);
+}
+function storyJobText(sid) {
+  if (!P || P.sample) return '';
+  const j = pendingJob(P.id, sid);
+  if (j) return j.status === 'running' ? `${jobTitle(j, true)}: ${j.step || 'starting…'}` : j.status === 'waiting' ? `Waiting to retry: ${j.error || ''}` : `Queued: ${j.kind === 'analyse' ? 'analysis' : 'comparison'} with ${engDesc(j.eng, j.model)}.`;
+  const s = P.stories[sid]; const f = lastFailed(P.id, sid, s && s.analyzedAt);
+  return f ? `Last ${f.kind === 'analyse' ? 'analysis' : 'comparison'} failed: ${f.error}` : '';
+}
+const jbtn = (op, j, label, aria) => `<button class="btn" type="button" data-jact="${op}" data-jid="${esc(j.id)}"${aria ? ` aria-label="${esc(aria)}"` : ''}>${label}</button>`;
+function jobRow(j, lv) {
+  const live = jobLive(j); const i = lv.indexOf(j);
+  const pc = j.prog && j.prog.n ? j.prog.i / j.prog.n : null;
+  const bar = j.status === 'running' ? `<div class="jbar${pc == null || pc === 0 ? ' ind' : ''}" aria-hidden="true"><i style="width:${pc ? Math.max(4, pc * 100) : 30}%"></i></div>` : '';
+  const acts = [
+    live ? jbtn('cancel', j, j.status === 'running' ? 'Stop' : 'Cancel') : '',
+    j.status === 'waiting' ? jbtn('now', j, 'Retry now') : '',
+    j.status === 'failed' || j.status === 'cancelled' ? jbtn('retry', j, 'Retry') : '',
+    i > 0 ? jbtn('up', j, '↑', 'Move up') : '', i >= 0 && i < lv.length - 1 ? jbtn('down', j, '↓', 'Move down') : '',
+    j.status === 'done' && (!P || P.id !== j.pid) ? jbtn('open', j, 'Open project') : '',
+    !live ? jbtn('remove', j, 'Remove') : ''
+  ].join('');
+  return `<li class="jrow ${j.status}"><div class="jt"><b title="${esc(jobTitle(j))}">${esc(jobTitle(j))}</b><span class="jst">${JST[j.status]}</span></div><div class="note">${esc(trunc(j.pname, 40))} · ${esc(engDesc(j.eng, j.modelUsed || j.model))}${j.deep ? ' · deep read' : ''}</div>${bar}<div class="note" data-jdyn="${esc(j.id)}"></div>${j.status === 'failed' && j.error ? `<div class="warn">${esc(j.error)}</div>` : ''}<div class="jacts">${acts}</div></li>`;
+}
+// re-render, then put focus back on the equivalent control
+function keepFocus(fn) {
+  const a = document.activeElement, d = a && a.dataset || {};
+  const key = d.jact ? `[data-jact="${d.jact}"][data-jid="${d.jid}"]` : d.act ? `[data-act="${d.act}"]${d.sid ? `[data-sid="${d.sid}"]` : ''}${d.eng ? `[data-eng="${d.eng}"]` : ''}` : null;
+  fn();
+  if (key && a && !a.isConnected) { const n = document.querySelector(key); if (n) n.focus({ preventScroll: true }); }
+}
+let jobsUiQ = false, jobsUiBig = false, jobsSig = '';
+function scheduleJobsUi(big) {
+  jobsUiBig = jobsUiBig || !!big; if (jobsUiQ) return; jobsUiQ = true;
+  const go = () => { if (!jobsUiQ) return; jobsUiQ = false; const b = jobsUiBig; jobsUiBig = false; renderJobsUi(); if (b && P) { renderHero(); if (ui.tab === 'sources' || ui.tab === 'scores') keepFocus(renderTab); if (!mapReady()) keepFocus(drawMap); } };
+  requestAnimationFrame(go); setTimeout(go, 250);   // rAF pauses in background tabs
+}
+function renderJobsUi() {
+  const live = Q.jobs.filter(jobLive), running = Q.jobs.filter(j => j.status === 'running');
+  const badge = $('#jobsBadge'); badge.hidden = !live.length; badge.textContent = String(live.length); badge.classList.toggle('idle', !running.length);
+  $('#bJobs').setAttribute('aria-label', live.length ? `Jobs: ${running.length} running, ${live.length - running.length} waiting` : 'Jobs');
+  const open = !$('#jobsPanel').hidden;
+  const show = !!live.length && !open;
+  $('#job').hidden = !show; document.body.classList.toggle('has-pill', show);
+  if (show) {
+    const cur = running[0] || live[0];
+    $('#jobL').textContent = running.length ? jobTitle(cur, true) + (running.length > 1 ? ` and ${running.length - 1} more` : '') : Q.paused ? 'Queue paused' : `${live.length} job${live.length === 1 ? '' : 's'} waiting`;
+    $('#jobStop').hidden = !running.length; $('#jobStop').dataset.jid = running.length ? cur.id : '';
+    $('#jobPb').hidden = !running.length;
+  }
+  if (open) {
+    const lv = Q.jobs.filter(x => x.status === 'queued' || x.status === 'waiting');
+    const html = Q.jobs.length ? Q.jobs.map(j => jobRow(j, lv)).join('') : '<li class="jempty">Nothing queued. Analyses you start join this queue, run one after another, and keep going in the background while you work.</li>';
+    if (html !== jobsSig) { jobsSig = html; keepFocus(() => { $('#jpList').innerHTML = html; }); }
+    $('#jpPause').textContent = Q.paused ? 'Resume queue' : 'Pause queue'; $('#jpPause').setAttribute('aria-pressed', String(Q.paused));
+    $('#jpConc').value = String(Q.conc); $('#jpClear').disabled = !Q.jobs.some(j => !jobLive(j));
+    $('#jpNote').textContent = (Q.db ? 'The queue is kept in this browser: close or reload the page and it resumes from the last finished step.' : 'This queue lasts only while the page is open.') + (Q.leader ? '' : ' Another tab is running it.');
+  }
+  updJobDyn();
+}
+function updJobDyn() {
+  for (const n of $$('[data-jdyn]')) { const j = jobById(n.dataset.jdyn); if (j) n.textContent = jobDyn(j); }
+  for (const n of $$('[data-jl]')) { const t = storyJobText(n.dataset.jl); n.textContent = t; n.hidden = !t; n.classList.toggle('bad', /^Last .* failed/.test(t)); }
+  if (!$('#job').hidden) {
+    const live = Q.jobs.filter(jobLive), running = live.filter(j => j.status === 'running'), cur = running[0];
+    const more = live.length - running.length;
+    $('#jobS').textContent = [cur ? [cur.step, cur.sub].filter(Boolean).join(' · ') : (live[0] ? jobDyn(live[0]) : ''), more ? `${more} more queued` : ''].filter(Boolean).join(' · ');
+  }
+}
+setInterval(() => { if (Q.jobs.some(j => j.status === 'running' || j.status === 'waiting')) updJobDyn(); }, 1000);
+function openJobs(on) {
+  const p = $('#jobsPanel'); if (p.hidden === !on) return;
+  p.hidden = !on; $('#bJobs').setAttribute('aria-expanded', String(on)); jobsSig = '';
+  renderJobsUi(); (on ? $('#jpClose') : $('#bJobs')).focus();
 }
 
 /* ================= toast & tooltip ================= */
 let toastT = null;
-function toast(msg, err) { const t = $('#toast'); if (job) return; t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, err ? 6500 : 2800); }
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, err ? 6500 : 2800); }
 function tipFor(k) {
   const [t, a, b] = k.split('|'); const o = orig();
-  if (t === 'c') { const i = o.an.events.findIndex(e => e.id === a); const e = o.an.events[i]; return `<b>${i + 1}. ${esc(e.title)}</b><span class="m">${e.weight} · ${esc(e.fn)} · ${Math.round(e.pos)}%</span><br>${esc(trunc(e.summary, 160))}`; }
+  if (t === 'c') { const i = o.an.events.findIndex(e => e.id === a); const e = o.an.events[i]; return `<b>${i + 1}. ${esc(e.title)}</b><span class="m">${WLBL[e.weight] || e.weight} · ${esc(e.fn)} · ${Math.round(e.pos)}%</span><br>${esc(trunc(e.summary, 160))}`; }
   const f = P.stories[a]; const e = f.an.events.find(x => x.id === b); const bt = f.al && !f.al.stale ? f.al.beats[e.id] : null;
   const oe = bt && bt.o ? o.an.events.find(x => x.id === bt.o) : null;
   return `<b>${esc(e.title)}</b><span class="m">${esc(trunc(f.title, 40))} · ${Math.round(e.pos)}%</span><br>${oe ? `${REL[bt.rel].verb} canon ${canonNum(oe.id)}: ${esc(oe.title)}` : bt ? 'New in fic' : 'Not compared yet'}${bt && bt.note ? `<br><span class="m">${esc(trunc(bt.note, 140))}</span>` : ''}`;
@@ -1696,12 +2576,40 @@ async function loadOtherList() {
   box.innerHTML = list.length ? list.map((x, i) => `<label><input type="radio" name="dsOther" value="${i}"><span><b>${esc(x.title)}</b><br><span class="note">${esc(x.pname)}${x.author ? ' · ' + esc(x.author) : ''}${x.analysed ? '' : ' · not analysed'}</span></span><button class="btn sm pri" type="button" data-copy="${i}" style="margin-left:auto">Add</button></label>`).join('') : '<p class="note">No fanfics in your other projects yet.</p>';
   box._list = list;
 }
+/* ---------- engine pickers ---------- */
+function fillEngSel(sel, cur) {
+  sel.innerHTML = Object.keys(ENG).map(e => { const st = engState(e); return `<option value="${e}"${engUsable(e) ? '' : ' disabled'}>${esc(ENG[e].name)}${st.ok ? '' : ` (${esc(st.why || 'unavailable')})`}</option>`; }).join('');
+  sel.value = engUsable(cur) ? cur : 'quick';
+}
+async function fillModelSel(sel, eng, cur) {
+  if (!isSrvEng(eng)) { sel.innerHTML = `<option value="">${eng === 'claude' ? 'Chosen by claude.ai' : 'No model needed'}</option>`; sel.disabled = true; return; }
+  sel.disabled = false; sel.dataset.eng = eng;
+  const paint = list => {
+    const def = srvDefModel(eng); const want = sel.dataset.eng === eng ? (sel.value || cur || '') : cur || '';
+    const ids = list.map(m => m.id).filter(id => !sameModel(id, def));
+    if (want && !ids.includes(want) && !sameModel(want, def)) ids.unshift(want);
+    sel.innerHTML = `<option value="">Default${def ? `: ${esc(def)}` : ''}</option>` + ids.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
+    sel.value = ids.includes(want) ? want : '';
+  };
+  paint(SRV.models[eng] || []);
+  const list = await modelList(eng);
+  if (sel.dataset.eng === eng) paint(list);
+}
+function engNoteText(eng) {
+  const o = (SRV.cfg && SRV.cfg.ollama) || {};
+  const local = /^(https?:\/\/)?(localhost|127\.|\[?::1)/i.test(o.host || 'localhost');
+  return {
+    claude: 'Claude reads for story function and motive, on your own Claude account. Long texts are read in parts.',
+    api: 'The Claude API reads for story function and motive. The local server sends the text with the key from your .env file. Long texts are read in parts.',
+    ollama: `A model in Ollama ${local ? 'on this computer' : `at ${o.host}`} reads the text${local ? ', so it never leaves your machine' : ''}. Local models are slower and less exact than Claude; long texts are read in parts sized to the model's context (${Number(o.numCtx || 16384).toLocaleString()} tokens).${o.ready === false ? ' Ollama is not reachable right now: jobs will wait and retry.' : ''}`,
+    quick: 'Quick analysis finds events and names by keywords, without a model. Treat its matches as a starting point.'
+  }[eng] || '';
+}
 function updEngineUi() {
-  const c = $('#dsEngC'); const ready = aiState === 'ready';
-  c.disabled = !ready; $('#dsEngCl').textContent = ready ? 'Claude' : aiState === 'checking' ? 'Claude (checking…)' : 'Claude (not available here)';
-  if (!ready && c.checked) $('#dsEngQ').checked = true;
-  $('#dsDeep').disabled = !ready;
-  $('#dsEngNote').textContent = ready ? 'Claude reads for story function and motive. Long texts are read in parts.' : 'Quick analysis finds events and names by keywords; treat its matches as a starting point.';
+  const sel = $('#dsEngSel'); if (!sel.options.length) return;
+  const cur = sel.value; fillEngSel(sel, cur);
+  $('#dsDeep').disabled = sel.value === 'quick';
+  $('#dsEngNote').innerHTML = `${esc(engNoteText(sel.value))} <button class="linkbtn" type="button" data-act="engines">Engine settings</button>`;
 }
 function openStoryDlg(mode, sid) {
   ui.dlg = { mode, sid };
@@ -1713,12 +2621,12 @@ function openStoryDlg(mode, sid) {
   $('#dsName').value = ''; $('#dsStoryTitle').value = s ? s.title : ''; $('#dsAuthor').value = s ? s.author : ''; $('#dsText').value = s ? s.text : '';
   $('#dsGo').textContent = mode === 'edit' ? 'Save and re-analyse' : mode === 'newproject' ? 'Create and analyse' : 'Add and analyse';
   $('#dsSave').textContent = mode === 'edit' ? 'Save' : mode === 'newproject' ? 'Create without analysing' : 'Add without analysing';
-  (aiState === 'ready' ? $('#dsEngC') : $('#dsEngQ')).checked = true; $('#dsDeep').checked = false;
+  const de = defEng(); fillEngSel($('#dsEngSel'), de); fillModelSel($('#dsModel'), $('#dsEngSel').value, defModel($('#dsEngSel').value)); $('#dsDeep').checked = false;
   updEngineUi(); updWc(); setDsTab('paste');
   $('#dlgStory').showModal();
   (mode === 'newproject' ? $('#dsName') : $('#dsStoryTitle')).focus();
 }
-const updWc = () => { const n = wordCount($('#dsText').value); $('#dsWc').textContent = `${n.toLocaleString()} words${n > 25000 ? ' · long texts are read by Claude in parts' : ''}`; };
+const updWc = () => { const n = wordCount($('#dsText').value); $('#dsWc').textContent = `${n.toLocaleString()} words${n > 25000 ? ' · long texts are read in parts' : ''}`; };
 async function readFile(file) {
   const t = await file.text();
   if (/\.html?$/i.test(file.name) || /^\s*<(!doctype|html)/i.test(t)) {
@@ -1738,13 +2646,13 @@ async function submitStory(analyseNow) {
   const d = ui.dlg; const title = $('#dsStoryTitle').value.trim(); const text = $('#dsText').value; const author = $('#dsAuthor').value.trim();
   if (!title) { $('#dsStoryTitle').focus(); toast('Give it a title.', true); return; }
   if (analyseNow && !text.trim()) { $('#dsText').focus(); toast('Paste or load the text to analyse.', true); return; }
-  if (job && analyseNow) { toast('Wait for the current analysis to finish.', true); return; }
-  const eng = $('#dsEngC').checked ? 'claude' : 'quick'; const deep = $('#dsDeep').checked;
+  const eng = $('#dsEngSel').value || 'quick', model = isSrvEng(eng) ? $('#dsModel').value : '', deep = eng !== 'quick' && $('#dsDeep').checked;
+  if (analyseNow && eng !== 'quick') { lsSet('cbm:engine', eng); if (isSrvEng(eng)) lsSet('cbm:model:' + eng, model); }
   $('#dlgStory').close();
   let sid;
   if (d.mode === 'newproject') {
-    if (job) { toast('Wait for the current analysis to finish.', true); return; }
     sid = 's' + rid();
+    await flushSave();
     P = { id: 'p' + rid(), name: $('#dsName').value.trim() || `${title}: fanfic comparison`, created: nowIso(), updated: nowIso(), originalId: sid, ficIds: [], hidden: [], stories: { [sid]: { id: sid, role: 'original', title, author, text, engine: null, analyzedAt: null, an: null, al: null } } };
     ui.undo = []; ui.sel = null; ui.fic = null; lsSet('cbm:last', P.id); queueSave(); render();
   } else if (d.mode === 'addfic') {
@@ -1755,7 +2663,7 @@ async function submitStory(analyseNow) {
     sid = d.sid; const s = P.stories[sid];
     mutate(p => { const changed = s.text !== text; s.title = title; s.author = author; s.text = text; if (changed) s.textEdited = nowIso(); });
   }
-  if (analyseNow) analyse(sid, eng, deep);
+  if (analyseNow) enqueue('analyse', sid, { eng, model, deep });
 }
 async function copyFromOther(i) {
   const list = $('#dsOtherList')._list || []; const x = list[i]; if (!x) return;
@@ -1766,7 +2674,7 @@ async function copyFromOther(i) {
   ui.fic = sid;
   toast(`Added “${copy.title}”.`);
   const o = orig();
-  if (copy.an && o && o.an) realign([sid], aiState === 'ready' && copy.engine !== 'quick' ? 'claude' : 'quick');
+  if (copy.an && o && o.an) enqueue('compare', sid, { eng: copy.engine === 'quick' ? 'quick' : defEng() });
 }
 function openBeatDlg(sid, eid, pos) {
   const s = P.stories[sid]; if (!s || !s.an) return;
@@ -1822,15 +2730,151 @@ async function deleteBeat() {
   ui.sel = null; render(); toast('Beat deleted. Undo is above the map.');
 }
 
+/* ---------- run options ---------- */
+function openRunDlg(kind, sid) {
+  const s = P.stories[sid]; if (!s) return;
+  ui.run = { kind, sid };
+  $('#drTitle').textContent = `${kind === 'analyse' ? 'Analyse' : 'Compare'} “${trunc(s.title, 40)}”`;
+  $('#drLede').textContent = kind === 'analyse'
+    ? (s.role === 'original' ? 'Maps the original\'s beats, characters and motives. Every analysed fanfic is then compared with it again.' : 'Maps this fanfic\'s beats, characters and motives, then compares them with the original.')
+    : 'Matches this fanfic\'s beats and characters with the original again, keeping both analyses as they are.';
+  $('#drDeepRow').hidden = kind !== 'analyse';
+  const de = defEng(); fillEngSel($('#drEng'), de); fillModelSel($('#drModel'), $('#drEng').value, defModel($('#drEng').value));
+  $('#drDeep').checked = false; $('#drRemember').checked = true; updRunUi();
+  $('#dlgRun').showModal();
+}
+function updRunUi() { const e = $('#drEng').value; $('#drDeep').disabled = e === 'quick'; $('#drNote').textContent = engNoteText(e); $('#drGo').textContent = e === 'quick' ? 'Run now' : 'Add to queue'; }
+function runFromDlg() {
+  const r = ui.run; if (!r) return;
+  const eng = $('#drEng').value, model = isSrvEng(eng) ? $('#drModel').value : '', deep = r.kind === 'analyse' && eng !== 'quick' && $('#drDeep').checked;
+  if ($('#drRemember').checked && eng !== 'quick') { lsSet('cbm:engine', eng); if (isSrvEng(eng)) lsSet('cbm:model:' + eng, model); }
+  $('#dlgRun').close();
+  enqueue(r.kind, r.sid, { eng, model, deep }).then(() => { if (ui.tab === 'sources') renderTab(); });
+}
+
+/* ---------- engine settings (written to .env by the local server) ---------- */
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+async function openEngDlg() {
+  $('#engMsg').textContent = '';
+  for (const d of $$('dialog[open]')) if (d.id !== 'dlgEng') d.close();
+  renderEngBody(); $('#dlgEng').showModal();
+  if (!window.claude && /^https?:$/.test(location.protocol)) {
+    const was = SRV.on; $('#engMsg').textContent = 'Checking engines…';
+    await probeServer(true);
+    if (!$('#dlgEng').open) return;
+    if (was !== SRV.on) renderEngBody(); else updEngStatus();
+    $('#engMsg').textContent = ''; render();
+    if (SRV.on) modelList('api').then(updEngLists);
+  }
+}
+const stLine = (ok, txt) => `<span class="dot ${ok === true ? 'ok' : ok === false ? 'bad' : ''}"></span><span>${txt}</span>`;
+function renderEngBody() {
+  const c = SRV.cfg || {}, a = c.anthropic || {}, o = c.ollama || {};
+  const claudeSec = `<fieldset class="eng"><legend>Claude on claude.ai</legend><div class="estat">${stLine(aiState === 'ready' ? true : null, aiState === 'ready' ? 'Available: analyses run on your own Claude account.' : aiState === 'checking' ? 'Checking…' : 'Only when this page is open as an artifact on claude.ai.')}</div></fieldset>`;
+  if (!SRV.on) {
+    $('#engSave').hidden = true;
+    $('#engBody').innerHTML = claudeSec + `<fieldset class="eng"><legend>Claude API and Ollama</legend>
+      <p>These run through a small local server that keeps your API key in a <code>.env</code> file, out of the browser.</p>
+      <ol style="margin:0;padding-left:20px"><li>In the project folder run <code>npm install</code>, then <code>npm start</code>.</li><li>Open <code>http://localhost:8787</code>.</li><li>Set your Claude API key or Ollama model here, or in <code>.env</code> (start from <code>.env.example</code>).</li></ol>
+      <p class="note">For the Claude API you can skip the key: run <code>ant auth login</code> once, then start the server. For Ollama, install it from ollama.com and pull a model first, for example <code>ollama pull llama3.1</code>.</p>
+      ${window.claude ? '' : '<p><button class="btn sm" type="button" id="engRetry">Check again</button></p>'}</fieldset>`;
+    return;
+  }
+  $('#engSave').hidden = false;
+  $('#engBody').innerHTML = claudeSec + `
+  <fieldset class="eng"><legend>Claude API</legend>
+    <div class="estat" id="esApi"></div>
+    <label class="f">API key <span class="h">${a.keySet ? `a key ending ${esc(a.keyHint || '')} is saved; leave blank to keep it` : 'from console.anthropic.com; or leave blank and sign in with ant auth login'}</span><input type="password" id="eaKey" autocomplete="new-password" spellcheck="false" placeholder="${a.keySet ? 'Keep the saved key' : 'sk-ant-…'}"></label>
+    ${a.keySet ? '<label class="chk"><input type="checkbox" id="eaClear"> Remove the saved key</label>' : ''}
+    <div class="frow"><label class="f">Model<input type="text" id="eaModel" list="eaModels" value="${esc(a.model || '')}" spellcheck="false" autocomplete="off"><datalist id="eaModels"></datalist></label>
+    <label class="f">Effort <span class="h">deep reads go one step higher</span><select id="eaEffort">${EFFORTS.map(x => `<option value="${x}"${x === (a.effort || 'high') ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>
+    <div><button class="btn sm" type="button" data-etest="anthropic">Test</button> <span class="note" id="etAnthropic" role="status"></span></div>
+  </fieldset>
+  <fieldset class="eng"><legend>Ollama</legend>
+    <div class="estat" id="esOll"></div>
+    <div class="frow"><label class="f">Host<input type="url" id="eoHost" value="${esc(o.host || '')}" spellcheck="false" autocomplete="off"></label>
+    <label class="f">Model<input type="text" id="eoModel" list="eoModels" value="${esc(o.model || '')}" spellcheck="false" autocomplete="off" placeholder="e.g. llama3.1"><datalist id="eoModels"></datalist></label></div>
+    <div class="frow"><label class="f">Context size <span class="h">num_ctx, in tokens; 16384 or more suits long stories</span><input type="number" id="eoCtx" min="2048" max="1048576" step="1024" value="${esc(o.numCtx || 16384)}"></label>
+    <label class="f">Requests at once <span class="h">1 unless Ollama runs several in parallel</span><input type="number" id="eoConc" min="1" max="8" value="${esc(o.concurrency || 1)}"></label></div>
+    <label class="f">API key <span class="h">optional: only for a remote Ollama behind a proxy that asks for one</span><input type="password" id="eoKey" autocomplete="new-password" spellcheck="false" placeholder="${o.keySet ? 'Keep the saved key' : 'Not needed for a local Ollama'}"></label>
+    ${o.keySet ? '<label class="chk"><input type="checkbox" id="eoClear"> Remove the saved key</label>' : ''}
+    <div><button class="btn sm" type="button" data-etest="ollama">Test</button> <span class="note" id="etOllama" role="status"></span></div>
+  </fieldset>
+  <p class="note" id="engFile"></p>`;
+  updEngStatus(); updEngLists();
+}
+function updEngLists() {
+  const dl = (id, list) => { const n = $('#' + id); if (n) n.innerHTML = list.map(m => `<option value="${esc(m.id)}">${esc(m.name !== m.id ? m.name : '')}</option>`).join(''); };
+  dl('eaModels', SRV.models.api || []); dl('eoModels', SRV.models.ollama || []);
+}
+function updEngStatus() {
+  const c = SRV.cfg || {}, a = c.anthropic || {}, o = c.ollama || {}, ef = c.envFile || {};
+  if ($('#esApi')) $('#esApi').innerHTML = stLine(a.ready, a.ready === true ? `Ready${a.keySet ? '' : ', signed in without a key'}.` : a.ready === false ? `Not working: ${esc(a.error || 'unknown error')}` : a.keySet ? `A key ending ${esc(a.keyHint || '')} is saved; not tested yet.` : 'No key saved.');
+  if ($('#esOll')) {
+    const names = (SRV.models.ollama || []).map(m => m.id);
+    const missing = o.ready === true && o.model && !names.some(n => sameModel(n, o.model));
+    $('#esOll').innerHTML = stLine(o.ready === true && !missing ? true : o.ready === false || missing ? false : null, o.ready === true ? `Running${o.version ? ` (version ${esc(o.version)})` : ''} with ${names.length} model${names.length === 1 ? '' : 's'} installed.${missing ? ` “${esc(o.model)}” is not one of them: run <code>ollama pull ${esc(o.model)}</code>.` : ''}${!o.model ? ' Choose a model.' : ''}` : o.ready === false ? `Not reachable at ${esc(o.host || '')}: ${esc(o.error || 'no answer')}` : 'Not checked yet.');
+  }
+  const f = $('#engFile'); if (!f) return;
+  const ov = (c.overridden || []).filter(Boolean);
+  f.innerHTML = `Settings are saved to <code>${esc(ef.path || '.env')}</code>${ef.exists ? '' : ' (created on first save)'}.${ef.writable === false ? ' <span class="warn">The server cannot write that file; edit it by hand.</span>' : ''}${ov.length ? ` <span class="warn">Set in the server's shell, which wins over .env until the server restarts without it: ${ov.map(esc).join(', ')}.</span>` : ''}`;
+}
+function engChanges() {
+  const c = SRV.cfg || {}, a = c.anthropic || {}, o = c.ollama || {}; const A1 = {}, O1 = {};
+  const v = id => ($('#' + id) ? $('#' + id).value.trim() : '');
+  if (v('eaKey')) A1.apiKey = v('eaKey'); else if ($('#eaClear') && $('#eaClear').checked) A1.clearKey = true;
+  if (v('eaModel') && v('eaModel') !== (a.model || '')) A1.model = v('eaModel');
+  if ($('#eaEffort') && $('#eaEffort').value !== (a.effort || 'high')) A1.effort = $('#eaEffort').value;
+  if (v('eoHost') && v('eoHost') !== (o.host || '')) O1.host = v('eoHost');
+  if (v('eoModel') !== (o.model || '')) O1.model = v('eoModel');
+  const ctx = Number(v('eoCtx')); if (ctx && ctx !== Number(o.numCtx)) O1.numCtx = ctx;
+  const cc = Number(v('eoConc')); if (cc && cc !== Number(o.concurrency)) O1.concurrency = cc;
+  if (v('eoKey')) O1.apiKey = v('eoKey'); else if ($('#eoClear') && $('#eoClear').checked) O1.clearKey = true;
+  const body = {}; if (Object.keys(A1).length) body.anthropic = A1; if (Object.keys(O1).length) body.ollama = O1;
+  return Object.keys(body).length ? body : null;
+}
+async function saveEngines(quiet) {
+  const body = engChanges();
+  if (!body) { if (!quiet) $('#engMsg').textContent = 'Nothing has changed.'; return true; }
+  $('#engMsg').textContent = 'Saving…'; $('#engSave').disabled = true;
+  try {
+    const r = await srvFetch('/api/settings', { method: 'POST', body: JSON.stringify(body) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || j.app !== 'canon-beat-mapper') { $('#engMsg').textContent = 'Not saved: ' + ((j && j.error && j.error.message) || `the server answered ${r.status}`); return false; }
+    SRV.cfg = j;
+    for (const id of ['eaKey', 'eoKey']) if ($('#' + id)) $('#' + id).value = '';
+    const keyChange = (body.anthropic && (body.anthropic.apiKey || body.anthropic.clearKey)) || (body.ollama && (body.ollama.apiKey || body.ollama.clearKey));
+    if (keyChange) renderEngBody(); else updEngStatus();
+    $('#engMsg').textContent = 'Saved to .env. Checking…';
+    await probeServer(true); updEngStatus(); modelList('api').then(updEngLists);
+    $('#engMsg').textContent = 'Saved to .env.'; render();
+    return true;
+  } catch (e) { $('#engMsg').textContent = 'Not saved: the local server did not answer.'; return false; }
+  finally { $('#engSave').disabled = false; }
+}
+async function testEngine(provider) {
+  const out = $(provider === 'anthropic' ? '#etAnthropic' : '#etOllama');
+  if (engChanges() && !(await saveEngines(true))) return;
+  out.textContent = 'Testing…';
+  try {
+    const r = await srvFetch('/api/test', { method: 'POST', body: JSON.stringify({ provider }) });
+    const j = await r.json().catch(() => null);
+    out.textContent = j ? (j.ok ? '✓ ' : '✗ ') + (j.message || (j.error && j.error.message) || '') : `The server answered ${r.status}.`;
+    if (j && Array.isArray(j.models) && j.models.length) SRV.models[provider === 'anthropic' ? 'api' : 'ollama'] = j.models.map(m => typeof m === 'string' ? { id: m, name: m } : { id: String(m.id || m.name), name: String(m.name || m.id) });
+    await probeServer(false); updEngStatus(); updEngLists(); render();
+  } catch (e) { out.textContent = '✗ The local server did not answer.'; }
+}
+
 /* ================= project actions ================= */
 async function openProject(id) {
-  if (job) { toast('Stop the running analysis before switching projects.', true); renderProjSel(); return; }
+  await flushSave();
   if (id === 'example') { P = makeSample(); }
   else {
     setStatus('connecting', 'Loading project…');
-    let p = null; try { p = await loadProject(id); } catch (e) { }
+    // under the project's lock, so a job result cannot land between reading it and opening it
+    let p = null; try { p = await lockProject(id, async () => { const r = await loadProject(id); if (r) { P = r; setBase({ ...canon(r), rev: r.rev || 0 }); } return r; }); } catch (e) { }
     if (!p) { toast('Could not load that project.', true); renderProjSel(); setStatus('saved'); return; }
-    P = p; lsSet('cbm:last', id); setStatus('saved');
+    lsSet('cbm:last', id); setStatus('saved');
   }
   ui.undo = []; ui.sel = null; ui.fic = null; renderProjSel(); render();
 }
@@ -1839,7 +2883,8 @@ async function deleteProject() {
   const ok = await confirmBox('Delete this project?', `“${P.name}” and every text in it will be removed from ${store.kind === 'account' ? 'your account' : 'this browser'}. Save a project file first if you may want it back.`, 'Delete project');
   if (!ok) return;
   const id = P.id;
-  try { clearTimeout(saveTimer); await saveChain; await removeProject(id); } catch (e) { toast('Could not delete it.', true); return; }
+  jobCmd('cancelwhere', null, { pid: id });
+  try { clearTimeout(saveTimer); pendingSave = null; await saveChain; await removeProject(id); } catch (e) { toast('Could not delete it.', true); return; }
   projList = projList.filter(p => p.id !== id);
   toast('Project deleted.');
   if (projList[0]) openProject(projList[0].id); else { P = makeSample(); ui.undo = []; ui.sel = null; renderProjSel(); render(); }
@@ -1848,7 +2893,7 @@ async function importProject(file) {
   let data; try { data = JSON.parse(await file.text()); } catch (e) { toast('That file is not a project file.', true); return; }
   const raw = data && data.project;
   if (!raw || data.format !== 'canon-beat-mapper' || !raw.stories || !raw.originalId) { toast('That file is not a Canon Beat Mapper project.', true); return; }
-  if (job) { toast('Wait for the current analysis to finish.', true); return; }
+  await flushSave();
   const p = hydrate(raw);
   if (!p.id || p.id === 'example' || projList.some(x => x.id === p.id)) { p.id = 'p' + rid(); p.name = p.name + ' (imported)'; }
   p.sample = false; p.updated = nowIso();
@@ -1857,11 +2902,20 @@ async function importProject(file) {
 
 /* ================= exports ================= */
 function baseName() { return slug(P.name); }
+const MIME = { png: 'image/png', svg: 'image/svg+xml', html: 'text/html', md: 'text/markdown', csv: 'text/csv', json: 'application/json' };
+// a normal browser tab (local server or file://) can download directly; the claude.ai frame cannot
+function plainDownload(filename, data) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: (MIME[filename.split('.').pop()] || 'text/plain') + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; a.hidden = true; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 async function saveFile(filename, data, kind) {
   if (DL) {
     try { await DL.save({ filename, data }); toast('Saved ' + filename); return; }
     catch (e) { if (e && e.code === 'declined') { toast('Download cancelled.'); return; } if (e && e.code === 'rate_limited') { toast('Another download is waiting. Try again in a moment.', true); return; } }
   }
+  if (!window.claude) { try { plainDownload(filename, data); toast('Saved ' + filename); return; } catch (e) { } }
   showOut(filename, data, kind);
 }
 function showOut(filename, data, kind) {
@@ -1878,8 +2932,9 @@ function exportSvg() { const { svg, W, H } = mapSVG(true, 1280); return { svg, W
 async function svgToPng(svg, w, h) {
   const img = new Image();
   await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
-  const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2;
-  const g = c.getContext('2d'); g.scale(2, 2); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+  const k = Math.max(.25, Math.min(2, 16000 / w, Math.sqrt(1.2e8 / (w * h))));   // keep zoomed-in maps within canvas limits
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
@@ -1923,7 +2978,7 @@ function buildMd() {
     for (const a of f.al.chars) { const oc = a.o ? o.an.chars.find(c => c.id === a.o) : null, fc = a.f ? f.an.chars.find(c => c.id === a.f) : null; L.push(`- ${oc ? oc.name : '(new)'}${fc && (!oc || fc.name !== oc.name) ? ` → ${fc.name}` : ''}: ${CST[a.status][1]}${a.o && a.f ? ` (motives ${pct(a.motiveSim)}, traits ${pct(a.traitSim)})` : ''}${a.note ? '. ' + a.note : ''}`); }
     L.push('', `Themes kept: ${f.al.themes.shared.join(', ') || 'none'}. Dropped: ${f.al.themes.dropped.join(', ') || 'none'}. Added: ${f.al.themes.added.join(', ') || 'none'}.`);
   }
-  L.push('', '## Method', '', 'Similarity = 40% beats kept (same 1, altered 0.6, inverted 0.3, major beats double) + 10% order preserved + 20% motivation match + 15% character match + 15% (1 − share of invented beats).');
+  L.push('', '## Method', '', 'Similarity = 40% beats kept (same 1, altered 0.6, inverted 0.3; major beats count double, small details half) + 10% order preserved + 20% motivation match + 15% character match + 15% (1 − share of invented beats).');
   return L.join('\n');
 }
 function buildHtml() {
@@ -1963,30 +3018,77 @@ async function doExport(kind) {
 /* ================= events ================= */
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('button,[data-k],[data-lane],[data-tile]'); if (!t) return;
-  if (t.dataset.k) { const [k, a, b] = t.dataset.k.split('|'); ui.sel = k === 'c' ? { t: 'c', id: a } : { t: 'f', fid: a, id: b }; if (k === 'f') ui.fic = a; $('#tip').hidden = true; drawMap(); renderDetail(); return; }
+  if (t.dataset.k) { const [k, a, b] = t.dataset.k.split('|'); ui.sel = k === 'c' ? { t: 'c', id: a } : { t: 'f', fid: a, id: b }; if (k === 'f') ui.fic = a; $('#tip').hidden = true; drawMap(); renderDetail(); revealSel(); return; }
   if (t.dataset.lane) { ui.fic = t.dataset.lane; render(); return; }
   if (t.dataset.tile) { ui.fic = t.dataset.tile; ui.tab = 'scores'; render(); $('#tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (t.dataset.goto) { const [, a, b] = t.dataset.goto.split('|'); ui.sel = { t: 'f', fid: a, id: b }; ui.fic = a; drawMap(); renderDetail(); return; }
+  if (t.dataset.goto) { const [, a, b] = t.dataset.goto.split('|'); ui.sel = { t: 'f', fid: a, id: b }; ui.fic = a; drawMap(); renderDetail(); revealSel(); return; }
   if (t.dataset.laneToggle) { const id = t.dataset.laneToggle; mutate(p => { p.hidden = p.hidden || []; p.hidden = p.hidden.includes(id) ? p.hidden.filter(x => x !== id) : [...p.hidden, id]; }, { undo: false }); return; }
   if (t.dataset.tab && t.closest('#tabs')) { ui.tab = t.dataset.tab; try { history.replaceState(null, '', '#' + ui.tab); } catch (e) { } renderTab(); return; }
   if (t.dataset.fic) { ui.fic = t.dataset.fic; render(); return; }
   if (t.dataset.dt) { setDsTab(t.dataset.dt); return; }
   if (t.dataset.copy) { ev.preventDefault(); copyFromOther(Number(t.dataset.copy)); return; }
   if (t.dataset.x) { doExport(t.dataset.x); return; }
+  if (t.dataset.jact) { const id = t.dataset.jid; if (t.dataset.jact === 'open') { const j = jobById(id); if (j) { openJobs(false); openProject(j.pid); } } else jobCmd(t.dataset.jact, id); return; }
+  if (t.dataset.etest) { testEngine(t.dataset.etest); return; }
+  if (t.id === 'engRetry') { t.disabled = true; t.textContent = 'Checking…'; await probeServer(true); renderEngBody(); render(); return; }
   const act = t.dataset.act; if (!act) return;
   const sid = t.dataset.sid;
   if (act === 'addfic') { if (!orig()) return; openStoryDlg('addfic'); }
-  else if (act === 'analyse') analyse(sid, t.dataset.eng);
-  else if (act === 'realign') realign([sid], P.stories[sid] && P.stories[sid].engine === 'quick' ? 'quick' : 'claude');
-  else if (act === 'realignall') realign(P.ficIds, (orig() || {}).engine === 'quick' ? 'quick' : 'claude');
+  else if (act === 'analyse') enqueue('analyse', sid, { eng: t.dataset.eng || defEng() });
+  else if (act === 'runopts') openRunDlg(t.dataset.kind || 'analyse', sid);
+  else if (act === 'realign') enqueue('compare', sid);
+  else if (act === 'realignall' || act === 'queueall') {
+    const o = orig();
+    const list = act === 'realignall' ? fics().filter(f => f.an) : [o, ...fics()].filter(x => x && !x.an && x.text.trim() && (P.sample || !pendingJob(P.id, x.id)));
+    let n = 0; for (const x of list) if (await enqueue(act === 'realignall' ? 'compare' : 'analyse', x.id, { quiet: true })) n++;
+    if (n) toast(`${n} ${act === 'realignall' ? 'comparison' : 'analysis'}${n === 1 ? '' : act === 'realignall' ? 's' : 'es'} queued with ${engDesc(defEng(), defModel(defEng()))}.`);
+  }
+  else if (act === 'engines') openEngDlg();
+  else if (act === 'jobs') openJobs(true);
   else if (act === 'edittext') openStoryDlg('edit', sid);
-  else if (act === 'removefic') { const f = P.stories[sid]; if (await confirmBox('Remove this fanfic?', `“${f.title}” and its analysis will be removed from this project. You can undo straight after.`, 'Remove')) { mutate(p => { p.ficIds = p.ficIds.filter(x => x !== sid); delete p.stories[sid]; }); toast('Removed. Undo is above the map.'); } }
+  else if (act === 'removefic') { const f = P.stories[sid]; if (await confirmBox('Remove this fanfic?', `“${f.title}” and its analysis will be removed from this project. You can undo straight after.`, 'Remove')) { if (!P.sample) jobCmd('cancelwhere', null, { pid: P.id, sid }); mutate(p => { p.ficIds = p.ficIds.filter(x => x !== sid); delete p.stories[sid]; }); toast('Removed. Undo is above the map.'); } }
   else if (act === 'delproject') deleteProject();
   else if (act === 'editbeat') openBeatDlg(sid, t.dataset.eid);
   else if (act === 'addbeat') openBeatDlg(sid, null, t.dataset.pos);
 });
 $('#mapWrap').addEventListener('keydown', ev => { const g = ev.target.closest && ev.target.closest('[data-k]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); setTimeout(() => { const n = $(`#mapWrap [data-k="${CSS.escape(g.dataset.k)}"]`); if (n) n.focus(); }, 0); } });
-$('#mapWrap').addEventListener('pointermove', ev => {
+/* map: Ctrl/⌘ + wheel or pinch to zoom, drag to pan */
+const mapWrap = $('#mapWrap');
+let zAcc = 1, zAx = null, zRaf = 0;
+const zoomBy = (f, x) => { zAcc *= f; zAx = x; if (!zRaf) zRaf = requestAnimationFrame(() => { zRaf = 0; const k = zAcc; zAcc = 1; zoomTo(ui.zoom * k, zAx); }); };
+mapWrap.addEventListener('wheel', ev => {
+  if (!(ev.ctrlKey || ev.metaKey) || !mapReady()) return;
+  ev.preventDefault();
+  const dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaMode === 2 ? ev.deltaY * 400 : ev.deltaY;
+  zoomBy(Math.exp(-clamp(dy, -200, 200) * .0025), ev.clientX);
+}, { passive: false });
+mapWrap.addEventListener('scroll', updHeads, { passive: true });
+const touchPts = new Map(); let pinch = null, drag = null, justDragged = false;
+mapWrap.addEventListener('pointerdown', ev => {
+  if (ev.pointerType === 'touch') {
+    touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (touchPts.size === 2 && mapReady()) { const [a, b] = [...touchPts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: ui.zoom }; }
+    return;
+  }
+  if (ev.button !== 0 || mapWrap.scrollWidth <= mapWrap.clientWidth + 2) return;
+  drag = { x: ev.clientX, sl: mapWrap.scrollLeft, id: ev.pointerId, on: false };
+});
+const endPtr = ev => {
+  touchPts.delete(ev.pointerId); if (touchPts.size < 2) pinch = null;
+  if (drag && ev.pointerId === drag.id) { if (drag.on) { justDragged = true; setTimeout(() => { justDragged = false; }, 0); try { mapWrap.releasePointerCapture(ev.pointerId); } catch (e) { } } drag = null; mapWrap.classList.remove('dragging'); }
+};
+mapWrap.addEventListener('pointerup', endPtr); mapWrap.addEventListener('pointercancel', endPtr);
+mapWrap.addEventListener('click', ev => { if (justDragged) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+mapWrap.addEventListener('pointermove', ev => {
+  if (ev.pointerType === 'touch' && touchPts.has(ev.pointerId)) {
+    touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (pinch && touchPts.size === 2) { const [a, b] = [...touchPts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y) || 1; zAcc = 1; zoomBy(pinch.z * d / pinch.d / ui.zoom, (a.x + b.x) / 2); }
+  }
+  if (drag && ev.pointerId === drag.id) {
+    const dx = ev.clientX - drag.x;
+    if (!drag.on && Math.abs(dx) > 5) { drag.on = true; try { mapWrap.setPointerCapture(ev.pointerId); } catch (e) { } mapWrap.classList.add('dragging'); $('#tip').hidden = true; }
+    if (drag.on) { mapWrap.scrollLeft = drag.sl - dx; return; }
+  }
   const g = ev.target.closest && ev.target.closest('[data-k]'); const tip = $('#tip');
   if (!g || ev.pointerType === 'touch') { tip.hidden = true; return; }
   tip.innerHTML = tipFor(g.dataset.k); tip.hidden = false;
@@ -2006,7 +3108,26 @@ $('#bOpen').addEventListener('click', () => $('#openFile').click());
 $('#openFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importProject(f); });
 $('#bSave').addEventListener('click', () => doExport('json'));
 $('#bExport').addEventListener('click', () => $('#dlgExport').showModal());
-$('#jobStop').addEventListener('click', () => job && job.ctl.abort());
+$('#jobStop').addEventListener('click', e => { const id = e.currentTarget.dataset.jid; if (id) jobCmd('cancel', id); });
+$('#jobOpen').addEventListener('click', () => openJobs(true));
+$('#bJobs').addEventListener('click', () => openJobs($('#jobsPanel').hidden));
+$('#jpClose').addEventListener('click', () => openJobs(false));
+$('#jpPause').addEventListener('click', () => jobCmd('pause', null, !Q.paused));
+$('#jpConc').addEventListener('change', e => jobCmd('conc', null, e.target.value));
+$('#jpClear').addEventListener('click', () => jobCmd('clear'));
+$('#jobsPanel').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); openJobs(false); } });
+$('#zIn').addEventListener('click', () => zoomStep(1));
+$('#zOut').addEventListener('click', () => zoomStep(-1));
+$('#zFit').addEventListener('click', () => { zoomTo(1); mapWrap.scrollLeft = 0; });
+$('#zRange').addEventListener('input', e => zoomTo(Math.pow(2, Number(e.target.value))));
+$('#dsEngSel').addEventListener('change', e => { fillModelSel($('#dsModel'), e.target.value, defModel(e.target.value)); updEngineUi(); });
+$('#drEng').addEventListener('change', e => { fillModelSel($('#drModel'), e.target.value, defModel(e.target.value)); updRunUi(); });
+$('#drGo').addEventListener('click', runFromDlg);
+$('#fRun').addEventListener('submit', e => { if (e.submitter && e.submitter.value === 'cancel') return; e.preventDefault(); runFromDlg(); });
+$('#engSave').addEventListener('click', () => saveEngines(false));
+$('#fEng').addEventListener('submit', e => { if (e.submitter && e.submitter.value === 'cancel') return; e.preventDefault(); });
+window.addEventListener('beforeunload', e => { if (!Q.db && Q.jobs.some(jobLive)) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 $('#dsLoad').addEventListener('click', () => $('#dsFile').click());
 $('#dsFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadIntoText(f); });
 $('#dsText').addEventListener('input', updWc);
@@ -2021,12 +3142,21 @@ $('#dbDel').addEventListener('click', deleteBeat);
 $('#dbPos').addEventListener('input', e => $('#dbPosOut').textContent = e.target.value + '%');
 $('#dbMatch').addEventListener('change', e => { $('#dbRel').disabled = !e.target.value; });
 $('#doCopy').addEventListener('click', async () => { const ta = $('#doBody textarea'); if (!ta) return; try { await navigator.clipboard.writeText(ta.value); toast('Copied.'); } catch (e) { ta.select(); toast('Select all and copy.', true); } });
-document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); undo(); } });
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector('dialog[open]');
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && !typing) { e.preventDefault(); undo(); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || !mapReady() || (document.activeElement && document.activeElement.closest('#jobsPanel'))) return;
+  if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
+  else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
+  else if (e.key === '0') { e.preventDefault(); zoomTo(1); mapWrap.scrollLeft = 0; }
+});
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['scores', 'matrix', 'characters', 'analysis', 'sources'].includes(h) && h !== ui.tab) { ui.tab = h; renderTab(); } });
 let lastW = 0;
 const ro = new ResizeObserver(() => { const w = $('#mapWrap').clientWidth; if (P && Math.abs(w - lastW) > 4) { lastW = w; drawMap(); } });
 ro.observe($('#mapWrap'));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (P) drawMap(); });
+let nameW = 0;   // the title box wraps differently when the header layout changes width
+new ResizeObserver(() => { const w = $('#pname').clientWidth; if (w && w !== nameW) { nameW = w; fitName(); } }).observe($('#pname'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitName(); if (P) drawMap(); });
 
 /* ================= boot ================= */
 async function start(hot) {
@@ -2035,15 +3165,19 @@ async function start(hot) {
   P = makeSample(); renderProjSel(); render();
   const cl = window.claude;
   if (cl && cl.use) {
-    cl.use('sample').then(f => { AI = f || null; aiState = f ? 'ready' : 'off'; render(); updEngineUi(); }).catch(() => { aiState = 'off'; render(); });
+    cl.use('sample').then(f => { AI = f || null; aiState = f ? 'ready' : 'off'; render(); updEngineUi(); pump(); }).catch(() => { aiState = 'off'; render(); pump(); });
     cl.use('downloads').then(d => { DL = d || null; }).catch(() => { });
   } else { aiState = 'off'; }
-  await initStore();
-  const list = await listProjects();
-  if (statusState === 'connecting') setStatus(P.sample ? 'sample' : 'saved');
-  const want = (hot && hot.pid) || lsGet('cbm:last');
-  if (P.sample && list.length) await openProject(list.some(p => p.id === want) ? want : list[0].id);
-  else render();
+  // the local server (npm start) offers the Claude API and Ollama
+  probeServer(true).then(on => { if (on) { render(); updEngineUi(); setInterval(() => probeServer(false).then(() => { if (ui.tab === 'sources' && !document.querySelector('dialog[open]')) keepFocus(renderTab); }), 60000); } });
+  try {
+    await initStore();
+    const list = await listProjects();
+    if (statusState === 'connecting') setStatus(P.sample ? 'sample' : 'saved');
+    const want = (hot && hot.pid) || lsGet('cbm:last');
+    if (P.sample && list.length) await openProject(list.some(p => p.id === want) ? want : list[0].id);
+    else render();
+  } finally { await initQueue(); }
   if (cl && cl.hot && cl.hot.snapshot) cl.hot.snapshot(() => ({ pid: P && !P.sample ? P.id : null, tab: ui.tab }));
 }
 const hot = window.claude && window.claude.hot;
