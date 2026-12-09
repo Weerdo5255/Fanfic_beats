@@ -801,10 +801,12 @@ const visFics = () => fics().filter(f => !(P.hidden || []).includes(f.id));
 
 /* ================= storage ================= */
 const CHUNK = 60000;
-// local: projects the account refused to store, kept in this browser instead; wn: writes per project, so a read that overlapped one is not trusted
-const store = { kind: 'memory', col: null, idb: null, sig: {}, local: new Set(), wn: {} };
+// local: projects the account refused to store, kept in this browser instead (listed under the key lk, one per account, shared by its tabs);
+// wn: writes per project, so a read that overlapped one is not trusted
+const store = { kind: 'memory', col: null, idb: null, sig: {}, local: new Set(), wn: {}, lk: 'cbm:local' };
 const kindOf = pid => store.col && store.idb && store.local.has(pid) ? 'browser' : store.kind;   // where a given project is kept
-function setLocal(pid, on) { if (on) store.local.add(pid); else store.local.delete(pid); lsSet('cbm:local', JSON.stringify([...store.local])); }
+function setLocal(pid, on) { try { store.local = new Set(JSON.parse(lsGet(store.lk) || '[]')); } catch (e) { }   // another tab may have changed the list
+  if (on) store.local.add(pid); else store.local.delete(pid); lsSet(store.lk, JSON.stringify([...store.local])); }
 function storyBody(s, withText) {
   const b = { id: s.id, role: s.role, title: s.title, author: s.author || '', engine: s.engine || null, model: s.model || null, analyzedAt: s.analyzedAt || null, textEdited: s.textEdited || null, an: s.an || null, al: s.al || null };
   if (withText) b.text = s.text || '';
@@ -837,6 +839,10 @@ async function saveAccount(p) {
   try {
     for (const [k, body] of Object.entries(docs)) { const h = hashStr(JSON.stringify(body)); if (prev[k] !== h) await store.col.doc(k).set(body); next[k] = h; }
     for (const k of Object.keys(prev)) if (!(k in next)) await store.col.doc(k).delete();
+    // a read that ended during this save recorded what is stored: keep that for documents not written here that the open copy
+    // already matches (the read was merged), so a second pass does not write back a value another tab has since replaced
+    const cur = store.sig[p.id];
+    if (cur && cur !== prev) { const now = sigOf(p); for (const k of Object.keys(cur)) if (prev[k] === next[k] && cur[k] === now[k]) next[k] = cur[k]; }
     store.sig[p.id] = next;
   } finally { store.wn[p.id] = (store.wn[p.id] || 0) + 1; }
 }
@@ -878,6 +884,7 @@ const idbDel = id => idbReq('readwrite', s => s.delete(id));
    a field this tab changed is written; any other field keeps the stored value. */
 let pbase = null;            // the open project as this tab last read or wrote it: { pid, rev, h: { field: hash }, sids }
 let pgen = 0;                // counts merges that changed the open project
+const dropped = new WeakSet();   // projects deleted in this tab: a save still queued for one must not write it back
 const PKEYS = ['name', 'created', 'originalId', 'ficIds', 'hidden'];
 const SKEYS = ['role', 'title', 'author', 'engine', 'model', 'analyzedAt', 'textEdited', 'an', 'al', 'text'];
 const hv = v => hashStr(JSON.stringify(v === undefined ? null : v));
@@ -941,7 +948,7 @@ function idbSaveLive(p) {
       try {
         const cur = g.result;
         const known = p === P && pbase && pbase.pid === p.id;      // this tab read or wrote it before
-        if (!cur && known) throw { code: 'gone' };                   // deleted in another tab: do not bring it back
+        if (!cur && (known || dropped.has(p))) throw { code: 'gone' };   // deleted in another tab (or this one): do not bring it back
         if (cur && known && (cur.rev || 0) !== pbase.rev) rb = rebaseLive(cur);
         out = serialize(p); out.rev = ((cur && cur.rev) || 0) + 1; nb = mkBase(out);
         os.put(out);
@@ -991,6 +998,8 @@ async function syncLive() {
   const rb = rebaseLive(cur);
   if (rb && rb.changed) render();
 }
+// close the dialogs that act on the open project, so they cannot act on the project opened in its place (a cancelled confirmation answers no)
+function closeProjDlgs() { for (const d of $$('#dlgConfirm, #dlgBeat, #dlgRun, #dlgExport, #dlgStory')) if (d.open && !(d.id === 'dlgStory' && ui.dlg && ui.dlg.mode === 'newproject')) d.close(); }
 // the open project was deleted in another tab: close it here without saving it back
 function projectGone(pid) {
   if (!P || P.id !== pid || P.sample) return;
@@ -998,11 +1007,19 @@ function projectGone(pid) {
   pbase = null; delete store.sig[pid]; if (store.local.has(pid)) setLocal(pid, false);
   projList = projList.filter(x => x.id !== pid);
   if (lsGet('cbm:last') === pid) lsSet('cbm:last', '');
-  toast('This project was deleted in another tab.', true);
+  closeProjDlgs(); toast('This project was deleted in another tab.', true);
   P = makeSample(); ui.undo = []; ui.sel = null; ui.fic = null; ui.edit = null; renderProjSel(); render();
   if (projList[0]) setTimeout(() => openProject(projList[0].id), 0);
 }
 
+// another tab moved a project to this browser (or removed one kept here): read and save it there from now on
+window.addEventListener('storage', async e => {
+  if (!store.col || e.key !== store.lk) return;
+  try { store.local = new Set(JSON.parse(e.newValue || '[]')); } catch (x) { return; }
+  if (store.local.size && !store.idb) store.idb = await withTimeout(idbOpen(), 5000);
+  if (P && !P.sample && store.local.has(P.id)) await externalProjectChange(P.id); else await listProjects();   // the account base has rev 0, so the browser copy is merged in
+  if (statusState === 'saved') setStatus('saved');
+});
 async function initStore() {
   setStatus('connecting');
   const cl = window.claude;
@@ -1016,7 +1033,7 @@ async function initStore() {
         const probe = await withTimeout(col.where('kind', '==', 'project').limit(1).get(), 10000);
         if (probe) {
           store.col = col; store.kind = 'account';
-          try { store.local = new Set(JSON.parse(lsGet('cbm:local') || '[]')); } catch (e) { }
+          store.lk = 'cbm:local:' + uid; try { store.local = new Set(JSON.parse(lsGet(store.lk) || '[]')); } catch (e) { }   // another account in this browser has its own list
           if (store.local.size) store.idb = await withTimeout(idbOpen(), 5000);   // projects the account refused live in this browser
           return;
         }
@@ -1048,8 +1065,8 @@ async function loadProject(id) {
 }
 async function removeProject(id) {
   const k = kindOf(id);
-  if (k === 'account') { const s = await store.col.where('pid', '==', id).get(); for (const d of s.docs) await store.col.doc(d.id).delete(); delete store.sig[id]; }
-  else if (k === 'browser') { await idbDel(id); if (store.local.has(id)) setLocal(id, false); }
+  if (store.col) { const s = await store.col.where('pid', '==', id).get(); for (const d of s.docs) await store.col.doc(d.id).delete(); delete store.sig[id]; }   // a project kept in this browser can still have an older copy in the account
+  if (k === 'browser') { await idbDel(id); if (store.local.has(id)) setLocal(id, false); }
 }
 async function otherFics() {
   const out = [];
@@ -1098,8 +1115,10 @@ async function saveAcct(p) {
   }
   for (let pass = 0; pass < 3; pass++) {
     const g = pgen, nb = mkBase(serialize(p));
+    if (dropped.has(p)) throw { code: 'gone' };
     await saveAccount(p);
     if (p !== P) return;
+    if (kindOf(p.id) !== 'account') { queueSave(); return; }   // another tab moved it to this browser meanwhile: save it there too, merged
     if (g === pgen) { pbase = nb; return; }
   }
   queueSave();
@@ -1120,9 +1139,12 @@ async function saveNow(p) {
     if (k === 'account' && e && e.code === 'invalid_argument') {
       // keep just this project in this browser; the others stay in the account
       try {
-        store.idb = store.idb || await idbOpen(); setLocal(p.id, true); if (p === P) pbase = null;
-        await idbSaveLive(p); savedList(p); setStatus('saved', 'Your account storage refused the save, so this project is kept in this browser.'); return true;
-      } catch (e2) { setLocal(p.id, false); }
+        store.idb = store.idb || await idbOpen();
+        let moved = false; try { moved = JSON.parse(lsGet(store.lk) || '[]').includes(p.id); } catch (x) { }
+        if (p === P && !moved) pbase = null;          // an older copy in this browser is not merged in, unless another tab moved the project here
+        await idbSaveLive(p); setLocal(p.id, true);   // listed only once the copy exists, so other tabs never find it missing
+        savedList(p); setStatus('saved', 'Your account storage refused the save, so this project is kept in this browser.'); return true;
+      } catch (e2) { }
     }
     setStatus('error', saveErr(e));
     return false;
@@ -1526,15 +1548,20 @@ ${REL_RULES}
 async function llmAlign(o, f, ctx) {
   const oa = o.an, fa = f.an, nF = fa.events.length, lim = engLimits(ctx.eng);
   const full = alignPrompt(o, f, null);
-  // a reply counts only if it matches at least one of the fic events it was asked about; ask once more, then stop
+  // a reply that matches under half of the fic events it was asked about is asked once more (the better reply is kept);
+  // one that matches none of them twice stops the comparison
   const ask = async (prompt, schema, s0, e0, what) => {
     const inWin = b => { const m = /^F(\d+)$/i.exec(String(b && b.fic || '').trim()); return !!m && +m[1] > s0 && +m[1] <= e0; };
+    let best = null;
     for (let t = 0; t < 2; t++) {
-      if (t) ctx.sub('No usable beat matches came back; asking again…');
+      if (t) ctx.sub(best.got ? 'Beat matches came back for only some events; asking again…' : 'No usable beat matches came back; asking again…');
       const r = await llmJSON(prompt, ctx, schema), obj = r && typeof r === 'object' && !Array.isArray(r) ? r : {};
       const beats = A(obj.beats).filter(inWin);     // ids outside the window would override the window that lists them
-      if (beats.length || !nF) return { ...obj, beats };
+      const got = new Set(beats.map(b => +/\d+/.exec(b.fic)[0])).size;     // distinct events covered (inWin checked the id)
+      if (!best || got > best.got) best = { got, r: { ...obj, beats } };
+      if (!nF || got * 2 >= e0 - s0) return best.r;
     }
+    if (best.got) return best.r;
     throw { code: 'empty_completion', message: `No beat matches came back${what}.` };
   };
   let raw;
@@ -2313,7 +2340,8 @@ const jobLive = j => UNFIN.has(j.status);
 const jobById = id => Q.jobs.find(j => j.id === id);
 const jobCmp = (a, b) => (a.ord - b.ord) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const sortJobs = () => Q.jobs.sort(jobCmp);
-const pendingJob = (pid, sid) => Q.jobs.find(j => j.pid === pid && j.sid === sid && jobLive(j)) || null;
+// a running job first: an analysis can run while a comparison of the same text queued before it waits
+const pendingJob = (pid, sid) => Q.jobs.find(j => j.pid === pid && j.sid === sid && j.status === 'running') || Q.jobs.find(j => j.pid === pid && j.sid === sid && jobLive(j)) || null;
 // the latest failure on a text since it was analysed, unless a later job of the same kind (or a later comparison, for an analysis that failed while comparing) succeeded
 function lastFailed(pid, sid, since) {
   let r = null;
@@ -2335,8 +2363,11 @@ function touch(j, big) {
   const go = b => { clearTimeout(saveTimers[j.id]); delete saveTimers[j.id]; saveJob(j).then(() => jobsChanged(b)); };
   if (big) go(true); else if (!saveTimers[j.id]) saveTimers[j.id] = setTimeout(() => go(false), 1200);
 }
-// a job waits for unfinished jobs queued before it on the same text, and for any running one; a comparison also waits for the original
-const blockedBy = j => Q.jobs.find(k => k !== j && jobLive(k) && (k.status === 'running' || jobCmp(k, j) < 0) && k.pid === j.pid && (k.sid === j.sid || (j.kind === 'compare' && k.sid === j.oid))) || null;
+// a job waits for unfinished jobs queued before it on the same text, and for any running one; a comparison also waits for the original.
+// A comparison also waits for every unfinished analysis of its texts, and an analysis goes before a comparison that has not started:
+// the comparison then uses the new beats (one of the old beats would be thrown away)
+const blockedBy = j => Q.jobs.find(k => k !== j && jobLive(k) && k.pid === j.pid && (k.sid === j.sid || (j.kind === 'compare' && k.sid === j.oid))
+  && (k.status === 'running' || (j.kind === 'compare' && k.kind === 'analyse') || (jobCmp(k, j) < 0 && !(j.kind === 'analyse' && k.kind === 'compare')))) || null;
 // keep unfinished jobs in this order: give each a sort key above the one before it (keys are whole numbers)
 function setOrder(list) {
   let prev = -Infinity;
@@ -2351,17 +2382,17 @@ function addJob(f) {
   Q.jobs.push(j); sortJobs();
   return { job: j, dup: false };
 }
-// queue an analysis ('analyse') or comparison ('compare') of a text in the open project
+// queue an analysis ('analyse') or comparison ('compare') of a text in the open project, or in o.p (a project opened before, for 'Analyse all')
 async function enqueue(kind, sid, o = {}) {
   if (!P) return null;
   await Q.loaded;
-  if (P.sample) { materialize(); queueSave(); render(); }
-  const p0 = P, s = p0.stories[sid]; if (!s) return null;      // the job is for this project, even if another is opened meanwhile
+  if (P.sample && (!o.p || o.p === P)) { materialize(); queueSave(); render(); }
+  const p0 = o.p || P, s = p0.stories[sid]; if (!s || p0.sample) return null;      // the job is for this project, even if another is opened meanwhile
   const eng = o.eng || defEng();
   if (eng === 'claude' && aiState !== 'ready') { toast('Claude is not available here. Choose another engine.', true); return null; }
   if (isSrvEng(eng) && !SRV.on) { toast(`Start the local server to use ${ENG[eng].short}: run npm start, then open http://localhost:8787.`, true); return null; }
   if (kind === 'analyse' && !s.text.trim()) { toast(`Add the text of “${trunc(s.title, 30)}” first.`, true); return null; }
-  if (kind === 'compare') { const og = orig(); if (!og || !og.an) { toast('Analyse the original first.', true); return null; } if (!s.an) { toast('Analyse this fanfic first.', true); return null; } }
+  if (kind === 'compare') { const og = p0.stories[p0.originalId]; if (!og || !og.an) { toast('Analyse the original first.', true); return null; } if (!s.an) { toast('Analyse this fanfic first.', true); return null; } }
   const model = isSrvEng(eng) ? (o.model != null ? o.model : defModel(eng)) : '';
   const deep = !!o.deep && eng !== 'quick';
   await flushSave();
@@ -2456,15 +2487,13 @@ function withProject(pid, fn) {
       await syncLive();                       // take in other tabs' changes first, so fn sees them
       if (P && P.id === pid && !P.sample) {
         const was = snapshot(); const r = fn(P); pushUndo(was);      // fn throws before changing anything, so only a change becomes an undo step
-        const after = {}; for (const s of Object.values(P.stories)) for (const k of SKEYS) after[s.id + ':' + k] = hv(s[k]);
+        const did = []; for (const s of Object.values(P.stories)) { const o = was.stories[s.id]; if (o) for (const k of SKEYS) { if (s[k] === o[k]) continue; const h = hv(s[k]); if (h !== hv(o[k])) did.push([s.id, k, h]); } }
         queueSave(); render();
         if (!(await flushSave())) {
-          // not stored, so the job fails: take its result back out of the open project (a field changed again since is left alone)
-          if (P && P.id === pid && !P.sample) {
-            for (const s of Object.values(P.stories)) {
-              const o = was.stories[s.id]; if (!o) continue;
-              for (const k of SKEYS) { const h = hv(s[k]); if (h === after[s.id + ':' + k] && h !== hv(o[k])) s[k] = o[k]; }
-            }
+          // not stored, so the job fails: take its whole result back out of the open project, or none of it once any part
+          // was changed again (the user edited the new beats): a partial rollback would pair new beats with old comparisons
+          if (P && P.id === pid && !P.sample && did.every(([sid, k, h]) => !P.stories[sid] || hv(P.stories[sid][k]) === h)) {
+            for (const [sid, k] of did) { const s = P.stories[sid], o = was.stories[sid]; if (s && o) s[k] = o[k]; }   // read `was` now: a merge may have updated it
             const i = ui.undo.lastIndexOf(was); if (i >= 0) ui.undo.splice(i, 1);
             render();
           }
@@ -2524,6 +2553,7 @@ async function jobAnalyse(j, ctx) {
     if (!info.origReady) { j.note = 'analyse the original to compare it'; return; }
   }
   if (j.role === 'original' || j.sid === j.oid) return;
+  if (Q.jobs.some(k => k.kind === 'compare' && jobLive(k) && k.pid === j.pid && k.sid === j.sid)) { j.note = 'the comparison queued for it uses the new beats'; return; }
   const oj = Q.jobs.filter(k => k !== j && jobLive(k) && k.pid === j.pid && k.sid === j.oid).pop();
   if (oj) {
     // queue the comparison after the original's job: it then runs against the new beats, or against the old ones if that job fails or is stopped
@@ -2553,7 +2583,7 @@ async function alignJob(j, ctx) {
 function jobCmd(op, id, arg) {
   if (op === 'pause') { Q.paused = !!arg; lsSet('cbm:qpaused', Q.paused ? '1' : '0'); }
   if (op === 'conc') { Q.conc = clamp(Number(arg) || 1, 1, 3); lsSet('cbm:qconc', String(Q.conc)); }
-  if (!Q.leader) { bcPost({ t: 'cmd', op, id, arg }); scheduleJobsUi(true); return; }
+  if (!Q.leader) { const m = { t: 'cmd', op, id, arg, cid: rid() }; bcPost(m); if (op !== 'up' && op !== 'down') keepCmd(m); scheduleJobsUi(true); return; }
   const j = id ? jobById(id) : null;
   if (op === 'cancel' && j) {
     if (j.status === 'running') { const c = Q.running.get(j.id); if (c) c.abort(); }
@@ -2581,7 +2611,10 @@ async function reloadJobs() {
   else Q.jobs = list.concat(Q.jobs.filter(j => Q.unsaved.has(j.id) && !list.some(r => r.id === j.id)));
   sortJobs();
 }
-const lateCmds = [];      // commands heard while another tab ran the queue
+// commands sent or heard while another tab ran the queue, kept for 5 s until a tab running it acknowledges them:
+// if the running tab closes first, the tab taking over carries them out (this tab's own too: a channel does not echo them back)
+const lateCmds = [];
+const keepCmd = m => { const now = Date.now(); lateCmds.push({ m, at: now }); while (lateCmds.length && now - lateCmds[0].at > 5000) lateCmds.shift(); };
 async function initQueue() {
   // without Web Locks (a page served over plain http from another host) no single tab can be chosen to run a shared queue,
   // so each tab keeps its own queue, for as long as it is open
@@ -2600,9 +2633,10 @@ async function initQueue() {
     const stale = Q.jobs.filter(j => j.status === 'running');
     for (const j of stale) { j.status = 'queued'; j.step = ''; j.attempts = Math.max(0, (j.attempts || 0) - 1); }
     Q.leader = true;
-    for (const { m, at } of lateCmds.splice(0)) {      // commands sent while the queue changed hands (repeating one is harmless)
+    for (const { m, at } of lateCmds.splice(0)) {      // commands no running tab acknowledged, sent while the queue changed hands
       const j = m.id ? jobById(m.id) : null;
       if (Date.now() - at < 5000 && !(m.op === 'retry' && j && j.status === 'done')) jobCmd(m.op, m.id, m.arg);
+      if (m.cid) bcPost({ t: 'ack', cid: m.cid });     // so the other tabs do not carry it out again at the next hand-off
     }
     for (const j of stale) await saveJob(j);
     Q.ready = true; jobsChanged(); scheduleJobsUi(true); pump();
@@ -2620,12 +2654,10 @@ if (bc) bc.onmessage = async ev => {
   const m = ev.data || {}; if (m.from === TAB) return;
   if (m.t === 'jobs') { Q.paused = lsGet('cbm:qpaused') === '1'; Q.conc = clamp(Number(lsGet('cbm:qconc')) || 1, 1, 3); await reloadJobs(); scheduleJobsUi(m.big !== false); pump(); }
   else if (m.t === 'cmd') {
-    if (Q.leader) jobCmd(m.op, m.id, m.arg);
-    else if (m.op !== 'up' && m.op !== 'down') {     // kept briefly: if the running tab closes before acting on it, the tab taking over does
-      const now = Date.now(); lateCmds.push({ m, at: now });
-      while (lateCmds.length && now - lateCmds[0].at > 5000) lateCmds.shift();
-    }
+    if (Q.leader) { jobCmd(m.op, m.id, m.arg); if (m.cid) bcPost({ t: 'ack', cid: m.cid }); }
+    else if (m.op !== 'up' && m.op !== 'down') keepCmd(m);
   }
+  else if (m.t === 'ack') { const i = lateCmds.findIndex(c => c.m.cid === m.cid); if (i >= 0) lateCmds.splice(i, 1); }
   else if (m.t === 'project' && m.pid) externalProjectChange(m.pid);
 };
 
@@ -2781,7 +2813,7 @@ function updEngineUi() {
   $('#dsEngNote').innerHTML = `${esc(engNoteText(sel.value))} <button class="linkbtn" type="button" data-act="engines">Engine settings</button>`;
 }
 function openStoryDlg(mode, sid) {
-  ui.dlg = { mode, sid };
+  ui.dlg = { mode, sid, p: P };
   const s = sid ? P.stories[sid] : null;
   $('#dsTitle').textContent = { addfic: 'Add a fanfic', newproject: 'New comparison project', edit: `Edit “${trunc(s ? s.title : '', 40)}”` }[mode];
   $('#dsNameRow').hidden = mode !== 'newproject';
@@ -2812,7 +2844,9 @@ async function loadIntoText(file) {
   try { $('#dsText').value = await readFile(file); if (!$('#dsStoryTitle').value) $('#dsStoryTitle').value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '); updWc(); } catch (e) { toast('Could not read that file.', true); }
 }
 async function submitStory(analyseNow) {
-  const d = ui.dlg; const title = $('#dsStoryTitle').value.trim(); const text = $('#dsText').value; const author = $('#dsAuthor').value.trim();
+  const d = ui.dlg;
+  if (d.mode !== 'newproject' && (d.p !== P || (d.mode === 'edit' && !P.stories[d.sid]))) { $('#dlgStory').close(); toast('That project or text was closed or removed while the dialog was open, so nothing was saved.', true); return; }
+  const title = $('#dsStoryTitle').value.trim(); const text = $('#dsText').value; const author = $('#dsAuthor').value.trim();
   if (!title) { $('#dsStoryTitle').focus(); toast('Give it a title.', true); return; }
   if (analyseNow && !text.trim()) { $('#dsText').focus(); toast('Paste or load the text to analyse.', true); return; }
   const eng = $('#dsEngSel').value || 'quick', model = isSrvEng(eng) ? $('#dsModel').value : '', deep = eng !== 'quick' && $('#dsDeep').checked;
@@ -2837,7 +2871,9 @@ async function submitStory(analyseNow) {
 async function copyFromOther(i) {
   const list = $('#dsOtherList')._list || []; const x = list[i]; if (!x) return;
   $('#dlgStory').close();
-  const src = await fetchStory(x.pid, x.sid); if (!src) { toast('Could not load that fanfic.', true); return; }
+  const p0 = ui.dlg && ui.dlg.p, src = P === p0 ? await fetchStory(x.pid, x.sid) : null;
+  if (P !== p0) { toast('That project was closed while the dialog was open, so nothing was added.', true); return; }
+  if (!src) { toast('Could not load that fanfic.', true); return; }
   const sid = 's' + rid(); const copy = JSON.parse(JSON.stringify({ ...src, text: '' })); copy.text = src.text; copy.id = sid; copy.role = 'fanfic'; copy.al = null;
   mutate(p => { p.stories[sid] = copy; p.ficIds.push(sid); });
   ui.fic = sid;
@@ -2848,13 +2884,14 @@ async function copyFromOther(i) {
 function openBeatDlg(sid, eid, pos) {
   const s = P.stories[sid]; if (!s || !s.an) return;
   const e = eid ? s.an.events.find(x => x.id === eid) : null;
-  const o0 = orig(); ui.edit = { sid, eid: e ? e.id : null, an: s.an, oan: o0 ? o0.an : null, pid: P.id };   // the analyses the dialog was built from
+  const o0 = orig(); ui.edit = { sid, eid: e ? e.id : null, at: s.analyzedAt, oat: o0 ? o0.analyzedAt : null, pid: P.id, al: null };   // the analyses the dialog was built from
   $('#dbTitle').textContent = e ? (s.role === 'original' ? 'Edit canon beat' : 'Edit or rematch beat') : 'Add a beat';
   $('#dbLabel').value = e ? e.title : ''; $('#dbSum').value = e ? e.summary : ''; $('#dbWeight').value = e ? e.weight : 'minor';
   const fns = [...new Set([...FNS, e ? e.fn : ''])].filter(Boolean);
   $('#dbFn').innerHTML = fns.map(f => `<option${e && e.fn === f ? ' selected' : ''}>${esc(f)}</option>`).join('');
   const p0 = e ? e.pos : clamp(Number(pos) + 2, 0, 100); $('#dbPos').value = Math.round(p0); $('#dbPosOut').textContent = Math.round(p0) + '%';
   const o = orig(); const isFic = s.role === 'fanfic' && s.al && !s.al.stale && o && o.an;
+  if (isFic) ui.edit.al = s.al;     // the comparison the match fields show
   $('#dbMatchBox').hidden = !isFic; $('#dbNoteRow').hidden = !isFic;
   if (isFic) {
     const b = e ? s.al.beats[e.id] : null;
@@ -2871,26 +2908,29 @@ function fixOmitted(p, f) {
   for (const k of Object.keys(f.al.omitted)) if (used.has(k) || !o.an.events.some(e => e.id === k)) delete f.al.omitted[k];
   for (const e of o.an.events) if (!used.has(e.id) && !(e.id in f.al.omitted)) f.al.omitted[e.id] = '';
 }
-// beat ids are positions in an analysis: if the text was analysed again (here, by the queue or in another tab) or removed
-// while the dialog was open, the same id may name another beat, so change nothing
+// beat ids are positions in an analysis and change only when a text is analysed again, which also sets analyzedAt. If that
+// happened to this text (or to the original whose beats the match list shows), or the beat or the chosen match was removed
+// while the dialog was open (here, by the queue or in another tab), an id may name another beat or none, so change nothing.
+// Edits to other beats are fine: they keep every id.
 function beatDlgStale() {
-  const d = ui.edit, s = d && P && P.id === d.pid && P.stories[d.sid], o = orig();
-  if (s && s.an === d.an && (o ? o.an : null) === d.oan) return false;
+  const d = ui.edit, s = d && P && P.id === d.pid && P.stories[d.sid], o = orig(), m = !$('#dbMatchBox').hidden && $('#dbMatch').value;
+  if (s && s.an && s.analyzedAt === d.at && (!d.al || (o ? o.analyzedAt : null) === d.oat) && (!d.eid || s.an.events.some(e => e.id === d.eid))
+    && (!m || (o && o.an && o.an.events.some(e => e.id === m)))) return false;
   $('#dlgBeat').close(); render();
-  toast('That text was analysed again or removed while the dialog was open, so the beat was not changed. Open it again.', true);
+  toast('That text was analysed again, or this beat or its match was removed, while the dialog was open, so the beat was not changed. Open it again.', true);
   return true;
 }
 function saveBeat() {
   if (beatDlgStale()) return;
-  const { sid, eid } = ui.edit; const title = $('#dbLabel').value.trim(); if (!title) { $('#dbLabel').focus(); return; }
+  const { sid, eid, al: al0 } = ui.edit; const title = $('#dbLabel').value.trim(); if (!title) { $('#dbLabel').focus(); return; }
   $('#dlgBeat').close();
-  let newId = eid;
+  let newId = eid; const newAl = al0 && P.stories[sid].al !== al0;
   mutate(p => {
     const s = p.stories[sid]; let e = eid ? s.an.events.find(x => x.id === eid) : null;
     if (!e) { newId = 'e' + rid().slice(0, 6); e = { id: newId, chars: [], drivers: [], outcome: '' }; s.an.events.push(e); }
     e.title = title; e.summary = $('#dbSum').value.trim(); e.weight = $('#dbWeight').value; e.fn = $('#dbFn').value; e.pos = Number($('#dbPos').value);
     s.an.events.sort((a, b) => a.pos - b.pos);
-    if (s.role === 'fanfic' && s.al && !s.al.stale) {
+    if (s.role === 'fanfic' && s.al && !s.al.stale && s.al === al0) {     // only into the comparison the dialog showed
       const o = $('#dbMatch').value || null; const prev = s.al.beats[e.id] || {};
       s.al.beats[e.id] = o ? { o, rel: $('#dbRel').value, sim: prev.o === o ? prev.sim : .6, note: $('#dbNote').value.trim() } : { o: null, rel: 'new', sim: 0, note: $('#dbNote').value.trim() };
       fixOmitted(p, s);
@@ -2898,6 +2938,7 @@ function saveBeat() {
     if (s.role === 'original') for (const id of p.ficIds) { const f = p.stories[id]; if (f && f.al && !f.al.stale) fixOmitted(p, f); }
   });
   ui.sel = { t: P.stories[sid].role === 'original' ? 'c' : 'f', fid: sid, id: newId }; render(); revealSel();   // zoom in if the beat is below the current level
+  if (newAl) toast('A new comparison came in while the dialog was open, so the beat\'s match was not changed. Open it again to change it.');
 }
 async function deleteBeat() {
   if (beatDlgStale()) return;
@@ -3059,15 +3100,18 @@ async function openProject(id) {
 }
 async function deleteProject() {
   if (P.sample) { const next = projList[0]; if (next) openProject(next.id); else toast('This is the example. Create a project with New project.'); return; }
+  const gp = P, id = P.id;
   const ok = await confirmBox('Delete this project?', `“${P.name}” and every text in it will be removed from ${kindOf(P.id) === 'account' ? 'your account' : 'this browser'}. Save a project file first if you may want it back.`, 'Delete project');
-  if (!ok) return;
-  const id = P.id;
+  if (!ok || P !== gp) return;     // closed meanwhile (deleted in another tab): the project open now was not the one asked about
   jobCmd('cancelwhere', null, { pid: id });
   try { clearTimeout(saveTimer); pendingSave = null; await saveChain; await removeProject(id); } catch (e) { toast('Could not delete it.', true); return; }
-  pbase = null; bcPost({ t: 'project', pid: id });     // tabs that have it open close it instead of saving it back
+  dropped.add(gp); bcPost({ t: 'project', pid: id });     // tabs that have it open close it instead of saving it back
   projList = projList.filter(p => p.id !== id);
   toast('Project deleted.');
-  if (projList[0]) openProject(projList[0].id); else { P = makeSample(); ui.undo = []; ui.sel = null; renderProjSel(); render(); }
+  if (P !== gp) { renderProjSel(); return; }
+  // leave it at once: a job result landing before the next project has loaded then finds it closed
+  pbase = null; P = makeSample(); ui.undo = []; ui.sel = null; ui.fic = null; ui.edit = null; closeProjDlgs(); renderProjSel(); render();
+  if (projList[0]) openProject(projList[0].id);
 }
 async function importProject(file) {
   let data; try { data = JSON.parse(await file.text()); } catch (e) { toast('That file is not a project file.', true); return; }
@@ -3225,7 +3269,8 @@ document.addEventListener('click', async ev => {
   else if (act === 'realignall' || act === 'queueall') {
     const o = orig();
     const list = act === 'realignall' ? fics().filter(f => f.an) : [o, ...fics()].filter(x => x && !x.an && x.text.trim() && (P.sample || !pendingJob(P.id, x.id)));
-    let n = 0; const p0 = P; for (const x of list) if (P === p0 && await enqueue(act === 'realignall' ? 'compare' : 'analyse', x.id, { quiet: true })) n++;
+    // queued for this project even if another is opened meanwhile (each waits for saves); stops if it is deleted
+    let n = 0; const p0 = P; for (const x of list) { if (P !== p0 && !projList.some(y => y.id === p0.id)) break; if (await enqueue(act === 'realignall' ? 'compare' : 'analyse', x.id, { quiet: true, p: p0 })) n++; }
     if (n) toast(`${n} ${act === 'realignall' ? (n === 1 ? 'comparison' : 'comparisons') : (n === 1 ? 'analysis' : 'analyses')} queued with ${engDesc(defEng(), defModel(defEng()))}.`);
   }
   else if (act === 'engines') openEngDlg();

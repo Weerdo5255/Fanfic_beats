@@ -390,6 +390,7 @@ const activeJobs = new Set();
 
 /* ============================== NDJSON stream ============================== */
 
+const socketStreams = new WeakMap(); // socket -> abort callbacks of the streams still open on it
 /** Start a 200 NDJSON response and return the helpers that write to it. */
 function openStream(req, res) {
   res.writeHead(200, {
@@ -407,8 +408,11 @@ function openStream(req, res) {
   // The page went away (tab closed, fetch aborted): stop the upstream call.
   const gone = () => { if (!finished) ac.abort(); };
   res.on('close', gone);
-  // A pipelined request's response is not attached to the socket yet, and on Node 20/22 it gets no 'close' of its own
-  req.socket.on('close', gone);
+  // A pipelined request's response is not attached to the socket yet, and on Node 20/22 it gets no 'close' of its own.
+  // One socket listener serves all its streams: one each would pass the listener limit with 9 or more pipelined requests.
+  let open = socketStreams.get(req.socket);
+  if (!open) { const set = open = new Set(); socketStreams.set(req.socket, set); req.socket.once('close', () => set.forEach(f => f())); }
+  open.add(gone);
   if (req.socket.destroyed || res.destroyed) ac.abort(); // it went away before these listeners were attached
 
   const send = obj => {
@@ -436,7 +440,7 @@ function openStream(req, res) {
     retry: (attempt, waitMs, message) => { if (chars === 0) send({ type: 'retry', attempt, waitMs: Math.round(waitMs), message }); },
     end: () => {
       finished = true;
-      req.socket.off('close', gone);   // keep-alive sockets serve many requests
+      open.delete(gone);   // keep-alive sockets serve many requests
       clearInterval(ping);
       activeJobs.delete(ac);
       if (!res.writableEnded) res.end();
