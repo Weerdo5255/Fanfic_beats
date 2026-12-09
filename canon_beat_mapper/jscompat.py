@@ -36,9 +36,10 @@ class _Undefined:
 UNDEF: Any = _Undefined()
 
 # JavaScript's whitespace (WhiteSpace and LineTerminator) as a regex class body. Python's \s and str.strip() differ:
-# they add \x1c-\x1f and \x85 and lack ﻿.
-JS_WS = '\t\n\x0b\x0c\r \xa0  -     　﻿'
-_WS_CHARS = '\t\n\x0b\x0c\r \xa0 ' + ''.join(map(chr, range(0x2000, 0x200b))) + '    　﻿'
+# they add \x1c-\x1f and \x85 and lack U+FEFF.
+JS_WS = '\t\n\x0b\x0c\r \xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
+_WS_CHARS = ('\t\n\x0b\x0c\r \xa0\u1680' + ''.join(map(chr, range(0x2000, 0x200b)))
+             + '\u2028\u2029\u202f\u205f\u3000\ufeff')
 _WS_RUN = re.compile('[' + JS_WS + ']+')
 _NON_WS_RUN = re.compile('[^' + JS_WS + ']+')
 _SURR = re.compile('[\ud800-\udfff]')
@@ -154,6 +155,14 @@ def js_log(x: float) -> float:
     return dk * _LN2_HI - ((s * (f - r) - dk * _LN2_LO) - f)
 
 
+def _int_float(v: int) -> float:
+    """float(v), with an infinity where the integer is beyond the double range (as a JavaScript number would be)."""
+    try:
+        return float(v)
+    except OverflowError:
+        return math.inf if v > 0 else -math.inf
+
+
 def js_num(v: float) -> str:
     """Number.prototype.toString: '4', '0.1', '1e+21', '1e-7', 'NaN', 'Infinity'; -0 gives '0'."""
     if isinstance(v, bool):
@@ -161,7 +170,7 @@ def js_num(v: float) -> str:
     if isinstance(v, int):
         if -10 ** 21 < v < 10 ** 21:
             return str(v)
-        v = float(v)
+        v = _int_float(v)
     if v != v:
         return 'NaN'
     if v in (math.inf, -math.inf):
@@ -294,7 +303,10 @@ def trunc(s: Any, n: int) -> str:
 def js_lower(s: str) -> str:
     """String.prototype.toLowerCase. Takes a normal or a JS string and returns the same form (astral letters are
     lowered in both)."""
-    return to_js(from_js(s).lower()) if _SURR.search(s) else s.lower()
+    # A JS string holds no astral characters; one with surrogates must be joined first for lower() to see its letters.
+    if _SURR.search(s) and not _ASTRAL.search(s):
+        return to_js(from_js(s).lower())
+    return s.lower()
 
 
 def js_split_ws(s: str) -> list[str]:
@@ -312,7 +324,7 @@ def lone_to_fffd(s: str) -> str:
     """Lone surrogates become U+FFFD, as when a JavaScript string is written to a text file (a Blob)."""
     if not _SURR.search(s):
         return s
-    return _SURR.sub('�', from_js(s))
+    return _SURR.sub('\ufffd', from_js(s))
 
 
 # ---------------------------------------------------------------- time
@@ -430,7 +442,9 @@ def _json_value(v: Any, gap: str, ind: str, out: list[str]) -> None:
     elif isinstance(v, str):
         out.append(_json_str(v))
     elif isinstance(v, (int, float)):
-        out.append('null' if isinstance(v, float) and (v != v or v in (math.inf, -math.inf)) else js_num(v))
+        if isinstance(v, int) and not -10 ** 21 < v < 10 ** 21:
+            v = _int_float(v)
+        out.append(js_num(v) if math.isfinite(v) else 'null')
     elif isinstance(v, dict):
         items = [(k, x) for k, x in v.items() if x is not UNDEF]
         if not items:

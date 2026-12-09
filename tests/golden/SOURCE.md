@@ -15,6 +15,9 @@ owns its test.
 - Harness scripts: `/tmp/claude-0/s/774633803909/scratchpad/py/spec/` (outside the repository), run with Node 22 on
   2026-12-08.
 - Copied into `tests/golden/` unchanged on 2026-12-09 (WP1a).
+- Checked on 2026-12-09 (WP1a): `core/core_example_makeSample.json` and `core/core_example_serialized.json` are byte
+  for byte what `makeSample()` and `serialize(makeSample())` of `/home/user/fanfic_fix3/index.html` at `3e0c07b` write
+  with `JSON.stringify(v, null, 1)`; `canon_beat_mapper/data/example.json` is the same file as the second.
 
 | File | Copied from (`spec/`) | Made by | sha256 |
 |---|---|---|---|

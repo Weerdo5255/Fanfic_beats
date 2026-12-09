@@ -27,7 +27,8 @@ RELW = {'same': 1, 'altered': .6, 'inverted': .3}
 WEIGHTW = {'major': 2, 'minor': 1, 'detail': .5}
 WLBL = {'major': 'major beat', 'minor': 'minor beat', 'detail': 'small detail'}
 # Character status in a comparison: (css class, label).
-CST = {'faithful': ('same', 'Faithful'), 'changed': ('alt', 'Changed'), 'absent': ('om', 'Absent'), 'new': ('ink', 'New')}
+CST = {'faithful': ('same', 'Faithful'), 'changed': ('alt', 'Changed'), 'absent': ('om', 'Absent'),
+       'new': ('ink', 'New')}
 EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max')
 # Engine labels: (name, short). 'claude' (claude.ai) only labels stories it analysed; it cannot run jobs.
 ENG = {'claude': ('Claude on claude.ai', 'Claude'), 'api': ('Claude API', 'Claude API'),
@@ -72,7 +73,7 @@ def orig(p: dict) -> dict | None:
 def fics(p: dict) -> list[dict]:
     """The fanfic stories in ficIds order; ids without a story are skipped."""
     stories = p['stories']
-    return [stories[i] for i in p['ficIds'] if i in stories]
+    return [s for s in map(stories.get, p['ficIds']) if isinstance(s, dict)]
 
 
 def vis_fics(p: dict) -> list[dict]:
@@ -102,4 +103,5 @@ def al_fp(s: dict | None) -> str:
     """Fingerprint of the comparison's content: changes on any change to it. '' when the story has no comparison."""
     if not s or not js_truthy(s.get('al')):
         return ''
-    return 'c' + hashlib.sha1(js_json(s['al']).encode('utf-8', 'surrogatepass')).hexdigest()[:12]
+    # js_json escapes lone surrogates (\udXXX), so its text always encodes as UTF-8.
+    return 'c' + hashlib.sha1(js_json(s['al']).encode()).hexdigest()[:12]

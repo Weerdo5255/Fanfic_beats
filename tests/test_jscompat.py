@@ -39,7 +39,8 @@ STRINGIFY_CASES = {
     'nested empty': ('({a: [], b: {}, c: [[], {}], d: [{}]})', {'a': [], 'b': {}, 'c': [[], {}], 'd': [{}]},
                      '{"a":[],"b":{},"c":[[],{}],"d":[{}]}',
                      '{\n "a": [],\n "b": {},\n "c": [\n  [],\n  {}\n ],\n "d": [\n  {}\n ]\n}'),
-    'undefined': ('({a: undefined, b: [undefined, null, NaN], c: 1})', {'a': UNDEF, 'b': [UNDEF, None, math.nan], 'c': 1},
+    'undefined': ('({a: undefined, b: [undefined, null, NaN], c: 1})',
+                  {'a': UNDEF, 'b': [UNDEF, None, math.nan], 'c': 1},
                   '{"b":[null,null,null],"c":1}', '{\n "b": [\n  null,\n  null,\n  null\n ],\n "c": 1\n}'),
     'only undefined': ('({a: undefined})', {'a': UNDEF}, '{}', '{}'),
     'nested': ('({id: "p1", n: [1, 2.5, {x: "y"}], t: true, z: null, s: {k: ["é"]}})',
@@ -104,6 +105,8 @@ def test_golden_stringify(golden):
 def test_js_json_python_types():
     assert js_json(True) == 'true' and js_json(1) == '1'
     assert js_json(10 ** 21) == '1e+21'
+    assert js_json([10 ** 400, -10 ** 400]) == '[null,null]'      # JSON.parse would have made them infinite
+    assert js_num(10 ** 400) == 'Infinity' and js_str(-10 ** 400) == '-Infinity'
     assert js_json(('a', 1)) == '["a",1]'
     assert js_json({1: 'x'}) == '{"1":"x"}'
     assert js_json({'a': [1]}, 2) == '{\n  "a": [\n    1\n  ]\n}'
@@ -191,7 +194,8 @@ def test_whitespace():
     assert js_split_ws('') == ['']
     assert word_count(' a b\xa0c\x1cd\ufeffe\x85f ') == 4
     assert word_count(None) == 0 and word_count(0) == 0 and word_count(12) == 1 and word_count('') == 0
-    assert re.fullmatch('[' + JS_WS + ']+', '\t\n\x0b\x0c\r \xa0\u1680\u2000\u2005\u200a\u2028\u2029\u202f\u205f\u3000\ufeff')
+    every_ws = '\t\n\x0b\x0c\r \xa0\u1680\u2000\u2005\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
+    assert re.fullmatch('[' + JS_WS + ']+', every_ws)
     assert not re.search('[' + JS_WS + ']', '\x1c\x1d\x1e\x1f\x85\u180e\u200b')
 
 
@@ -199,6 +203,7 @@ def test_js_lower():
     assert js_lower('ÀB𐐀') == 'àb𐐨'
     assert js_lower(to_js('ÀB𐐀')) == to_js('àb𐐨')
     assert js_lower('İ') == 'i\u0307'
+    assert js_lower('A\ud800😀B') == 'a\ud800😀b'    # a normal string with a lone surrogate stays normal
 
 
 def test_lone_to_fffd():
