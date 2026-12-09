@@ -1,0 +1,44 @@
+--- a/index.html
++++ b/index.html
+@@ -1254,12 +1254,17 @@
+ 
+ // size limits, in characters, for one request. Ollama's depend on the context window (num_ctx) set for the server.
+ const AI_MAX = 140000, AI_PART = 110000;
+-function engLimits(eng) {
++// characters per token: 3.2 for other scripts, 1.1 for Chinese, Japanese and Korean (and their full-width forms), blended by their share
++function charsPerToken(t) {
++  const s = String(t || ''), n = (s.match(/[\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/g) || []).length;
++  return n ? s.length / (n / 1.1 + (s.length - n) / 3.2) : 3.2;
++}
++function engLimits(eng, text) {
+   if (eng === 'ollama') {
+     const n = Number(SRV.cfg && SRV.cfg.ollama && SRV.cfg.ollama.numCtx) || 16384;
+-    const room = n - Math.min(8192, Math.floor(n * .4));     // tokens left after the reply
+-    const chars = Math.floor((room - 1500) * 3.2);            // ~3.2 characters per token, minus the instructions
+-    return { max: clamp(chars, 4000, AI_MAX), part: clamp(chars, 4000, AI_PART), align: clamp(Math.floor((room - 500) * 3.2), 6000, 600000) };
++    const room = n - Math.min(8192, Math.floor(n * .4)), cpt = charsPerToken(text);     // tokens left after the reply
++    const chars = Math.floor((room - 1500) * cpt);            // characters per token, minus the instructions
++    return { max: clamp(chars, 4000, AI_MAX), part: clamp(chars, 4000, AI_PART), align: clamp(Math.floor((room - 500) * cpt), 6000, 600000) };
+   }
+   return { max: AI_MAX, part: AI_PART, align: 600000 };
+ }
+@@ -1418,7 +1423,7 @@
+ // ctx: { eng, model, deep, signal, cp, step(), sub(), prog(), chars(), started(), usage(), save() }
+ // Long texts are read part by part; each finished part is kept in ctx.cp so a stopped or interrupted job resumes where it was.
+ async function llmExtract(story, ctx) {
+-  const lim = engLimits(ctx.eng); const text = story.text.trim();
++  const lim = engLimits(ctx.eng, story.text); const text = story.text.trim();
+   if (text.length <= lim.max) {
+     ctx.step('Reading the story and mapping beats, characters and motives…'); ctx.prog(0, 1);
+     const an = cleanAn(await llmJSON(extractPrompt(story.title, text, null, ctx.deep), ctx, SCH.extract));
+@@ -1546,8 +1551,8 @@
+ // Compares a fic with the original. When the listings do not fit the engine's context, the fic's events are sent in windows:
+ // the first request returns everything for its window, the rest return only beats. Finished windows are kept in ctx.cp.
+ async function llmAlign(o, f, ctx) {
+-  const oa = o.an, fa = f.an, nF = fa.events.length, lim = engLimits(ctx.eng);
+-  const full = alignPrompt(o, f, null);
++  const oa = o.an, fa = f.an, nF = fa.events.length;
++  const full = alignPrompt(o, f, null), lim = engLimits(ctx.eng, full);
+   // a reply that matches under half of the fic events it was asked about is asked once more (the better reply is kept);
+   // one that matches none of them twice stops the comparison
+   const ask = async (prompt, schema, s0, e0, what) => {

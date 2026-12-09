@@ -1,0 +1,144 @@
+{
+ "FNS": [
+  "setup",
+  "backstory",
+  "inciting incident",
+  "rising action",
+  "turning point",
+  "midpoint",
+  "crisis",
+  "climax",
+  "falling action",
+  "resolution",
+  "subplot"
+ ],
+ "REL": {
+  "same": {
+   "label": "Same beat",
+   "verb": "Keeps",
+   "c": "same"
+  },
+  "altered": {
+   "label": "Altered",
+   "verb": "Alters",
+   "c": "alt"
+  },
+  "inverted": {
+   "label": "Inverted",
+   "verb": "Inverts",
+   "c": "inv"
+  },
+  "new": {
+   "label": "New in fic",
+   "verb": "Adds",
+   "c": "ink"
+  },
+  "omitted": {
+   "label": "Dropped",
+   "verb": "Drops",
+   "c": "om"
+  }
+ },
+ "RELW": {
+  "same": 1,
+  "altered": 0.6,
+  "inverted": 0.3
+ },
+ "WEIGHTW": {
+  "major": 2,
+  "minor": 1,
+  "detail": 0.5
+ },
+ "WLBL": {
+  "major": "major beat",
+  "minor": "minor beat",
+  "detail": "small detail"
+ },
+ "CST": {
+  "faithful": [
+   "same",
+   "Faithful"
+  ],
+  "changed": [
+   "alt",
+   "Changed"
+  ],
+  "absent": [
+   "om",
+   "Absent"
+  ],
+  "new": [
+   "ink",
+   "New"
+  ]
+ },
+ "EFFORTS": [
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max"
+ ],
+ "ENG": {
+  "claude": {
+   "name": "Claude on claude.ai",
+   "short": "Claude"
+  },
+  "api": {
+   "name": "Claude API",
+   "short": "Claude API"
+  },
+  "ollama": {
+   "name": "Ollama (local model)",
+   "short": "Ollama"
+  },
+  "quick": {
+   "name": "Quick offline (approximate)",
+   "short": "Quick"
+  }
+ },
+ "ZMIN": 0.5,
+ "ZMAX": 12,
+ "ZSTOPS": [
+  0.5,
+  1,
+  1.5,
+  2,
+  3,
+  4,
+  6,
+  8,
+  12
+ ],
+ "overallWeights": {
+  "retention": 0.4,
+  "order": 0.1,
+  "motives": 0.2,
+  "chars": 0.15,
+  "invention": 0.15
+ },
+ "howHtml": {
+  "text": "<details class=\"how\"><summary>How the scores are worked out</summary>\n  <ul><li><b>Beats kept</b>: each canon beat scores 1 if a fic keeps it, 0.6 if altered, 0.3 if inverted, 0 if dropped; major beats count double and small details half.</li>\n  <li><b>Order preserved</b>: share of pairs of kept beats that appear in the same order as canon.</li>\n  <li><b>Motivations</b> and <b>Characters</b>: the motive and trait similarity of each canon character's counterpart (0 if absent), with protagonists and antagonists counting double.</li>\n  <li><b>Invented beats</b>: share of the fic's beats with no canon counterpart.</li>\n  <li><b>Similarity overall</b> = 40% beats kept + 10% order + 20% motivations + 15% characters + 15% (1 − invented).</li></ul>\n  <p>Beat matches come from a language model's reading of both stories (Claude, the Claude API or a local Ollama model), or from word and concept overlap in quick offline mode, which is approximate. Any match can be corrected with “Edit or rematch”.</p></details>",
+  "same": 1,
+  "altered": 0.6,
+  "inverted": 0.3,
+  "major": "double",
+  "detail": "half",
+  "percent": {
+   "retention": 40,
+   "order": 10,
+   "motives": 20,
+   "chars": 15,
+   "invention": 15
+  }
+ },
+ "maxlength": {
+  "pname": 90,
+  "dsName": 90,
+  "dsStoryTitle": 120,
+  "dsAuthor": 80,
+  "dbLabel": 70,
+  "dbSum": 400,
+  "dbNote": 160
+ }
+}

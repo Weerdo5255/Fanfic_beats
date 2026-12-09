@@ -1,0 +1,71 @@
+--- a/index.html
++++ b/index.html
+@@ -1439,14 +1439,15 @@
+     const a = off / text.length * 100, b = (off + parts[i].length) / text.length * 100; off += parts[i].length;
+     if (cp.parts[i]) continue;
+     ctx.step(`Mapping part ${i + 1} of ${n}…`); ctx.prog(i, n + 1);
+-    // a part with real text and no beats is a bad reply, not a quiet stretch: ask once more, then stop (finished parts are kept)
++    // a part with real text and no beats is a bad reply, not a quiet stretch: ask once more; a part still empty is kept and
++    // listed in cp.gaps (a non-story stretch such as end notes can really have no beats)
+     const real = parts[i].trim().length >= 1500; let an;
+     for (let t = 0; t < 2; t++) {
+       if (t) ctx.sub('No beats came back for this part; asking again…');
+       an = cleanAn(await llmJSON(extractPrompt(story.title, parts[i], { i, n, a, b, per }, ctx.deep), ctx, SCH.extract), { a, b });
+       if (an.events.length || !real) break;
+     }
+-    if (!an.events.length && real) throw { code: 'empty', message: `No beats came back for part ${i + 1} of ${n}.` };
++    if (!an.events.length && real) cp.gaps = [...(cp.gaps || []), i + 1];
+     cp.parts[i] = an;
+     await ctx.save();
+   }
+@@ -2521,6 +2522,8 @@
+ }
+ const snap = an => JSON.parse(JSON.stringify(an));
+ async function jobAnalyse(j, ctx) {
++  let gapNote = '';
++  const withGap = t => [gapNote, t].filter(Boolean).join('; ');
+   if (j.phase !== 'align') {
+     const readAt = nowIso();     // the analysis is of the text as read now (a retry or resume reads it again)
+     const p0 = await getProject(j.pid); const s0 = p0 && p0.stories[j.sid];
+@@ -2532,6 +2535,8 @@
+     if (j.eng === 'quick') { ctx.step('Scanning sentences for events and names…'); await new Promise(r => setTimeout(r, 20)); an = quickExtract(src.text); }
+     else an = await llmExtract(src, ctx);
+     if (!an.events.length) throw { code: 'empty' };
++    const gaps = (ctx.cp && ctx.cp.gaps) || [];
++    gapNote = gaps.length ? `no beats came back for part ${gaps.join(', ')} of the text; check the map` : '';
+     const info = await withProject(j.pid, p => {
+       const t = p.stories[j.sid]; if (!t) throw { code: 'gone' };
+       t.an = an; t.engine = j.eng; t.model = isSrvEng(j.eng) ? (j.modelUsed || j.model || srvDefModel(j.eng) || null) : null; t.analyzedAt = readAt;
+@@ -2541,7 +2546,7 @@
+       const og = p.stories[p.originalId];
+       return { role: t.role, fics: t.role === 'original' ? p.ficIds.map(id => p.stories[id]).filter(f => f && f.an).map(f => ({ id: f.id, title: f.title })) : [], origReady: !!(og && og.an), pname: p.name };
+     });
+-    j.phase = 'align'; j.cp = null; ctx.cp = null; j.pname = info.pname || j.pname; await saveJob(j);
++    j.phase = 'align'; j.cp = null; ctx.cp = null; j.pname = info.pname || j.pname; j.note = gapNote; await saveJob(j);
+     if (info.role === 'original') {
+       // compare every analysed fanfic with the new beats, straight after this job, unless it has a job of its own
+       const added = [];
+@@ -2552,19 +2557,19 @@
+       }
+       const n = added.length;
+       if (n) { const live = Q.jobs.filter(k => jobLive(k) && !added.includes(k)); live.splice(live.indexOf(j) + 1, 0, ...added); setOrder(live); added.forEach(k => touch(k, true)); }
+-      if (n) j.note = `comparing ${n} fanfic${n === 1 ? '' : 's'} with it next`;
++      if (n) j.note = withGap(`comparing ${n} fanfic${n === 1 ? '' : 's'} with it next`);
+       return;
+     }
+-    if (!info.origReady) { j.note = 'analyse the original to compare it'; return; }
++    if (!info.origReady) { j.note = withGap('analyse the original to compare it'); return; }
+   }
+   if (j.role === 'original' || j.sid === j.oid) return;
+-  if (Q.jobs.some(k => k.kind === 'compare' && jobLive(k) && k.pid === j.pid && k.sid === j.sid)) { j.note = 'the comparison queued for it uses the new beats'; return; }
++  if (Q.jobs.some(k => k.kind === 'compare' && jobLive(k) && k.pid === j.pid && k.sid === j.sid)) { j.note = withGap('the comparison queued for it uses the new beats'); return; }
+   const oj = Q.jobs.filter(k => k !== j && jobLive(k) && k.pid === j.pid && k.sid === j.oid).pop();
+   if (oj) {
+     // queue the comparison after the original's job: it then runs against the new beats, or against the old ones if that job fails or is stopped
+     const r = addJob({ kind: 'compare', pid: j.pid, pname: j.pname, sid: j.sid, stitle: j.stitle, role: 'fanfic', oid: j.oid, eng: j.eng, model: j.model, deep: false, ord: oj.ord });
+     if (!r.dup) { const live = Q.jobs.filter(k => jobLive(k) && k !== r.job); live.splice(live.indexOf(oj) + 1, 0, r.job); setOrder(live); touch(r.job, true); }
+-    j.note = 'it will be compared when the original is done'; return;
++    j.note = withGap('it will be compared when the original is done'); return;
+   }
+   await alignJob(j, ctx);
+ }
