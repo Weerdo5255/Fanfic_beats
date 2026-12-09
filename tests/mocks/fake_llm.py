@@ -1,5 +1,5 @@
-"""Deterministic stand-in for an LLM (test/fake-llm.mjs). It recognises the pipeline's prompts by marker strings and
-returns objects in the shapes the pipeline expects, built from the prompt itself."""
+"""Deterministic stand-in for an LLM (port of the Node version's test/fake-llm.mjs). It recognises the pipeline's
+prompts by marker strings and returns objects in the shapes the pipeline expects, built from the prompt itself."""
 from __future__ import annotations
 
 import re

@@ -91,8 +91,13 @@ function jobFollow(d) {
   if (d.job) jobToast(d.job, false);
   else if (d.jobError && d.jobError.code !== 'gone') toast(d.jobError.message, true);
 }
-// jobs this page queued: their end is announced even when another project is open
-const noteJob = a => { if (a && a.job) myJobs.add(a.job.id); };
+// a job this page queued: its end is announced even when another project is open, and now if it came first
+function claimJob(id) {
+  myJobs.add(id);
+  const d = unclaimedEnds.get(id);
+  if (d) { unclaimedEnds.delete(id); onJobEnded(d); }
+}
+const noteJob = a => { if (a && a.job) claimJob(a.job.id); };
 
 // an edit of a project (design 5.4). Resolves the request's result; on success the answer is applied first, on an
 // error the page reacts as design 8.3 says. Job toasts are the caller's (jobFollow).
@@ -111,7 +116,7 @@ function sendJob(kind, sid, { eng = null, model = null, deep = false, remember =
   return send(async () => {
     const reqPid = pidFor(pid);
     const r = await api('POST', '/api/jobs', { client: CLIENT, kind, pid: reqPid, sid, eng: eng || null, model: model == null ? null : model, deep: !!deep, remember: !!remember });
-    if (r.ok) { applyAnswer(r.data, reqPid); noteJob(r.data); jobToast(r.data, quiet); } else sendFailed(r, 'job');
+    if (r.ok) { applyAnswer(r.data, reqPid); jobToast(r.data, quiet); noteJob(r.data); } else sendFailed(r, 'job');
     return r;
   });
 }
@@ -123,8 +128,8 @@ function sendBulk(which, { pid = P.id } = {}) {
     if (!r.ok) { sendFailed(r, 'job'); return r; }
     const d = r.data, n = d.n;
     applyAnswer(d, reqPid);
-    for (const id of d.ids || []) myJobs.add(id);
     if (n) toast(`${n} ${which === 'compare-all' ? (n === 1 ? 'comparison' : 'comparisons') : (n === 1 ? 'analysis' : 'analyses')} queued with ${engDesc(d.eng, d.model)}.`);
+    for (const id of d.ids || []) claimJob(id);
     return r;
   });
 }
@@ -446,7 +451,11 @@ function onProgress(d) {
 // a job ended: say so if it belongs to the open project or this page queued it
 function onJobEnded(d) {
   const j = d.job; if (!j || !P) return;
-  if (j.pid !== P.id && !myJobs.has(j.id)) return;
+  if (j.pid !== P.id && !myJobs.has(j.id)) {
+    unclaimedEnds.set(j.id, d);
+    if (unclaimedEnds.size > 50) unclaimedEnds.delete(unclaimedEnds.keys().next().value);
+    return;
+  }
   if (d.outcome === 'done') toast(`${j.kind === 'analyse' ? 'Analysed' : 'Compared'} “${trunc(j.stitle, 36)}”${j.note ? `; ${j.note}` : ''}.`);
   else if (d.outcome === 'failed') toast(`Could not ${j.kind === 'analyse' ? 'analyse' : 'compare'} “${trunc(j.stitle, 30)}”: ${j.error}`, true);
 }

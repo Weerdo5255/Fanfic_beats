@@ -1,4 +1,5 @@
-"""A stand-in for the Claude API (Messages and Models), for tests (test/mock-anthropic.mjs):
+"""A stand-in for the Claude API (Messages and Models), for tests (port of the Node version's
+test/mock-anthropic.mjs):
 
     python -m tests.mocks.mock_anthropic [--port 0] [--delay 0]
 

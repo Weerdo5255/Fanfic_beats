@@ -125,7 +125,7 @@ def test_quick_analysis_of_a_fanfic_compares_it_in_the_same_job(env):
     j = job(env, jid)
     assert (j['phase'], j['cp'], j['note'], j['step'], j['sub'], j['prog']) == ('align', None, '', '', '', None)
     evs = job_events(env, jid)
-    assert [(e['jobKind'], e['changed']) for e in evs] == [('analyse', ['fa']), ('analyse', ['fa'])]
+    assert [(e['jobKind'], e['changed']) for e in evs] == [('analyse', ['fa']), ('compare', ['fa'])]
     assert 'by' not in evs[0]
     assert stored(env)[0]['status'] == 'done'
 

@@ -360,7 +360,7 @@ def test_late_op_answer_after_the_event_read(server: Server, pages: Any) -> None
 
 def test_new_project_catches_up_with_events_before_its_answer(server: Server, pages: Any) -> None:
     """The quick analysis of a new project is written (and announced) before the page has the project's answer:
-    once the answer is in, the page fetches the newer rev the events announced."""
+    once the answer is in, the page fetches the newer rev the events announced, and announces the job's end once."""
     page = example(server, pages)
     page.evaluate(HOLD)
     page.evaluate('() => { window.__hold = {method: "POST", re: /\\/api\\/projects$/, ms: 1000}; }')
@@ -377,6 +377,9 @@ def test_new_project_catches_up_with_events_before_its_answer(server: Server, pa
     wait_for(lambda: server.ok('GET', f'/api/projects/{pid}?client={new_client()}')['rev'] >= 2, 10, 'its analysis')
     page.wait_for_function('pid => P.id === pid && !!orig().an', arg=pid)
     shown_revs_never_fall(page)
+    wait_toast(page, 'Analysed “Romeo and Juliet”.')
+    page.wait_for_timeout(200)
+    assert [t for t in toasts(page) if t.startswith('Analysed')] == ['Analysed “Romeo and Juliet”.']
 
 
 # ---------------------------------------------------------------- exports

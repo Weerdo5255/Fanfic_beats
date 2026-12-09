@@ -1,4 +1,5 @@
-"""A stand-in for the Ollama REST API, for tests and for trying the page without Ollama (test/mock-ollama.mjs):
+"""A stand-in for the Ollama REST API, for tests and for trying the page without Ollama (port of the Node version's
+test/mock-ollama.mjs):
 
     python -m tests.mocks.mock_ollama [--port 11434] [--delay 30]
 

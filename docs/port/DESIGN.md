@@ -1747,7 +1747,9 @@ All times: `now` is server epoch ms (D15).
 | `jobEnded` | `{job: JobView, outcome: 'done' \| 'failed'}` | all | a job ended done or failed; the page shows the toast only if the job's project is open or this page queued the job (D5) |
 
 `by` is the client id of the request that caused the write (absent for job writes and the CLI). `job` and `jobKind`
-are set for job writes. `changed` lists sids whose story record was added, removed or changed (`Diff.changed_sids`).
+are set for job writes; `jobKind` names what the write stores: `analyse` for an analysis, `compare` for a comparison,
+also the comparison step of an analyse job (so the page clears its selection when an analysis lands, as fix3's
+`jobAnalyse` does, and keeps it through the comparison that follows). `changed` lists sids whose story record was added, removed or changed (`Diff.changed_sids`).
 `seq` is `JobQueue.seq` (one counter for `jobs` and `progress`, increased under the queue lock each time a payload is
 built; it restarts with the server, and a new stream's `hello` tells the page to reset it).
 
@@ -2016,7 +2018,9 @@ Handlers:
   job with that id in `JQ.jobs` (nothing if the id is not there), `scheduleJobsUi(false)`.
 - `jobEnded`: if `job.pid === P.id || myJobs.has(job.id)`: toast ``{Analysed|Compared} “{trunc(stitle, 36)}”{; note}.``
   (done) or error toast ``Could not {analyse|compare} “{trunc(stitle, 30)}”: {error}`` (failed) (queue.md 10.5).
-  `myJobs` holds the ids of jobs this page queued (from enqueue and bulk answers).
+  `myJobs` holds the ids of jobs this page queued (from enqueue, bulk, op and new-project answers). Any other end is
+  kept in `unclaimedEnds` (the last 50): a job can end before the answer that queued it arrives (a new project's quick
+  analysis), and `claimJob` announces such an end when the answer names the job.
 
 Hidden tabs: when the page has been hidden (`visibilitychange`) for 2 minutes it closes its stream; when it becomes
 visible it reopens it and resyncs (section 13, E7).
@@ -2116,7 +2120,7 @@ Fates: **keep** (moved unchanged into the named file), **edit** (kept, changed a
 | `elapsed` 2656 | edit: uses `srvNow()` |
 | `UNFIN` 2333, `jobLive` 2334, `jobById` 2335, `jobCmp` 2336, `pendingJob` 2338, `lastFailed` 2340 | edit: read `JQ.jobs` |
 | `blockedBy` 2361 | edit: `j => j.blockedBy ? jobById(j.blockedBy) : null` |
-| `CLIENT`, `JQ`, `VD`, `undoAvail`, `seenRev`, `exAlias`, `myJobs`, `pendingSel`, `clockOffset`, `srvNow` | new |
+| `CLIENT`, `JQ`, `VD`, `undoAvail`, `seenRev`, `exAlias`, `myJobs`, `unclaimedEnds`, `pendingSel`, `clockOffset`, `srvNow` | new |
 | `rid` 464, `nowIso` 468, `hashStr` 471, `slug` 472, `sp` 476 | remove (py: `jscompat`, `model`) |
 | `CH` 496, `EV` 497, `DT` 498, `byPos` 499, `AL` 500, `makeSample` 508 | remove (py: `example.py`; the page fetches the example) |
 | `AI` 791, `aiState` 791, `DL` 792, `TAB` 795, `bc` 796, `bcPost` 797, `CHUNK` 803 | remove (dropped; `aiState === 'checking'` in `tabSources` becomes `!SRV.cfg`, W3) |

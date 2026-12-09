@@ -116,10 +116,11 @@ def _read(q: JobQueue, pid: str) -> dict:
         raise _store_error(e) from e
 
 
-def _write(q: JobQueue, j: dict, fn: Callable[[dict], Any]) -> Any:
-    """store.update for a job's result (design 4.8): a missing project is `gone`, a failed write `save_failed`."""
+def _write(q: JobQueue, j: dict, fn: Callable[[dict], Any], kind: str) -> Any:
+    """store.update for a job's result (design 4.8): a missing project is `gone`, a failed write `save_failed`.
+    kind: what the write stores ('analyse' or 'compare', also for the comparison step of an analyse job)."""
     try:
-        return q.store.update(j['pid'], fn, job=j['id'], job_kind=j['kind']).result
+        return q.store.update(j['pid'], fn, job=j['id'], job_kind=kind).result
     except ApiError as e:
         raise _store_error(e) from e
 
@@ -200,7 +201,7 @@ def _store_analysis(q: JobQueue, j: dict, an: dict, read_at: str) -> dict:
                 'fics': [{'id': f['id'], 'title': f['title']} for f in map(p['stories'].get, p['ficIds'])
                          if f and js_truthy(f.get('an'))] if t['role'] == 'original' else [],
                 'origReady': bool(og and js_truthy(og.get('an'))), 'pname': p['name']}
-    return _write(q, j, fn)
+    return _write(q, j, fn, 'analyse')
 
 
 def _compare_fics(q: JobQueue, j: dict, fic_list: list[dict], gap_note: str) -> None:
@@ -280,6 +281,6 @@ def run_compare(q: JobQueue, j: dict, ctx: JobCtx) -> None:
             al['stale'] = True
             stale = True
         f2['al'] = al
-    _write(q, j, fn)
+    _write(q, j, fn, 'compare')
     if stale:
         q.set_fields(j, note='one of the texts was re-analysed meanwhile, so compare it again')
