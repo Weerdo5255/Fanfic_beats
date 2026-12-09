@@ -1,7 +1,23 @@
 """undo: diffs of one write, the steps made from them, applying a step to a project changed since, and the stacks."""
 import copy
 
-from canon_beat_mapper.undo import Diff, Step, UndoStore, apply_undo, diff_project, step_from_diff
+import pytest
+
+from canon_beat_mapper.jscompat import ms_from_iso
+from canon_beat_mapper.model import an_fp
+from canon_beat_mapper.undo import (
+    Diff,
+    JobWrites,
+    Step,
+    UndoStore,
+    apply_undo,
+    diff_project,
+    step_from_diff,
+    text_fp,
+)
+
+AT = '2026-12-01T10:00:00.000Z'
+LATER = '2026-12-05T00:00:00.000Z'
 
 
 def _story(sid, role='fanfic', title=None):
@@ -57,7 +73,7 @@ def test_step_entries():
         {'kind': 'sfield', 'sid': 'a', 'key': 'title', 'before': 'A', 'after': 'A2'},
         {'kind': 'sfield', 'sid': 'a', 'key': 'textEdited', 'before': None, 'after': 'now'},
         {'kind': 'story', 'sid': 'd', 'before': None, 'after': _story('d')},
-        {'kind': 'story', 'sid': 'b', 'before': _story('b'), 'after': None, 'index': 2},
+        {'kind': 'story', 'sid': 'b', 'before': _story('b'), 'after': None, 'index': 2, 'origFp': ''},
         {'kind': 'ficIds', 'removed': [{'id': 'b', 'index': 1}], 'added': ['d']}]
 
 
@@ -126,6 +142,160 @@ def test_undo_of_an_add_drops_the_id_only_when_its_story_goes():
     p['stories']['d']['title'] = 'edited since'    # the story differs: it stays, and so does its id
     q = copy.deepcopy(p)
     assert apply_undo(q, step) == 'none' and q['ficIds'] == ['a', 'b', 'c', 'd']
+
+
+def _analysed(p):
+    """p with its original and fanfic b analysed at AT, and b compared."""
+    for sid in 'ob':
+        p['stories'][sid].update(engine='quick', analyzedAt=AT, an={'events': [{'id': 'e1'}]})
+    p['stories']['b']['al'] = {'beats': {'e1': {'o': 'e1', 'rel': 'same'}}}
+    return p
+
+
+def _job_writes(p, sid, jobs, at=LATER, text=None):
+    """What an analysis (of `text`, by default the story's text) and then a comparison write into story sid, recorded
+    in jobs as jobrun records them."""
+    s = p['stories'][sid]
+    s.update(engine='quick', model=None, analyzedAt=at, an={'events': [{'id': 'e9'}]}, al=None)
+    jobs.analysed(p['id'], s, s['text'] if text is None else text)
+    s['al'] = {'beats': {'e9': {'o': None, 'rel': 'new'}}, 'omitted': {'e1': ''}}
+    jobs.compared(p['id'], s)
+
+
+def _add_d(p):
+    p['stories']['d'] = _story('d')
+    p['ficIds'].append('d')
+
+
+def test_undo_of_an_add_removes_it_after_jobs_wrote_into_it():
+    before = _project()
+    step, p = _step(before, _add_d)
+    jobs = JobWrites()
+    _job_writes(p, 'd', jobs)                      # its analysis and comparison landed: job results are no step
+    q = copy.deepcopy(p)
+    assert apply_undo(q, step, jobs) == 'all'
+    assert 'd' not in q['stories'] and q['ficIds'] == ['a', 'b', 'c']
+    # what other writes add to a comparison, and a textEdited that only dates the (unchanged) text, do not keep it
+    p['stories']['d']['al'].update(stale=True, omitted={})
+    p['stories']['d']['textEdited'] = LATER
+    assert apply_undo(p, step, jobs) == 'all' and 'd' not in p['stories']
+
+
+@pytest.mark.parametrize('key, value', [('title', 'renamed'), ('author', 'someone'), ('text', 'rewritten'),
+                                        ('role', 'original')])
+def test_undo_of_an_add_keeps_it_once_a_user_field_changed(key, value):
+    before = _project()
+    step, p = _step(before, _add_d)
+    jobs = JobWrites()
+    _job_writes(p, 'd', jobs)
+    p['stories']['d'][key] = value
+    q = copy.deepcopy(p)
+    assert apply_undo(p, step, jobs) == 'none' and p == q
+
+
+@pytest.mark.parametrize('jobs', [JobWrites(), None])
+@pytest.mark.parametrize('edit', ['an', 'al'])
+def test_undo_of_an_add_keeps_it_after_a_hand_edit_of_its_beats(edit, jobs):
+    """A beat or match edited since (in any tab) keeps the added story, as a changed title does. Without a record of
+    what jobs wrote (None), every change to an or al counts as a hand edit."""
+    before = _project()
+    step, p = _step(before, _add_d)
+    _job_writes(p, 'd', jobs or JobWrites())
+    s = p['stories']['d']
+    if edit == 'an':
+        s['an']['events'].append({'id': 'e10', 'title': 'by hand'})
+    else:
+        s['al']['beats']['e9'] = {'o': 'e1', 'rel': 'altered', 'note': 'by hand'}
+    q = copy.deepcopy(p)
+    assert apply_undo(p, step, jobs) == 'none' and p == q
+
+
+def test_undo_of_a_removal_marks_the_comparison_stale_after_the_original_was_analysed_again():
+    before = _analysed(_project())
+
+    def remove_b(p):
+        del p['stories']['b']
+        p['ficIds'].remove('b')
+    step, p = _step(before, remove_b)
+    assert step.entries[0]['origFp'] == an_fp(before['stories']['o'])
+    q = copy.deepcopy(p)
+    assert apply_undo(q, step) == 'all' and q == before           # the original unchanged: the comparison is current
+    p['stories']['o'].update(analyzedAt=LATER, an={'events': [{'id': 'e2'}]})
+    assert apply_undo(p, step) == 'all'
+    assert p['stories']['b']['al'] == {**before['stories']['b']['al'], 'stale': True}
+    assert step.entries[0]['before']['al'].get('stale') is None   # the step keeps its own copy
+
+
+def test_a_comparison_put_back_by_a_field_entry_is_marked_stale_too():
+    before = _analysed(_project())
+    step, p = _step(before, lambda p: p['stories']['b']['al']['beats'].update(e1={'o': None, 'rel': 'new'}))
+    assert step.entries[0]['origFp'] == an_fp(before['stories']['o'])
+    p['stories']['o']['analyzedAt'] = LATER
+    assert apply_undo(p, step) == 'all' and p['stories']['b']['al']['stale'] is True
+
+
+EDITED_BEFORE = '2026-11-01T00:00:00.000Z'
+EDITED = '2026-12-02T00:00:00.000Z'
+
+
+def _text_edit():
+    """Fanfic b analysed at AT, its text edited at EDITED: the step and the project after it."""
+    before = _analysed(_project())
+    before['stories']['b']['textEdited'] = EDITED_BEFORE
+    step, p = _step(before, lambda p: p['stories']['b'].update(text='new text', textEdited=EDITED))
+    return before, step, p
+
+
+def test_a_text_entry_carries_its_textedited():
+    _, step, _ = _text_edit()
+    assert step.entries == [{'kind': 'sfield', 'sid': 'b', 'key': 'text', 'before': 'text of b', 'after': 'new text',
+                             'at': AT, 'edited': [EDITED_BEFORE, EDITED]}]
+
+
+def test_undo_of_a_text_edit_not_analysed_since_puts_textedited_back():
+    before, step, p = _text_edit()
+    p['stories']['b']['textEdited'] = '2026-12-03T00:00:00.000Z'  # edited again since, back to the same text
+    assert apply_undo(p, step) == 'all' and p == before
+
+
+@pytest.mark.parametrize('made_from, hint', [('new text', True), ('text of b', False)])
+def test_undo_of_a_text_edit_after_a_new_analysis(made_from, hint):
+    """The text put back counts as edited after the analysis stored since unless that analysis was made from it."""
+    _, step, p = _text_edit()
+    jobs = JobWrites()
+    _job_writes(p, 'b', jobs, text=made_from)
+    assert apply_undo(p, step, jobs) == 'all'
+    s = p['stories']['b']
+    assert s['text'] == 'text of b' and s['an'] == {'events': [{'id': 'e9'}]} and s['analyzedAt'] == LATER
+    if hint:
+        assert s['textEdited'] > s['analyzedAt']                   # the page shows "edited after the last analysis"
+        assert ms_from_iso(s['textEdited']) is not None
+    else:
+        assert s['textEdited'] == EDITED_BEFORE
+
+
+@pytest.mark.parametrize('at, hint', [('2026-12-01T12:00:00.000Z', False), (EDITED, True), (LATER, True)])
+def test_undo_of_a_text_edit_judges_an_unknown_analysis_by_time(at, hint):
+    """An analysis JobWrites does not know: one that read the text before the edit was made from the text put back."""
+    _, step, p = _text_edit()
+    _job_writes(p, 'b', JobWrites(), at=at)
+    assert apply_undo(p, step) == 'all'
+    s = p['stories']['b']
+    assert (s['textEdited'] > s['analyzedAt']) is hint and (hint or s['textEdited'] == EDITED_BEFORE)
+
+
+def test_job_writes():
+    jobs = JobWrites()
+    s = {'id': 'b', 'analyzedAt': AT, 'engine': 'quick', 'an': {'events': []}, 'al': {'beats': {}, 'stale': True}}
+    assert jobs.text_of('p', s) is None and not jobs.made('p', s, 'an') and not jobs.made('p', s, 'al')
+    assert jobs.made('p', {'id': 'b', 'an': None}, 'an')
+    jobs.analysed('p', s, 'the text \ud800')                     # a lone surrogate is a text like any other
+    jobs.compared('p', {**s, 'al': {'beats': {}, 'omitted': {'e1': 'gone'}}})
+    assert jobs.text_of('p', s) == text_fp('the text \ud800') and jobs.made('p', s, 'an') and jobs.made('p', s, 'al')
+    assert jobs.text_of('p', {**s, 'engine': 'ollama'}) is None and not jobs.made('q', s, 'an')
+    jobs.LIMIT = 2
+    jobs.compared('p', {'id': 'c', 'al': {'beats': {'x': {}}}})
+    assert not jobs.made('p', s, 'an') and jobs.made('p', s, 'al')    # the oldest entry went
 
 
 def test_ficids_only_step_and_dangling_ids():

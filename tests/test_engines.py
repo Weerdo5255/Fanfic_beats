@@ -254,7 +254,8 @@ def test_settings_change_probes_again(tmp_path, om):
     s.probe_all()
     assert s.engines.states()['ollama'] == {'ok': True}
     published = s.published
-    s.write({'OLLAMA_HOST': closed_url(), 'OLLAMA_MODEL': 'mock-llm:1b'})
+    dead = closed_url()
+    s.write({'OLLAMA_HOST': dead, 'OLLAMA_MODEL': 'mock-llm:1b'})
     s.settings.config()                                       # sees the change: on_change -> settings_changed
     assert s.published > published
     deadline = time.monotonic() + 10
@@ -262,7 +263,7 @@ def test_settings_change_probes_again(tmp_path, om):
         time.sleep(0.02)
     assert s.engines.states()['ollama'] == {'ok': False, 'why': 'not reachable'}
 
-    s.write({'OLLAMA_HOST': closed_url(), 'OLLAMA_MODEL': 'mock-llm:1b', 'OLLAMA_CONCURRENCY': '2'})
+    s.write({'OLLAMA_HOST': dead, 'OLLAMA_MODEL': 'mock-llm:1b', 'OLLAMA_CONCURRENCY': '2'})
     before = s.engines.config_payload()['ollama']['checkedAt']
     s.settings.config()                                       # not a connection change: no new probe
     assert s.engines.config_payload()['ollama']['checkedAt'] == before

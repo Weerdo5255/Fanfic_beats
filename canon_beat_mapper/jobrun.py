@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 from .errors import ApiError, LlmError
 from .jscompat import js_trim, js_truthy, now_iso
 from .llm import llm_align, llm_extract
-from .model import SERVER_ENGINES, orig
+from .model import SERVER_ENGINES, edited_after, orig
 from .quick import quick_align, quick_extract
 
 if TYPE_CHECKING:
@@ -159,7 +159,7 @@ def run_analyse(q: JobQueue, j: dict, ctx: JobCtx) -> None:
             raise LlmError('empty')
         gaps = (ctx.cp or {}).get('gaps') or []
         gap_note = f"no beats came back for part {', '.join(map(str, gaps))} of the text; check the map" if gaps else ''
-        info = _store_analysis(q, j, an, read_at)
+        info = _store_analysis(q, j, an, read_at, src['text'])
         with q.lock:
             # one block: nothing else changes the queue between these scans and the inserts
             j.update(phase='align', cp=None, pname=info['pname'] or j['pname'], note=gap_note)
@@ -181,8 +181,11 @@ def run_analyse(q: JobQueue, j: dict, ctx: JobCtx) -> None:
         run_compare(q, j, ctx)
 
 
-def _store_analysis(q: JobQueue, j: dict, an: dict, read_at: str) -> dict:
-    """Writes the analysis into the story (queue.md 8.1) and returns {role, fics, origReady, pname}."""
+def _store_analysis(q: JobQueue, j: dict, an: dict, read_at: str, text: str) -> dict:
+    """Writes the analysis of `text` into the story (queue.md 8.1), records it in store.job_writes for undo, and
+    returns {role, fics, origReady, pname}. When the story's text is no longer that text and no edit since read_at
+    says so (an undo put back an older text and its textEdited), textEdited is set after read_at, so the analysis
+    shows as made before the last edit."""
     eng = j['eng']
     # read before the write: the write runs under the project lock, which never calls Engines
     model = (j['modelUsed'] or j['model'] or q.engines.server_model(eng) or None) if eng in SERVER_ENGINES else None
@@ -192,6 +195,9 @@ def _store_analysis(q: JobQueue, j: dict, an: dict, read_at: str) -> dict:
         if not t:
             raise LlmError('gone')
         t.update(an=an, engine=eng, model=model, analyzedAt=read_at)
+        q.store.job_writes.analysed(j['pid'], t, text)
+        if t.get('text') != text and not (t.get('textEdited') or '') > read_at:
+            t['textEdited'] = edited_after(read_at)
         if t['role'] == 'original':
             for fid in p['ficIds']:
                 f = p['stories'].get(fid)
@@ -278,7 +284,7 @@ def _compare_step(q: JobQueue, j: dict, gap_note: str) -> bool:
 
 def run_compare(q: JobQueue, j: dict, ctx: JobCtx) -> None:
     """alignJob (queue.md 10.7): compare the fanfic with the project's current original and store the result,
-    marked stale when either text was analysed again meanwhile."""
+    marked stale when either text was analysed again meanwhile, and record it in store.job_writes for undo."""
     p = _read(q, j['pid'])
     o, f = orig(p), p['stories'].get(j['sid'])
     if not f:
@@ -305,6 +311,7 @@ def run_compare(q: JobQueue, j: dict, ctx: JobCtx) -> None:
             al['stale'] = True
             stale = True
         f2['al'] = al
+        q.store.job_writes.compared(j['pid'], f2)
     _write(q, j, fn, 'compare')
     if stale:
         q.set_fields(j, note='one of the texts was re-analysed meanwhile, so compare it again')

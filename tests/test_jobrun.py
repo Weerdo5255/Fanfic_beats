@@ -16,8 +16,11 @@ from canon_beat_mapper import jobrun, providers
 from canon_beat_mapper import store as store_mod
 from canon_beat_mapper.errors import LlmError
 from canon_beat_mapper.jscompat import js_json, u16len
+from canon_beat_mapper.model import al_fp, an_fp, orig
+from canon_beat_mapper.ops import Ops
 from canon_beat_mapper.providers import anthropic as claude
 from canon_beat_mapper.providers import cancelled
+from canon_beat_mapper.undo import UndoStore
 from tests.mocks.fake_llm import fake_reply
 from tests.mocks.mock_anthropic import start_mock_anthropic
 from tests.test_providers import needs_sdk, settings_for
@@ -271,10 +274,10 @@ def test_fanfic_stored_before_the_original_is_compared_once(env, monkeypatch, or
     store_analysis, persist = jobrun._store_analysis, env.q.persist
     fic_stored, held = threading.Event(), []
 
-    def hooked_store(q, j, an, read_at):
+    def hooked_store(q, j, *args):
         if j['id'] == o:
             assert fic_stored.wait(5)
-        info = store_analysis(q, j, an, read_at)
+        info = store_analysis(q, j, *args)
         if j['id'] == f:
             fic_stored.set()
             if order == 'original job ends first':
@@ -354,6 +357,209 @@ def test_an_edit_made_during_a_job_is_kept(env, provider):
     s = story(env, 'fa')
     assert s['title'] == 'Renamed meanwhile' and s['engine'] == 'ollama' and s['an']['events']
     assert job(env, jid)['stitle'] == 'Renamed meanwhile'      # its comparison step read the story again
+
+
+# ---------------------------------------------------------------- undo of an op whose jobs ran (design 5.5)
+
+NEW_TEXT = ('Juliet runs away to Mantua before the feast. Romeo stays in Verona and marries Rosaline. Tybalt makes '
+            'peace with the Montagues. Nobody dies, and the families share a meal.')
+
+
+def ops(env) -> Ops:
+    return Ops(env.store, UndoStore(), env.q, env.engines)
+
+
+def test_undo_of_a_text_edit_after_its_reanalysis_and_comparisons(env):
+    example(env)
+    o = ops(env)
+    old_text = story(env, 'o1')['text']
+    r = o.run('pex', 'edit_story', C1, {'sid': 'o1', 'text': NEW_TEXT, 'analyse': {'eng': 'quick'}})
+    done(env, r['job']['job']['id'])
+    wait_for(lambda: not env.q.live_jobs('pex'))       # the comparisons it queued against the new beats
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    p = env.store.get('pex')
+    og = orig(p)
+    assert og['text'] == old_text and og['textEdited'] > og['analyzedAt']      # "edited after the last analysis"
+    beats = {e['id'] for e in og['an']['events']}
+    for f in map(p['stories'].get, p['ficIds']):        # each comparison is of the original's analysis it now has
+        assert not f['al'].get('stale') and {b['o'] for b in f['al']['beats'].values() if b['o']} <= beats
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'empty'}       # job results are no undo steps
+
+
+def test_an_analysis_running_at_undo_time_is_older_than_the_text_put_back(env, provider):
+    example(env)
+    o = ops(env)
+    old_text = story(env, 'fa')['text']
+    gate = provider.hold(lambda prompt: FA in prompt)
+    r = o.run('pex', 'edit_story', C1, {'sid': 'fa', 'text': NEW_TEXT, 'analyse': {'eng': 'ollama'}})
+    wait_for(lambda: provider.count(lambda prompt: FA in prompt))       # it has read the edited text
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    assert story(env, 'fa')['textEdited'] is None
+    gate.set()
+    done(env, r['job']['job']['id'])
+    s = story(env, 'fa')
+    assert s['text'] == old_text and s['engine'] == 'ollama'
+    assert s['textEdited'] > s['analyzedAt']          # the analysis of the edited text is not shown as current
+
+
+def test_undo_of_an_added_fanfic_cancels_its_running_analysis(env, provider):
+    example(env)
+    o = ops(env)
+    added = 'TITLE: Lark Song\nSTORY TEXT:'
+    provider.hold(lambda prompt: added in prompt)
+    r = o.run('pex', 'add_fanfic', C1, {'title': 'Lark Song', 'text': NEW_TEXT, 'analyse': {'eng': 'ollama'}})
+    sid, jid = r['result']['sid'], r['job']['job']['id']
+    wait_for(lambda: provider.count(lambda prompt: added in prompt))
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    wait_for(lambda: status(env, jid) == 'cancelled')
+    p = env.store.get('pex')
+    assert sid not in p['stories'] and p['ficIds'] == ['fa', 'fb', 'fc'] and not env.q.live_jobs('pex')
+
+
+C2 = 'clientbbbb02'
+FIC_TEXT = ('Romeo meets Juliet at the feast. Tybalt challenges Romeo in the square. Juliet drinks the potion. Romeo '
+            'returns from Mantua and finds her asleep.')
+OTHER_TEXT = 'Mercutio opens a bakery in Verona. Benvolio buys bread every day. Tybalt burns the ovens.'
+
+
+def idle(env, pid: str = 'pex') -> None:
+    wait_for(lambda: not env.q.live_jobs(pid), 15)
+
+
+def hint(s: dict) -> bool:
+    """The page's "The text was edited after the last analysis." (view.js: textEdited > analyzedAt)."""
+    return bool(s.get('textEdited')) and s['textEdited'] > (s.get('analyzedAt') or '')
+
+
+@pytest.mark.parametrize('how', ['analysed with the edit', 'analysed on its own'])
+def test_undo_of_an_add_after_its_text_edit_and_reanalysis_were_undone(env, how):
+    example(env)
+    o = ops(env)
+    o.run('pex', 'rename', C1, {'name': 'Mine'})
+    sid = o.run('pex', 'add_fanfic', C1, {'title': 'Lark', 'text': FIC_TEXT,
+                                          'analyse': {'eng': 'quick'}})['result']['sid']
+    idle(env)
+    if how == 'analysed with the edit':
+        o.run('pex', 'edit_story', C1, {'sid': sid, 'text': OTHER_TEXT, 'analyse': {'eng': 'quick'}})
+    else:
+        o.run('pex', 'edit_story', C1, {'sid': sid, 'text': OTHER_TEXT})
+        done(env, enqueue(env, 'analyse', sid, eng='quick'))
+    idle(env)
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    s = story(env, sid)
+    assert s['text'] == FIC_TEXT and hint(s)                # its beats are of the edited text
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}           # the add: gone
+    p = env.store.get('pex')
+    assert sid not in p['stories'] and p['ficIds'] == ['fa', 'fb', 'fc'] and p['name'] == 'Mine'
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}           # then the rename
+    assert env.store.get('pex')['name'] != 'Mine'
+
+
+def test_undo_of_an_add_after_an_analysis_landed_under_an_undone_text_edit(env, provider):
+    """The analysis of the edited text lands after the edit was undone and marks the text as edited after it; the
+    add is still undone in one step."""
+    example(env)
+    o = ops(env)
+    o.run('pex', 'rename', C1, {'name': 'Mine'})
+    sid = o.run('pex', 'add_fanfic', C1, {'title': 'Lark', 'text': FIC_TEXT,
+                                          'analyse': {'eng': 'quick'}})['result']['sid']
+    idle(env)
+    gate = provider.hold(lambda prompt: 'TITLE: Lark\n' in prompt)
+    r = o.run('pex', 'edit_story', C1, {'sid': sid, 'text': OTHER_TEXT, 'analyse': {'eng': 'ollama'}})
+    wait_for(lambda: provider.count(lambda prompt: 'TITLE: Lark\n' in prompt))      # it has read the edited text
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    gate.set()
+    done(env, r['job']['job']['id'])
+    idle(env)
+    s = story(env, sid)
+    assert s['text'] == FIC_TEXT and s['engine'] == 'ollama' and hint(s)
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    p = env.store.get('pex')
+    assert sid not in p['stories'] and p['name'] == 'Mine'
+
+
+def test_undo_of_an_edit_made_while_an_analysis_of_the_old_text_ran(env, provider):
+    """The analysis read the text before the edit and landed after it: undo puts back the text it was made from,
+    so no "edited after the last analysis" hint."""
+    example(env)
+    o = ops(env)
+    before = story(env, 'fa')
+    gate = provider.hold(lambda prompt: FA in prompt)
+    jid = enqueue(env, 'analyse', 'fa', eng='ollama')
+    wait_for(lambda: provider.count(lambda prompt: FA in prompt))       # it has read the old text
+    o.run('pex', 'edit_story', C1, {'sid': 'fa', 'text': NEW_TEXT})
+    gate.set()
+    done(env, jid)
+    idle(env)
+    assert hint(story(env, 'fa'))                         # right: the analysis is of the text before the edit
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    s = story(env, 'fa')
+    assert s['text'] == before['text'] and s['engine'] == 'ollama' and s['textEdited'] == before['textEdited']
+    assert not hint(s)
+
+
+def test_undo_of_an_edit_and_its_edit_back_each_analysed(env):
+    """Text A, edited to B and analysed, then back to A and analysed. Two undos put back A with the analysis of A:
+    both are complete, and no hint is shown."""
+    example(env)
+    o = ops(env)
+    a = story(env, 'fa')
+    o.run('pex', 'edit_story', C1, {'sid': 'fa', 'text': NEW_TEXT, 'analyse': {'eng': 'quick'}})
+    idle(env)
+    o.run('pex', 'edit_story', C1, {'sid': 'fa', 'text': a['text'], 'analyse': {'eng': 'quick'}})
+    idle(env)
+    an_of_a = story(env, 'fa')['an']
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    s = story(env, 'fa')
+    assert s['text'] == NEW_TEXT and hint(s)              # B with the analysis of A
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    s = story(env, 'fa')
+    assert s['text'] == a['text'] and s['an'] == an_of_a and s['textEdited'] == a['textEdited'] and not hint(s)
+
+
+def _hand_edit(o: Ops, client: str, sid: str, what: str) -> None:
+    """A beat dialog save on story sid by `client`: a new beat, or another canon beat for the match of its first."""
+    p = o.store.get('pex')
+    s, og = p['stories'][sid], orig(p)
+    base = {'anFp': an_fp(s), 'origAnFp': an_fp(og), 'alFp': al_fp(s)}
+    if what == 'a new beat':
+        args = {'eid': None, 'title': 'Written in tab B', 'summary': 'By hand.', 'weight': 'major', 'fn': 'setup',
+                'pos': 50, 'match': {'o': None, 'rel': 'same', 'note': ''}}
+    else:
+        e = s['an']['events'][0]
+        m = s['al']['beats'].get(e['id']) or {}
+        other = next(c['id'] for c in og['an']['events'] if c['id'] != m.get('o'))
+        args = {k: e[k] for k in ('title', 'summary', 'weight', 'fn', 'pos')}
+        args.update(eid=e['id'], match={'o': other, 'rel': 'altered', 'note': 'Matched by hand.'})
+    r = o.run('pex', 'save_beat', client, {'sid': sid, 'base': base, **args})
+    assert r['result']['matchSkipped'] is False
+
+
+@pytest.mark.parametrize('what', ['a new beat', 'a match'])
+def test_undo_of_an_add_keeps_it_after_a_hand_edit_in_another_tab(env, what):
+    example(env)
+    o = ops(env)
+    o.run('pex', 'rename', C1, {'name': 'Mine'})
+    sid = o.run('pex', 'add_fanfic', C1, {'title': 'Lark', 'text': FIC_TEXT,
+                                          'analyse': {'eng': 'quick'}})['result']['sid']
+    idle(env)
+    assert story(env, sid)['al']                          # analysed and compared
+    _hand_edit(o, C2, sid, what)
+    kept = story(env, sid)
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'none'}        # as for a title changed there
+    assert story(env, sid) == kept
+
+
+def test_undo_of_an_add_removes_it_after_its_hand_edit_was_undone(env):
+    example(env)
+    o = ops(env)
+    sid = o.run('pex', 'add_fanfic', C1, {'title': 'Lark', 'text': FIC_TEXT,
+                                          'analyse': {'eng': 'quick'}})['result']['sid']
+    idle(env)
+    _hand_edit(o, C2, sid, 'a new beat')
+    assert o.run('pex', 'undo', C2, {})['result'] == {'outcome': 'all'}
+    assert o.run('pex', 'undo', C1, {})['result'] == {'outcome': 'all'}
+    assert sid not in env.store.get('pex')['stories']
 
 
 # ---------------------------------------------------------------- cancel, resume, restart

@@ -144,6 +144,62 @@ def test_undo_nothing_and_ctrl_z(server: Server, pages: Any) -> None:
     assert page.is_disabled('#bUndo')
 
 
+def test_undo_removes_a_copied_fanfic_after_its_comparison(server: Server, pages: Any) -> None:
+    stored_project(server, 'Copy source')                      # its fanfic is analysed with the quick engine
+    pid, _ = stored_project(server, 'Copy target', fics=0)
+    page = pages.open(url(server))
+    show(page, pid)
+    page.click('#bAddFic')
+    page.wait_for_selector('#dlgStory[open]')
+    page.click('#dsTabs [data-dt="other"]')
+    page.locator('#dsOtherList label', has_text='Copy source').locator('[data-copy]').click()
+    wait_toast(page, 'Added “Fic 1”.')
+    sid = page.evaluate('() => P.ficIds[0]')
+    page.wait_for_function('sid => !!P.stories[sid].al', arg=sid, timeout=20000)     # its quick comparison landed
+    wait_toast(page, 'Compared “Fic 1”.')
+    page.click('#bUndo')
+    page.wait_for_function('sid => !P.stories[sid] && !P.ficIds.length', arg=sid)
+    wait_toast(page, 'Undone.')
+    assert page.locator(f'#map [data-k^="f|{sid}|"]').count() == 0
+    assert page.is_disabled('#bUndo')
+
+
+def test_undo_removes_an_added_fanfic_after_its_reanalysed_text_edit_was_undone(server: Server, pages: Any) -> None:
+    pid, _ = stored_project(server, 'Edit and undo', fics=0)
+    page = pages.open(url(server))
+    show(page, pid)
+    page.fill('#pname', 'Mine')
+    page.press('#pname', 'Enter')
+    page.wait_for_function('() => P.name === "Mine" && undoAvail')
+    page.click('#bAddFic')
+    page.wait_for_selector('#dlgStory[open]')
+    page.fill('#dsStoryTitle', 'Lark Song')
+    page.fill('#dsText', FIC)
+    page.select_option('#dsEngSel', 'quick')
+    page.click('#dsGo')
+    page.wait_for_function('() => P.ficIds.length === 1')
+    sid = page.evaluate('() => P.ficIds[0]')
+    page.wait_for_function('sid => !!P.stories[sid].al', arg=sid, timeout=20000)
+    # its text edited and analysed again (as the story dialog sends it)
+    page.evaluate('s => op("edit_story", {sid: s, text: "Juliet runs away to Mantua. Romeo stays in Verona.", '
+                  'analyse: {eng: "quick"}})', sid)
+    page.wait_for_function('sid => { const s = P.stories[sid]; return s.textEdited && s.analyzedAt > s.textEdited '
+                           '&& !!s.al; }', arg=sid, timeout=20000)
+    undone = 'n => window.__toasts.filter(t => t === "Undone.").length === n && undoAvail === (n < 3)'
+    page.click('#bUndo')                        # the edit: its old text, marked as edited after the analysis
+    page.wait_for_function(undone, arg=1)
+    assert page.evaluate('sid => P.stories[sid].textEdited > P.stories[sid].analyzedAt', sid)
+    page.click('#bUndo')                        # the add
+    page.wait_for_function(undone, arg=2)
+    assert page.evaluate('sid => [!!P.stories[sid], P.ficIds.length, P.name]', sid) == [False, 0, 'Mine']
+    assert page.locator(f'#map [data-k^="f|{sid}|"]').count() == 0
+    page.click('#bUndo')                        # the rename
+    page.wait_for_function(undone, arg=3)
+    assert page.evaluate('() => P.name') == 'Edit and undo'
+    assert not any(t.startswith(('Nothing was undone', 'Undone in part')) for t in toasts(page))
+    assert page.is_disabled('#bUndo')
+
+
 def test_offline_answer_and_stream_reconnect(server: Server, pages: Any) -> None:
     pid, _ = stored_project(server, 'Offline test')
     page = pages.open(url(server))

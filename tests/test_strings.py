@@ -149,8 +149,8 @@ def test_new_page_texts_present() -> None:
     for text in ['Connecting…', 'Saved on this computer', 'Not connected', 'Loading project…',
                  'Example project. Your edits become a new project saved on this computer.',
                  'Canon Beat Mapper is not answering, so that change was not saved.', 'Undone.',
-                 'Undone in part: some of it was changed in another tab.',
-                 'Nothing was undone: it was all changed in another tab.',
+                 'Undone in part: some of it was changed since, in another tab or by an analysis or comparison.',
+                 'Nothing was undone: it was all changed since, in another tab or by an analysis or comparison.',
                  '“<…>” and every text in it will be removed from this computer. Save a project file first if you may '
                  'want it back.',
                  'projects from the browser version are stored in this browser.',

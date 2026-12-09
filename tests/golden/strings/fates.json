@@ -1,6 +1,6 @@
 {
  "source": "DESIGN.md sections 10.1 and 10.2 (rows in order), plus EXTRA rows from other sections",
- "sectionSha256": "228a314c0023a691a09f4721791f55c2b6240b036206eed147d9c713d95da451",
+ "sectionSha256": "4d34f93469dda043e4e241d8a504ac7f9937d1f3cdca3829caa617879e65b061",
  "placeholder": "<…>",
  "rows": [
   {
@@ -165,7 +165,7 @@
    "table": "10.1",
    "where": "undo toasts (new, D11)",
    "old": [],
-   "new": "`Undone in part: some of it was changed in another tab.` / `Nothing was undone: it was all changed in another tab.`",
+   "new": "`Undone in part: some of it was changed since, in another tab or by an analysis or comparison.` / `Nothing was undone: it was all changed since, in another tab or by an analysis or comparison.`",
    "fate": "new",
    "literals": []
   },

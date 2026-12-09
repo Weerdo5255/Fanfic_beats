@@ -303,7 +303,7 @@ async function undo() {
   if (!undoAvail) return;
   const r = await op('undo', {}, { busy: [$('#bUndo')] });
   if (!r.ok) return;
-  const t = { all: 'Undone.', part: 'Undone in part: some of it was changed in another tab.', none: 'Nothing was undone: it was all changed in another tab.' }[(r.data.result || {}).outcome];
+  const t = { all: 'Undone.', part: 'Undone in part: some of it was changed since, in another tab or by an analysis or comparison.', none: 'Nothing was undone: it was all changed since, in another tab or by an analysis or comparison.' }[(r.data.result || {}).outcome];
   if (t) toast(t);
 }
 // one export of the open project, as the program builds it, after this page's edits have landed. PNG is drawn by

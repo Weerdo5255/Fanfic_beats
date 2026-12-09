@@ -15,6 +15,7 @@ from canon_beat_mapper.jscompat import js_json, ms_from_iso, now_ms, u16len
 from canon_beat_mapper.model import al_fp, an_fp, orig
 from canon_beat_mapper.normalize import hydrate, serialize
 from canon_beat_mapper.ops import STALE, Ops, fix_omitted
+from canon_beat_mapper.payload import project_view
 from canon_beat_mapper.store import DataDir, Gone, ProjectStore
 from canon_beat_mapper.undo import UndoStore
 
@@ -711,6 +712,92 @@ def test_undo_of_remove_keeps_a_fanfic_added_since(env):
     _run(env, 'pex', 'remove_fanfic', client=C2, sid='fc')
     assert _run(env, 'pex', 'undo')['result'] == {'outcome': 'all'}
     assert env.store.get('pex')['ficIds'] == ['fa', 'fb', sid]
+
+
+def _analysis_lands(env, pid, sid):
+    """What jobrun stores for an analysis of story sid's current text (the example's beats of fa, read at
+    REANALYSED), and records in store.job_writes."""
+    def fn(p):
+        p['stories'][sid].update(an=hydrate(make_sample())['stories']['fa']['an'], engine='quick', model=None,
+                                 analyzedAt=REANALYSED)
+        env.store.job_writes.analysed(pid, p['stories'][sid], p['stories'][sid]['text'])
+        if sid == p['originalId']:
+            for f in map(p['stories'].get, p['ficIds']):
+                if f['al']:
+                    f['al']['stale'] = True
+        else:
+            p['stories'][sid]['al'] = None
+    env.store.update(pid, fn, job='j9', job_kind='analyse')
+
+
+def _comparison_lands(env, pid, sid):
+    def fn(p):
+        p['stories'][sid]['al'] = hydrate(make_sample())['stories']['fb']['al']
+        env.store.job_writes.compared(pid, p['stories'][sid])
+    env.store.update(pid, fn, job='j9', job_kind='compare')
+
+
+def test_undo_of_add_fanfic_after_its_analysis_and_comparison_landed(env):
+    _example(env)
+    _run(env, 'pex', 'rename', name='Mine')
+    sid = _run(env, 'pex', 'add_fanfic', title='T', text='Romeo meets Juliet.',
+               analyse={'eng': 'quick'})['result']['sid']
+    _analysis_lands(env, 'pex', sid)
+    _comparison_lands(env, 'pex', sid)
+    env.queue.calls.clear()
+    env.queue.lock_free.clear()
+    r = _run(env, 'pex', 'undo')
+    assert r['result'] == {'outcome': 'all'} and r['undo'] == {'available': True}
+    p = env.store.get('pex')
+    assert sid not in p['stories'] and p['ficIds'] == ['fa', 'fb', 'fc'] and p['name'] == 'Mine'
+    # its live jobs are cancelled after the lock, as remove_fanfic does
+    assert env.queue.calls == [('cancel_where', 'pex', sid)] and env.queue.lock_free == [True]
+    assert _run(env, 'pex', 'undo')['result'] == {'outcome': 'all'}           # the next step is the rename
+    assert env.store.get('pex')['name'] == make_sample()['name']
+
+
+def test_undo_of_copy_fanfic_after_its_comparison_landed(env):
+    _example(env)
+    sid = _run(env, 'pex', 'copy_fanfic', fromPid='example', fromSid='fb')['result']['sid']
+    _comparison_lands(env, 'pex', sid)
+    env.queue.calls.clear()
+    assert _run(env, 'pex', 'undo')['result'] == {'outcome': 'all'}
+    p = env.store.get('pex')
+    assert sid not in p['stories'] and p['ficIds'] == ['fa', 'fb', 'fc']
+    assert env.queue.calls == [('cancel_where', 'pex', sid)]
+
+
+def test_undo_of_an_add_is_blocked_by_a_title_changed_since(env):
+    _example(env)
+    sid = _run(env, 'pex', 'add_fanfic', title='T', text='Romeo meets Juliet.',
+               analyse={'eng': 'quick'})['result']['sid']
+    _analysis_lands(env, 'pex', sid)
+    _run(env, 'pex', 'edit_story', client=C2, sid=sid, title='Theirs')
+    env.queue.calls.clear()
+    assert _run(env, 'pex', 'undo')['result'] == {'outcome': 'none'}
+    p = env.store.get('pex')
+    assert p['stories'][sid]['title'] == 'Theirs' and sid in p['ficIds'] and env.queue.calls == []
+
+
+def test_undo_of_remove_fanfic_after_the_original_was_analysed_again(env):
+    _example(env)
+    _run(env, 'pex', 'remove_fanfic', sid='fb')
+    _analysis_lands(env, 'pex', 'o1')
+    assert _run(env, 'pex', 'undo')['result'] == {'outcome': 'all'}
+    p = env.store.get('pex')
+    assert p['ficIds'] == ['fa', 'fb', 'fc']
+    assert p['stories']['fb']['al'] == {**hydrate(make_sample())['stories']['fb']['al'], 'stale': True}
+    assert project_view(p)['scores'] == {'fa': None, 'fb': None, 'fc': None}     # stale comparisons have no score
+
+
+def test_undo_of_a_text_edit_after_its_reanalysis(env):
+    _example(env)
+    _run(env, 'pex', 'edit_story', sid='fb', text='Juliet runs away to Mantua.', analyse={'eng': 'quick'})
+    _analysis_lands(env, 'pex', 'fb')
+    assert _run(env, 'pex', 'undo')['result'] == {'outcome': 'all'}
+    s = env.store.get('pex')['stories']['fb']
+    assert s['text'] == make_sample()['stories']['fb']['text'] and s['analyzedAt'] == REANALYSED
+    assert s['textEdited'] > s['analyzedAt']          # the page shows "The text was edited after the last analysis."
 
 
 def test_a_failed_undo_write_keeps_the_step(env, monkeypatch):

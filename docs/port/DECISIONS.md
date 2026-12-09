@@ -91,7 +91,9 @@ edited it). Undo restores a field only if its current value still equals the ste
 re-insert ids the op removed at their old index (if the story exists), remove ids the op added, keep ids other tabs
 added. Lane toggles record no undo step (as today). Job results are not undo steps (deliberate simplification). Undo
 never reverts the example's materialization (the id stays). Toasts: "Undone.", "Undone in part: some of it was changed
-in another tab.", "Nothing was undone: it was all changed in another tab."
+since, in another tab or by an analysis or comparison.", "Nothing was undone: it was all changed since, in another tab
+or by an analysis or comparison." (DESIGN.md 13.1 E13: how undo treats an added story that a job wrote into, and data
+it puts back that a newer analysis has superseded.)
 
 ## D12 Beat dialog staleness (G13)
 save_beat/delete_beat carry the anFp of the story, the anFp of the original and the alFp of the story (fanfic) taken

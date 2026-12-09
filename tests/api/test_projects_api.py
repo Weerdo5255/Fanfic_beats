@@ -158,6 +158,45 @@ def test_every_op_through_http_with_events_and_undo(server):
     ev.close()
 
 
+def test_undo_removes_a_copied_fanfic_after_its_comparison_landed(server, client):
+    def analysed(pid: str, sid: str, key: str = 'an') -> bool:
+        return bool(server.ok('GET', f'/api/projects/{pid}?client={client}')['project']['stories'][sid][key])
+    src = create(server, client, analyse={'eng': 'quick'})['pid']
+    fic = ok_op(server, src, 'add_fanfic', client, title='Fic', text=STORY, analyse={'eng': 'quick'})['result']['sid']
+    made = create(server, client, name='Target', analyse={'eng': 'quick'})
+    pid = made['pid']
+    wait_for(lambda: analysed(src, fic) and analysed(pid, made['result']['sid']), 15, 'the quick analyses')
+    r = ok_op(server, pid, 'copy_fanfic', client, fromPid=src, fromSid=fic)
+    sid = r['result']['sid']
+    assert r['job']['job']['eng'] == 'quick'
+    wait_for(lambda: analysed(pid, sid, 'al'), 15, 'the comparison of the copy')
+    r = ok_op(server, pid, 'undo', client)
+    assert r['result'] == {'outcome': 'all'} and r['undo'] == {'available': False}
+    assert sid not in r['project']['stories'] and r['project']['ficIds'] == []
+
+
+def test_undo_removes_an_added_fanfic_after_its_reanalysed_text_edit_was_undone(server, client):
+    def idle(pid: str) -> bool:
+        return not [j for j in server.ok('GET', f'/api/jobs?client={client}')['jobs']
+                    if j['pid'] == pid and j['status'] in ('queued', 'running', 'waiting')]
+    made = create(server, client, analyse={'eng': 'quick'})
+    pid = made['pid']
+    wait_for(lambda: idle(pid), 15, 'the analysis of the original')
+    ok_op(server, pid, 'rename', client, name='Mine')
+    sid = ok_op(server, pid, 'add_fanfic', client, title='Fic', text=STORY, analyse={'eng': 'quick'})['result']['sid']
+    wait_for(lambda: idle(pid), 15, 'the analysis of the fanfic')
+    ok_op(server, pid, 'edit_story', client, sid=sid, text='Juliet runs away to Mantua. Romeo stays in Verona.',
+          analyse={'eng': 'quick'})
+    wait_for(lambda: idle(pid), 15, 'the analysis of the edited text')
+    r = ok_op(server, pid, 'undo', client)
+    s = r['project']['stories'][sid]
+    assert r['result'] == {'outcome': 'all'} and s['textEdited'] > s['analyzedAt']
+    r = ok_op(server, pid, 'undo', client)                     # the add, although its text was marked edited
+    assert r['result'] == {'outcome': 'all'} and sid not in r['project']['stories'] and r['project']['name'] == 'Mine'
+    r = ok_op(server, pid, 'undo', client)
+    assert r['result'] == {'outcome': 'all'} and r['undo'] == {'available': False} and r['project']['name'] != 'Mine'
+
+
 def test_the_example_materializes_once_per_client(server):
     a, b = new_client(), new_client()
     before = {p['id'] for p in server.ok('GET', '/api/projects')['projects']}

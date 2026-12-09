@@ -23,7 +23,7 @@ from .example import EXAMPLE_ID
 from .jscompat import js_json, now_iso, parse_json
 from .model import ENGINES, SAFE_ID, new_id
 from .normalize import hydrate, serialize
-from .undo import Diff, diff_project
+from .undo import Diff, JobWrites, diff_project
 
 log = logging.getLogger(__name__)
 
@@ -273,12 +273,14 @@ class ProjectStore:
     """Project files in data/projects, one per project, with a per-project lock for every write.
 
     `notify(event)` is called with the `project` event of every write and delete, while the project's lock is
-    held (so events of one project go out in rev order); it must only queue work.
+    held (so events of one project go out in rev order); it must only queue work. `job_writes` is where jobs record
+    what they stored, for undo (design 5.5).
     """
 
     def __init__(self, data: DataDir, notify: Callable[[dict], None]) -> None:
         self.data = data
         self.notify = notify
+        self.job_writes = JobWrites()
         self._locks: dict[str, AbstractContextManager] = {}
         self._locks_lock = threading.Lock()
         self._list_cache: dict[str, tuple[tuple, dict | None]] = {}

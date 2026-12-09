@@ -237,6 +237,8 @@ def an_fp(s: dict | None) -> str                # analysis VERSION fingerprint (
                                                 # 'a' + sha1(js_json([s.get('analyzedAt'), s.get('engine')]).encode()).hexdigest()[:12]
 def al_fp(s: dict | None) -> str                # comparison CONTENT fingerprint: '' if no s or no s['al'], else
                                                 # 'c' + sha1(js_json(s['al']).encode('utf-8', 'surrogatepass')).hexdigest()[:12]
+def edited_after(analyzed_at: str | None) -> str  # a textEdited for a text changed after that analysis: now_iso(),
+                                                # but at least 1 ms after analyzed_at (undo 5.5 step 6, analysis 4.8)
 ```
 
 Shared constants and texts (D25). Some constants exist twice: in `model.py` and in the page (`FNS`, `REL`, `WLBL`,
@@ -802,6 +804,7 @@ class ProjectStore:
     def update(self, pid: str, fn: Callable[[dict], Any], *, by: str | None = None, job: str | None = None,
                job_kind: str | None = None) -> Update      # job/job_kind go into the 'project' event (6.2)
     def delete(self, pid: str, *, by: str | None = None) -> None   # under the lock; Gone if missing; 'project' deleted event
+    job_writes: JobWrites                         # what jobs stored, recorded by jobrun under the project lock (5.5)
 class Update(NamedTuple):
     result: Any; diff: 'Diff'; rev: int; project: dict    # project after the write (or unchanged copy if diff is empty)
 class Prefs:                                       # data/prefs.json
@@ -831,10 +834,12 @@ file stays as it was), then `notify` the `project` event while still holding the
 ```python
 PFIELDS = ('name', 'created', 'originalId', 'hidden')       # project fields with plain before/after entries
 SFIELDS = ('role', 'title', 'author', 'engine', 'model', 'analyzedAt', 'textEdited', 'an', 'al', 'text')
+JOB_ONLY = ('engine', 'model', 'analyzedAt')    # story fields only analyses write (5.5 step 2)
 class Diff:                                        # what one write changed
     fields: dict          # key -> (before, after) for PFIELDS
     fic_ids: tuple        # (before list, after list) or None
     stories: dict         # sid -> (before record | None, after record | None)
+    orig_fp: str          # an_fp of the original after the write (5.5 step 6)
     def empty(self) -> bool
     def changed_sids(self) -> list[str]            # sids added, removed or with any SFIELD changed, in after-order then removed
 def diff_project(before: dict, after: dict) -> Diff
@@ -844,8 +849,17 @@ class UndoStore:
     def pop(self, client: str, pid: str) -> 'Step | None'
     def available(self, client: str, pid: str) -> bool
     def drop_client(self, client: str) -> None; def drop_project(self, pid: str) -> None
+class JobWrites:                                   # what jobs stored in this run (5.5 steps 2 and 6), in memory,
+                                                   # at most LIMIT = 20000 entries (the oldest go); ProjectStore.job_writes
+    def analysed(self, pid: str, s: dict, text: str) -> None   # s holds the analysis a job made from text
+    def compared(self, pid: str, s: dict) -> None  # s holds the comparison a job made
+    def made(self, pid: str, s: dict, key: str) -> bool        # s[key] ('an' | 'al') is what a job stored (None is)
+    def text_of(self, pid: str, s: dict) -> str | None         # text_fp of the text s's analysis was made from
+def text_fp(text: str) -> str                      # sha1 hex of the text (UTF-8, lone surrogates kept)
 def step_from_diff(diff: Diff) -> 'Step'           # entries, section 5.5
-def apply_undo(p: dict, step: 'Step') -> str       # mutates p; returns 'all' | 'part' | 'none' (section 5.5)
+def apply_undo(p: dict, step: 'Step', jobs: JobWrites | None = None) -> str
+                                                   # mutates p; returns 'all' | 'part' | 'none' (section 5.5);
+                                                   # jobs None: nothing known about job writes
 ```
 
 `ops.py` implements every op of section 5.4 and the example map (D2 guard b):
@@ -1165,6 +1179,7 @@ file.`; otherwise `str(e)`.
 | ops map lock | leaf | the example map `client -> pid` | `Ops.resolve/materialize/forget_client` |
 | list-cache lock | leaf | the stat-keyed list cache (3.3) | `ProjectStore.list` |
 | undo lock | leaf | the stacks | `UndoStore` methods |
+| job-writes lock | leaf | what jobs stored (5.5) | `JobWrites` methods (taken by jobrun's write `fn` and by undo under the project lock) |
 | hub lock | leaf | connections, client registry, pending coalesce keys | `EventHub` methods |
 | scheduler lock | leaf (the scheduler's `Condition`) | the timer heap | `Scheduler` methods |
 | token lock | leaf, one per `CancelToken` | the event and its closers | `CancelToken` methods |
@@ -1310,13 +1325,16 @@ current file (queue.md 8, D17), and send one `project` event with `job` set. Rul
   `model_value = (j.modelUsed or j.model or engines.server_model(eng) or None)` for server engines, else `None` (rule 3
   of 3.7: `fn` never calls `Engines`). `fn` raises `LlmError('gone')` if the story is missing; sets `an`,
   `engine = j.eng`, `model = model_value`,
-  `analyzedAt = readAt` (taken before the text was read, 4.9 step 1); if the story's current role is `original`, every
-  fanfic in `ficIds` that has an `al` gets `al['stale'] = True`; else the story's `al = None`. Returns
-  `{role, fics: [{id, title} of analysed fanfics], origReady, pname}`.
+  `analyzedAt = readAt` (taken before the text was read, 4.9 step 1), and records it with
+  `store.job_writes.analysed(pid, story, text read)` for undo (5.5); when the story's text is no longer the text the
+  job read and `textEdited` is not later than `readAt` (an undo put an older text back with its older `textEdited`,
+  5.5 step 6), `textEdited = edited_after(readAt)`, so the analysis shows as older than the text; if the story's
+  current role is `original`, every fanfic in `ficIds` that has an `al` gets `al['stale'] = True`; else the story's
+  `al = None`. Returns `{role, fics: [{id, title} of analysed fanfics], origReady, pname}`.
 - Comparison stored (queue.md 8.2): `fn` raises `gone` if the fanfic is missing; if the original is missing, or the
   original's or the fanfic's `analyzedAt` differs from the values read when the comparison started, sets
   `al['stale'] = True` and the job note `one of the texts was re-analysed meanwhile, so compare it again`; then
-  `f['al'] = al`.
+  `f['al'] = al` and `store.job_writes.compared(pid, f)`.
 - Nothing else is ever written by a job (queue.md 8.3).
 - A missing project: `store.update` raises `Gone`, the job fails with errCode `gone` (`The project or text was
   removed.`) and nothing is re-created. A write error: errCode `save_failed`, message `save_err(e)`.
@@ -1383,8 +1401,8 @@ looks at the next one, then starts the worker thread for it.
 - Commands (queue.md 10.8) with two tightenings: `retry` applies only to `failed` and `cancelled` jobs, `remove` only to
   finished jobs (others answer `{applied: false}`). `now` applies to `waiting`. `up`/`down` exactly as queue.md 10.8
   (build the live list before swapping). Unknown job id: 404 `not_found` `No such job.`
-- `cancel_where(pid, sid=None)` cancels every live job with that pid (and sid); it is called by `delete_project` and
-  `remove_fanfic`, not exposed as a route.
+- `cancel_where(pid, sid=None)` cancels every live job with that pid (and sid); it is called by `delete_project`,
+  `remove_fanfic` and an `undo` that removes an added story (5.5 step 2), not exposed as a route.
 
 ### 4.12 Shutdown and startup recovery
 
@@ -1413,7 +1431,10 @@ still blocked); a second signal exits 1 at once (server.md 3.3).
   comparison (`al = null`).
 - A comparison is stored stale if either text was re-analysed while it ran (4.8).
 - The Sources tab warning "The text was edited after the last analysis." stays `textEdited > analyzedAt` (string
-  compare, page).
+  compare, page). An analysis whose text was changed under it without a later `textEdited` (an undo) sets one (4.8).
+- Undo follows the same rules for what it puts back (5.5 step 6): a comparison restored after the original was
+  analysed again is stale; a text restored after its story was analysed again from another text counts as edited
+  after that analysis.
 - `lastFailed(pid, sid, since=story.analyzedAt)` keeps queue.md 10.10 and runs in the page over the job list (8.6).
 
 ### 4.14 Events the queue sends
@@ -1700,14 +1721,25 @@ Job writes that arrive later fail with `gone` and never re-create the file (D17)
 
 ### 5.5 Undo and beat staleness
 
-Undo steps (D11, section 13 E4). `step_from_diff(diff)` makes these entries from one write's `Diff`:
+Undo steps (D11, section 13 E4 and E13). `step_from_diff(diff)` makes these entries from one write's `Diff`:
 
 | Entry | Made when | Fields |
 |---|---|---|
 | `{kind: 'field', key, before, after}` | a key of `PFIELDS` changed | `name`, `created`, `originalId`, `hidden` |
-| `{kind: 'story', sid, before, after}` | a story was added (`before` null) or removed (`after` null) | the whole record, text included |
-| `{kind: 'sfield', sid, key, before, after}` | a key of `SFIELDS` of a story present before and after changed | the field value (`text` only when the op changed it) |
+| `{kind: 'story', sid, before, after}` | a story was added (`before` null) or removed (`after` null) | the whole record, text included; a removal also keeps `index` (its place in the story order) and `origFp` |
+| `{kind: 'sfield', sid, key, before, after}` | a key of `SFIELDS` of a story present before and after changed | the field value (`text` only when the op changed it); an `al` entry also keeps `origFp`, a `text` entry `at` and `edited`; `textEdited` has no entry of its own when the text changed with it |
 | `{kind: 'ficIds', removed: [{id, index}], added: [id]}` | `ficIds` changed | ids removed with their old index; ids added |
+
+`origFp` is `an_fp` of the project's original after the write (the analysis version the story's comparison was made
+against); `at` is the story's `analyzedAt` after the write; `edited` is `[textEdited before, textEdited after]` (the
+second is the edit's time). They serve step 6 below. `textEdited` only dates the text, so it follows the text's entry
+(step 6) instead of being restored by the equality rule.
+
+What jobs wrote (`JobWrites`, `store.job_writes`): jobrun records, under the project lock as it stores a result, the
+`an` of each analysis with a fingerprint of the text the job read (keyed by story, `analyzedAt` and engine) and the
+`al` of each comparison (fingerprinted without `stale` and `omitted`, which the original's analysis, undo and
+`fix_omitted` change). In memory, at most 20000 entries (the oldest go), gone at restart like the stacks. It tells a
+job's result from a hand edit (step 2) and an analysis of the text put back from one of another text (step 6).
 
 Stack per `(client, pid)`, at most 20 steps (oldest dropped); dropped for a client when it expires (6.4) and when that
 client opens a project, creates one or imports one (route 10 `open=1`, routes 9 and 15: fix3 clears its single undo
@@ -1715,23 +1747,44 @@ stack on every open or switch, so undo after switching away and back never reach
 dropped for a project when it is deleted, and at restart. Materialization is never undone: steps live under the new
 pid.
 
-`apply_undo(p, step)` (op `undo`, under the project lock): pop the newest step of `(client, pid)`; none: answer
-`{outcome: 'empty'}`, no write. Then:
+`apply_undo(p, step, store.job_writes)` (op `undo`, under the project lock): pop the newest step of `(client, pid)`;
+none: answer `{outcome: 'empty'}`, no write. Then:
 
 1. Field entries: if `p[key] == after` (deep equality), set `p[key] = deepcopy(before)` and count it applied; else
    count it skipped.
-2. Story entries: `cur = p['stories'].get(sid)`; if `cur == after` (both may be `None`), restore `before` (delete the
-   story when `before` is `None`; insert it when `cur` is `None`, at its old position in the story order, or last when
-   the project now has fewer stories, as fix3's whole-project snapshot did) and count it applied; else skipped.
+2. Story entries: `cur = p['stories'].get(sid)`. A removed story (`after` null) is put back when `cur` is `None`: at
+   its old position in the story order, or last when the project now has fewer stories, as fix3's whole-project
+   snapshot did (applied; else skipped). An added story (`before` null) is deleted when it exists and only jobs
+   changed it since: every field still equals `after` except `engine`, `model`, `analyzedAt` (`JOB_ONLY`: only
+   analyses write them), `textEdited` (it dates the text, and the text itself is compared; an undo's or an analysis's
+   marker of step 6 must not keep it), and `an` and `al` where `job_writes.made` says they are what a job stored
+   (applied; else skipped, so a title, author, text or role changed since keeps it, and so does a beat or match
+   edited by hand in any tab, as D11 keeps other tabs' changes; a beat edit that was undone again does not). An add
+   or copy is thus undone in one step even after its analysis or comparison landed, and after the user's own later
+   edits of it were undone, which job results being no undo steps (D11) would otherwise prevent; fix3 needs one step
+   per job result there. After the write, `ops` cancels the live jobs of
+   every story the undo deleted (`queue.cancel_where(pid, sid)` after the lock, as `remove_fanfic`), so no job writes
+   into it (a running one that reaches its write fails `gone`, 4.8) and none waits for it.
 3. Story-field entries: when the story exists and `story[key] == after`, set `story[key] = deepcopy(before)`
    (applied); else skipped.
 4. `ficIds` (follows story existence after steps 2-3): remove ids in `added` whose story no longer exists; re-insert
    each id in `removed` whose story exists and that is not in `ficIds`, at `min(index, len(ficIds))`, in the order of
    `removed`; keep every other id, including ids other tabs added. Finally drop any id with no story. Not counted.
 5. Outcome over the counted entries: all applied `all` (toast `Undone.`), some `part` (`Undone in part: some of it was
-   changed in another tab.`), none `none` (`Nothing was undone: it was all changed in another tab.`). With `none`
-   nothing is written. The step is consumed in every case. If the write fails, the step is pushed back and the error
-   returned.
+   changed since, in another tab or by an analysis or comparison.`), none `none` (`Nothing was undone: it was all
+   changed since, in another tab or by an analysis or comparison.`). With `none` nothing is written. The step is
+   consumed in every case. If the write fails, the step is pushed back and the error returned.
+6. Data put back is not shown as current once a newer analysis superseded it (the rules of 4.8 and 4.13, applied as
+   each entry of steps 2-3 is applied): when a removed story or an `al` comes back with a non-null `al` and
+   `an_fp(original)` now differs from the entry's `origFp`, its `al['stale'] = True` (the page shows "Compare again"
+   and the scores leave it out, as for any stale comparison); when a `text` comes back, `textEdited` gets the value
+   it had before the edit (`edited[0]`) unless the story was analysed again since (its `analyzedAt` differs from the
+   entry's `at`) from another text than the one put back: then `textEdited = edited_after(analyzedAt)` (now, at least
+   1 ms after `analyzedAt`), so the page's "The text was edited after the last analysis." shows. Which text the
+   analysis was made from comes from `job_writes.text_of`; when that is unknown, an analysis whose `analyzedAt` is not
+   before the edit's time (`edited[1]`) read the edited text or a later one, and one before it read the text put back.
+   An analysis still running at undo time stores its result later; it sets `textEdited` the same way when the text it
+   read is no longer the story's text (4.8).
 
 Beat staleness (D12, fix3 `beatDlgStale` 2903-2910, P9, P10). When the beat dialog opens, the page keeps
 `base = {anFp: story.anFp, origAnFp: original ? original.anFp : '', alFp: matchBoxShown ? story.alFp : ''}`
@@ -2490,7 +2543,7 @@ Rows marked "unchanged" are listed because their source or trigger changes.
 | status text, account refused save (fix3 1146) | `Your account storage refused the save, so this project is kept in this browser.` | removed |
 | delete confirm message | `“<name>” and every text in it will be removed from <your account\|this browser>. Save a project file first if you may want it back.` | `“<name>” and every text in it will be removed from this computer. Save a project file first if you may want it back.` |
 | undo toast | `Undone` | `Undone.` |
-| undo toasts (new, D11) | | `Undone in part: some of it was changed in another tab.` / `Nothing was undone: it was all changed in another tab.` |
+| undo toasts (new, D11) | | `Undone in part: some of it was changed since, in another tab or by an analysis or comparison.` / `Nothing was undone: it was all changed since, in another tab or by an analysis or comparison.` |
 | enqueue toast, server not running | `Start the local server to use ${ENG[eng].short}: run npm start, then open http://localhost:8787.` | removed (the request-failed toast covers it) |
 | enqueue toast, claude engine | `Claude is not available here. Choose another engine.` | `That engine is not available here. Choose another engine.` (code `bad_engine`) |
 | edit story, text missing (new) | | `That text is no longer in this project.` |
@@ -2616,7 +2669,16 @@ All tests are pytest, run with `python -m pytest` from the repository root. No N
   `example` from one client, sent from two threads, make one project), `resolve_or_materialize` with a failing `check`
   stores nothing, staleness rules 1-5 for `save_beat` and rules 1-4 for `delete_beat` (5.5) and `matchSkipped`,
   `fix_omitted`, undo outcomes `all`/`part`/`none`/`empty` with interleaved changes from a second client and from a job
-  write, the `ficIds` rules, the 20-step limit, `open=1`/create/import dropping the client's stacks.
+  write, the `ficIds` rules, the 20-step limit, `open=1`/create/import dropping the client's stacks; undo of an add or
+  copy after its analysis or comparison landed (removed, `all`, its jobs cancelled) and blocked by a title changed
+  since; undo of a removal after the original was analysed again (stale comparison, no score) and of a text edit after
+  its re-analysis (`textEdited > analyzedAt`); in `test_undo.py` `JobWrites` and the rules of 5.5 steps 2 and 6 with
+  and without it (a hand edit of `an` or `al` keeps an add; a text entry carries `edited`; the text an analysis was
+  made from, or its time when unknown, decides the hint); in `test_jobrun.py` the same with real quick and model
+  jobs: an analysis still running at undo time, an add undone after its re-analysed text edit was undone (also when
+  that analysis landed after the edit's undo), an edit made while an analysis of the old text ran, an edit and its
+  edit back each analysed (two `all`, no hint), a beat or match edited by another client keeping an add, and an add
+  removed once that edit was undone.
 - `test_payload.py`: view of the example equals fixture values (scores of `core_example_scores.json` with `div` ids),
   `words`/`chars`/`hasText`, no `text` key anywhere.
 - `test_queue.py`, `test_jobrun.py`: queue.md 18 list in full, with fake providers (a `call_model` stub) and the quick
@@ -2651,7 +2713,8 @@ every 100 ms (15 s deadline) and stops the server with SIGTERM.
   mock: `GET /api/config?probe=1` shows `anthropic.ready: false` with the NO_KEY text, and an `api` job fails with
   `errCode: 'no_key'` (skipped without the `anthropic` package).
 - `test_projects_api.py`: create, list, get, text, every op through HTTP, example materialization (two requests from one
-  client make one project; two clients make two), undo per client, import (all rules, 64 MiB limit), delete (jobs
+  client make one project; two clients make two), undo per client, undo of a copy after its quick comparison landed
+  and of an add after its re-analysed text edit was undone (5.5 step 2), import (all rules, 64 MiB limit), delete (jobs
   cancelled, later job write fails `gone`, file not re-created), fanfics list, exports (bytes equal
   `exports.build_export` for the same inputs; `not_analysed`; example; `X-CBM-Width`/`X-CBM-Height` equal the root
   `<svg>` attributes at zoom 0.5, 1 and 12), guards on the new routes (missing `x-cbm` on `/api/events` is 403), the
@@ -2736,7 +2799,9 @@ delay 30). `fake_llm.fake_reply(prompt)` is the dispatcher of server.md 16.3 (JS
 
 `tests/browser/conftest.py` skips the whole folder when `playwright` cannot be imported or no browser is installed. It
 starts the server with the mocks (as 11.2). `test_smoke.py`: load the page; the example renders; add a fanfic with
-quick analysis and see its lane; edit a beat; undo; open a second tab and see the change arrive; delete the project;
+quick analysis and see its lane; edit a beat; undo; copy a fanfic from another project, wait for its comparison, and
+Undo removes it with `Undone.`; add a fanfic, edit its text with a quick analysis, and three Undos take back the
+edit, the add and a rename, each with `Undone.`; open a second tab and see the change arrive; delete the project;
 the start message on a closed port; the P20-P22 cases of 8.9 (P19 is in `test_views.py`); the dialog pid checks of 8.3 (a background job
 finishing while the story dialog is open does not refuse the save; deleting the project in a second tab does, with
 today's toast). Out-of-order answers (8.4 rules): Playwright's `page.route` holds the event-triggered
@@ -2898,6 +2963,7 @@ WP1 owns its files in both stages; the stages only order the work.
 | E10 | D2 (`make_sample` identical to the JS) | `make_sample()` returns the serialized form (`core_example_serialized.json`: every `storyBody` key, `model: null`, `textEdited: null`, `al: null` on the original, no `sample` key), not the raw `makeSample()` object (2.4). | The raw form exists in fix3 only in memory; fix3 itself stores the serialized form when the example is materialized, and no display rule tells `undefined` from `null` for these keys. One canonical form means one code path for the example and stored projects. `test_example.py` proves the two fixtures are the same project. | D2: "identical to the JS example after `serialize`". |
 | E11 | dialogs.md (spec classification, not a D rule) | `readFile` and `loadIntoText` (file picker and drop decoding in the story dialog) stay in the page; only the decoded text is sent. | The browser owns the `File` object; sending raw bytes to Python would need a new upload route and the same decoding rules on both sides for no user gain. D1 (Python does the work) covers analysis, storage and exports, not reading a file the user picked in the browser. | none (D1 read as "the work on project data"). |
 | E12 | D8 (prefs in Python) and D6 (routes) | Route 6 `POST /api/prefs` takes `{client, engine?, model?, models?}`: `models` (a map) is added so the one-time localStorage migration of 8.7 can send both stored model names in one request. Undo stacks are dropped on open/create/import (`open=1`, 5.5). | The migration needs to send what fix3 kept in `cbm:engine`/`cbm:model:*`; dropping undo on open keeps fix3's behaviour (it clears its stack on every switch). | none needed (both read D6/D11 as "at least"). |
+| E13 | D11 (undo restores a field only while it equals the step's after-value) | An added story (add or copy) is removed while only jobs changed it since: `engine`, `model`, `analyzedAt`, and `an`/`al` where they are what a job stored (`JobWrites`, in memory); `textEdited` is not compared (it dates the text, which is). A changed title, author, text or role, or a beat or match edited by hand in any tab, still keeps it. Live jobs of a story the undo removed are cancelled. `textEdited` follows the text's entry instead of having its own. Data an undo puts back is marked when a newer analysis superseded it: a restored comparison made against an earlier analysis of the original gets `stale`; a restored text whose story was analysed again from another text gets a `textEdited` after that analysis, else its `textEdited` from before the edit (5.5 steps 2 and 6). | Job results are not undo steps, so by the plain rule the add's own analysis or comparison blocked its undo (outcome `none`, step used up), and the next Undo then reverted an older unrelated edit. Restoring old data next to a newer analysis showed comparisons and analyses as current that no longer matched what they were made from. Telling a job's result from a hand edit keeps D11's rule that other tabs' changes are kept; knowing which text an analysis read avoids a false "edited after the last analysis". | D11: "...an added story is removed while only jobs changed it; what undo puts back is marked stale or edited when a newer analysis of other data has superseded it." |
 
 No decision was found unworkable.
 
@@ -2916,7 +2982,15 @@ No decision was found unworkable.
    to stay under 100 ms for normal projects; measure with a 20 MiB project in WP4 tests and add a stat-keyed view cache
    only if needed (D17 forbids caching project data, so such a cache must key on the file's stat).
 5. **Undo granularity.** A job writing `an` or `al` into a story after a beat edit makes that edit's undo skip (`none` or
-   `part`). This is the intended rule (D11) but users may read it as a failure. The toast text explains it.
+   `part`). This is the intended rule (D11) but users may read it as a failure. The toast texts name both causes
+   (`changed since, in another tab or by an analysis or comparison`). An add or copy is undone in one step even after
+   its analysis or comparison landed, unless its beats were edited by hand since (5.5 step 2, E13). Where fix3 takes
+   a job result back as its own undo step (in the
+   tab that runs the queue), undo here keeps the newer result and marks what it puts back (5.5 step 6): a fanfic put
+   back after the original was analysed again shows a stale comparison ("Compare again"), and a text put back after a
+   re-analysis of another text shows "The text was edited after the last analysis." with the newer beats, so one
+   more re-analysis is needed to see the beats of the restored text. `JobWrites` is in memory: after a restart the
+   undo stacks are gone too, so nothing relies on it across one.
 6. **anthropic SDK details.** The review established for SDK 2.18 with httpx2 that `stream.close()` from another thread
    does not wake a blocked read (so the closer shuts the socket down first, 2.7), that `max_retries` is not a per-call
    argument (so `with_options(max_retries=1)` is used), and that the no-credentials case raises either
@@ -3033,3 +3107,14 @@ that resets a kept-alive connection), 3.2 (the shape check of project files), 8.
 environment and makes the page behind it inert), 8.8 (the new page names), 9.4 and 10.2 (the data-folder line, the
 `.venv` hint, `The request could not be sent: …`), 10.1 (start message), 1.2 (`.gitignore`). `strings/fates.json` was
 made again from 10.1-10.2.
+
+Undo follow-up (2026-12-09, the two undo findings the review set aside): 5.5 steps 2 and 6 and the entry table (an added
+story is removed while only jobs changed it, and the undo cancels its live jobs; restored comparisons are marked
+stale after the original was analysed again; a restored text keeps the "edited after the last analysis" hint after a
+re-analysis of another text), 2.2 (`edited_after`), 2.9 (`JOB_ONLY`, `JobWrites`, `Diff.orig_fp`,
+`ProjectStore.job_writes`), 3.7 (the job-writes lock, a leaf), 4.8 and 4.13 (an analysis whose text an undo changed
+under it sets `textEdited`; jobs record what they stored), 4.11 (`cancel_where` callers), 10.1 and 5.5 step 5 (the
+undo toasts name analyses and comparisons as well as other tabs), 11.1, 11.2 and 11.5 (tests), 13.1 E13, 13.2 item 5.
+`strings/fates.json` was made again from 10.1-10.2. After the check of that fix: `textEdited` follows the text's entry
+and is not compared for an add; `JobWrites` tells a job's `an`/`al` from a hand edit (an add with hand-edited beats is
+kept) and which text an analysis read (no false hint when the analysis is of the text put back).

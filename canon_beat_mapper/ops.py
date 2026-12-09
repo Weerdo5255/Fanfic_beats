@@ -333,7 +333,8 @@ class Ops:
 
     def _undo(self, pid: str, client: str) -> dict:
         """The op 'undo': takes the client's newest step back on the stored project (design 5.5). The step is used
-        up whatever the outcome, unless the write fails."""
+        up whatever the outcome, unless the write fails. The live jobs of a story the undo removed are cancelled, as
+        remove_fanfic does."""
         popped = []
 
         def fn(p: dict) -> str:
@@ -341,7 +342,7 @@ class Ops:
             if step is None:
                 return 'empty'
             popped.append(step)
-            return apply_undo(p, step)
+            return apply_undo(p, step, self.store.job_writes)
 
         with self.store.lock(pid):
             try:
@@ -350,6 +351,9 @@ class Ops:
                 if popped:
                     self.undo.push(client, pid, popped[0])
                 raise
+        for sid, (_, after) in up.diff.stories.items():
+            if after is None:
+                self.queue.cancel_where(pid, sid)
         return answer(up.project, client, self.undo, result={'outcome': up.result}, project=not up.diff.empty())
 
     def _enqueue(self, client: str, pid: str, kind: str, sid: str, **kw: Any) -> dict:

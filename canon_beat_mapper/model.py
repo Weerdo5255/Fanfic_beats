@@ -10,7 +10,7 @@ import re
 import secrets
 from collections.abc import Container
 
-from .jscompat import base36, js_json, js_truthy, now_ms
+from .jscompat import base36, iso_from_ms, js_json, js_truthy, ms_from_iso, now_ms
 
 # Story functions, in the order of the extraction schema's enum and the beat dialog's options.
 FNS: list[str] = ['setup', 'backstory', 'inciting incident', 'rising action', 'turning point', 'midpoint', 'crisis',
@@ -105,3 +105,10 @@ def al_fp(s: dict | None) -> str:
         return ''
     # js_json escapes lone surrogates (\udXXX), so its text always encodes as UTF-8.
     return 'c' + hashlib.sha1(js_json(s['al']).encode()).hexdigest()[:12]
+
+
+def edited_after(analyzed_at: str | None) -> str:
+    """A `textEdited` value for a text that changed after the analysis of analyzed_at: now, but at least 1 ms later
+    than analyzed_at, so that the page's `textEdited > analyzedAt` test ('edited after the last analysis') holds."""
+    ms, at = now_ms(), ms_from_iso(analyzed_at)
+    return iso_from_ms(ms if at is None else max(ms, at + 1))

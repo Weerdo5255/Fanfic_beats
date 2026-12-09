@@ -356,6 +356,7 @@ def _install_lock_checks(app: App) -> None:
     store = app.store
     store._locks_lock = c('leaf', 'project lock table', store._locks_lock)
     store._list_lock = c('leaf', 'list cache', store._list_lock)
+    store.job_writes._lock = c('leaf', 'job writes', store.job_writes._lock)
     project_lock = store.lock
     wrapped: dict[str, CheckedLock] = {}
     table = threading.Lock()
