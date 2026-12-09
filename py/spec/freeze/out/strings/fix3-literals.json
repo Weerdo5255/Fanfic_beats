@@ -1,0 +1,2860 @@
+{
+ "commit": "3e0c07b",
+ "sha256": {
+  "index.html": "563949da0acd27ba0093069f62fa28184bb8522048a52f8ff04d9a1ea2cd2eb3",
+  "server.mjs": "2f20e5a797a307f2c5764e904182ea8f8af0a0af5fde9bbc653ae5a664e328e8"
+ },
+ "placeholder": "<…>",
+ "rules": "design 10.3, as listed at the top of spec/strings-harness/extract.mjs",
+ "page": [
+  {
+   "text": "Canon Beat Mapper",
+   "kind": "markup",
+   "lines": [
+    6,
+    267
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Project",
+   "kind": "markup",
+   "lines": [
+    268
+   ],
+   "fn": ""
+  },
+  {
+   "text": "New project",
+   "kind": "markup",
+   "lines": [
+    270
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Open file",
+   "kind": "markup",
+   "lines": [
+    271
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Save file",
+   "kind": "markup",
+   "lines": [
+    272
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Export",
+   "kind": "markup",
+   "lines": [
+    273,
+    410,
+    452
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Jobs",
+   "kind": "markup",
+   "lines": [
+    274,
+    326,
+    2715
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Starting…",
+   "kind": "markup",
+   "lines": [
+    276
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Project name",
+   "kind": "markup",
+   "lines": [
+    280,
+    349,
+    1873
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Loading the example project…",
+   "kind": "markup",
+   "lines": [
+    282
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Example project: the original is a summary of Shakespeare's play and the three fanfics and their analyses are samples written for this page. Edit anything to start your own copy.",
+   "kind": "markup",
+   "lines": [
+    283
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Beat map",
+   "kind": "markup",
+   "lines": [
+    292
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Timeline zoom",
+   "kind": "markup-aria-label",
+   "lines": [
+    296
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Zoom out: fewer, bigger beats",
+   "kind": "markup-aria-label",
+   "lines": [
+    297
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Zoom out (−)",
+   "kind": "markup-title",
+   "lines": [
+    297
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Zoom level",
+   "kind": "markup-aria-label",
+   "lines": [
+    298
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Zoom in: more detail",
+   "kind": "markup-aria-label",
+   "lines": [
+    299
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Zoom in (+)",
+   "kind": "markup-title",
+   "lines": [
+    299
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Fit the whole story (0)",
+   "kind": "markup-title",
+   "lines": [
+    300
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Fit",
+   "kind": "markup",
+   "lines": [
+    300
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Undo",
+   "kind": "markup",
+   "lines": [
+    303
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Add fanfic",
+   "kind": "markup",
+   "lines": [
+    304
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Scores",
+   "kind": "markup",
+   "lines": [
+    316
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Beat matrix",
+   "kind": "markup",
+   "lines": [
+    317,
+    418
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Characters",
+   "kind": "markup",
+   "lines": [
+    318
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Analysis",
+   "kind": "markup",
+   "lines": [
+    319
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Sources",
+   "kind": "markup",
+   "lines": [
+    320
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Stop",
+   "kind": "markup",
+   "lines": [
+    326
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Analysis queue",
+   "kind": "markup",
+   "lines": [
+    328
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Close",
+   "kind": "markup",
+   "lines": [
+    328,
+    343,
+    377,
+    410,
+    427,
+    444,
+    446,
+    452
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Pause queue",
+   "kind": "markup",
+   "lines": [
+    330,
+    2729
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Run at once",
+   "kind": "markup",
+   "lines": [
+    331
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Clear finished",
+   "kind": "markup",
+   "lines": [
+    332
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Engines…",
+   "kind": "markup",
+   "lines": [
+    333
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Add a fanfic",
+   "kind": "markup",
+   "lines": [
+    343
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Paste or load text",
+   "kind": "markup",
+   "lines": [
+    345
+   ],
+   "fn": ""
+  },
+  {
+   "text": "From another project",
+   "kind": "markup",
+   "lines": [
+    346
+   ],
+   "fn": ""
+  },
+  {
+   "text": "e.g. My canon vs. three AUs",
+   "kind": "markup-placeholder",
+   "lines": [
+    349
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Fanfic title",
+   "kind": "markup",
+   "lines": [
+    351,
+    2820
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Author",
+   "kind": "markup",
+   "lines": [
+    352
+   ],
+   "fn": ""
+  },
+  {
+   "text": "optional",
+   "kind": "markup",
+   "lines": [
+    352
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Text or summary",
+   "kind": "markup",
+   "lines": [
+    354
+   ],
+   "fn": ""
+  },
+  {
+   "text": "paste the story, a chapter, or a plot summary. Drop a .txt, .md or .html file here too.",
+   "kind": "markup",
+   "lines": [
+    354
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Load file",
+   "kind": "markup",
+   "lines": [
+    355
+   ],
+   "fn": ""
+  },
+  {
+   "text": "0 words",
+   "kind": "markup",
+   "lines": [
+    355
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Analyse with",
+   "kind": "markup",
+   "lines": [
+    357
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Model",
+   "kind": "markup",
+   "lines": [
+    358,
+    432,
+    3012,
+    3019
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Deep read: more beats, down to small details (slower)",
+   "kind": "markup",
+   "lines": [
+    360,
+    434
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Copy a fanfic, with its text and beat analysis, from another of your projects. It is then compared with this project's original.",
+   "kind": "markup",
+   "lines": [
+    364
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Cancel",
+   "kind": "markup",
+   "lines": [
+    368,
+    394,
+    404,
+    438
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Save without analysing",
+   "kind": "markup",
+   "lines": [
+    369
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Save and analyse",
+   "kind": "markup",
+   "lines": [
+    370
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Edit beat",
+   "kind": "markup",
+   "lines": [
+    377,
+    2172
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Label",
+   "kind": "markup",
+   "lines": [
+    379
+   ],
+   "fn": ""
+  },
+  {
+   "text": "What happens",
+   "kind": "markup",
+   "lines": [
+    380,
+    2173
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Weight",
+   "kind": "markup",
+   "lines": [
+    382
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Major beat",
+   "kind": "markup",
+   "lines": [
+    382
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Minor beat",
+   "kind": "markup",
+   "lines": [
+    382
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Small detail",
+   "kind": "markup",
+   "lines": [
+    382
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Story function",
+   "kind": "markup",
+   "lines": [
+    383
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Position in the story",
+   "kind": "markup",
+   "lines": [
+    385
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Matches canon beat",
+   "kind": "markup",
+   "lines": [
+    387
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Relation",
+   "kind": "markup",
+   "lines": [
+    388
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Same beat",
+   "kind": "markup",
+   "lines": [
+    388
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Altered",
+   "kind": "markup",
+   "lines": [
+    388
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Inverted",
+   "kind": "markup",
+   "lines": [
+    388
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Note on the difference",
+   "kind": "markup",
+   "lines": [
+    390
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Delete beat",
+   "kind": "markup",
+   "lines": [
+    393
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Save beat",
+   "kind": "markup",
+   "lines": [
+    395
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Are you sure?",
+   "kind": "markup",
+   "lines": [
+    402
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Confirm",
+   "kind": "markup",
+   "lines": [
+    404
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Graphs show the lanes currently switched on, at the timeline's current zoom: zoom in first to include minor beats and small details. Reports cover every fanfic and every beat.",
+   "kind": "markup",
+   "lines": [
+    412
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Timeline image",
+   "kind": "markup",
+   "lines": [
+    414
+   ],
+   "fn": ""
+  },
+  {
+   "text": "PNG, for slides and posts",
+   "kind": "markup",
+   "lines": [
+    414
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Timeline vector",
+   "kind": "markup",
+   "lines": [
+    415
+   ],
+   "fn": ""
+  },
+  {
+   "text": "SVG, sharp at any size",
+   "kind": "markup",
+   "lines": [
+    415
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Full report",
+   "kind": "markup",
+   "lines": [
+    416
+   ],
+   "fn": ""
+  },
+  {
+   "text": "HTML with graph and tables; prints to PDF",
+   "kind": "markup",
+   "lines": [
+    416
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Report text",
+   "kind": "markup",
+   "lines": [
+    417
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Markdown, for docs and forums",
+   "kind": "markup",
+   "lines": [
+    417
+   ],
+   "fn": ""
+  },
+  {
+   "text": "CSV for spreadsheets",
+   "kind": "markup",
+   "lines": [
+    418
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Project file",
+   "kind": "markup",
+   "lines": [
+    419
+   ],
+   "fn": ""
+  },
+  {
+   "text": "JSON, opens again here",
+   "kind": "markup",
+   "lines": [
+    419
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Analyse",
+   "kind": "markup",
+   "lines": [
+    427
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Engine",
+   "kind": "markup",
+   "lines": [
+    431
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Use this engine by default",
+   "kind": "markup",
+   "lines": [
+    435
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Engine settings…",
+   "kind": "markup",
+   "lines": [
+    438
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Add to queue",
+   "kind": "markup",
+   "lines": [
+    438,
+    2967
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Analysis engines",
+   "kind": "markup",
+   "lines": [
+    444
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Save to .env",
+   "kind": "markup",
+   "lines": [
+    446
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Downloads aren't available in this view, so here is the file's content to copy.",
+   "kind": "markup",
+   "lines": [
+    453,
+    3151
+   ],
+   "fn": ""
+  },
+  {
+   "text": "Copy",
+   "kind": "markup",
+   "lines": [
+    454
+   ],
+   "fn": ""
+  },
+  {
+   "text": "This project was deleted in another tab.",
+   "kind": "toast",
+   "lines": [
+    1010
+   ],
+   "fn": "projectGone"
+  },
+  {
+   "text": "Your account storage refused the save, so this project is kept in this browser.",
+   "kind": "setStatus",
+   "lines": [
+    1146
+   ],
+   "fn": "saveNow"
+  },
+  {
+   "text": "Connecting to storage…",
+   "kind": "setStatus-table",
+   "lines": [
+    1166
+   ],
+   "fn": "setStatus"
+  },
+  {
+   "text": "Saving…",
+   "kind": "setStatus-table",
+   "lines": [
+    1167,
+    3062
+   ],
+   "fn": "setStatus"
+  },
+  {
+   "text": "Saved to <…>",
+   "kind": "setStatus-table",
+   "lines": [
+    1168
+   ],
+   "fn": "setStatus"
+  },
+  {
+   "text": "Not saved between visits here: use Save file to keep your work",
+   "kind": "setStatus-table",
+   "lines": [
+    1169
+   ],
+   "fn": "setStatus"
+  },
+  {
+   "text": "Save failed: <…>",
+   "kind": "setStatus-table",
+   "lines": [
+    1170
+   ],
+   "fn": "setStatus"
+  },
+  {
+   "text": "Save failed: ",
+   "kind": "setStatus-table",
+   "lines": [
+    1170
+   ],
+   "fn": "setStatus"
+  },
+  {
+   "text": "Example project. Saving is unavailable here; use Save file to keep work.",
+   "kind": "setStatus-table",
+   "lines": [
+    1171
+   ],
+   "fn": "setStatus"
+  },
+  {
+   "text": "Example project. Your edits become a new project saved to <…>.",
+   "kind": "setStatus-table",
+   "lines": [
+    1171
+   ],
+   "fn": "setStatus"
+  },
+  {
+   "text": "Undone",
+   "kind": "toast",
+   "lines": [
+    1197
+   ],
+   "fn": "undo"
+  },
+  {
+   "text": "Waiting for <…>: <…> request<…> ahead",
+   "kind": "ctx.sub",
+   "lines": [
+    1312
+   ],
+   "fn": "line"
+  },
+  {
+   "text": "Waiting for <…>…",
+   "kind": "ctx.sub",
+   "lines": [
+    1312
+   ],
+   "fn": "line"
+  },
+  {
+   "text": "<…>; trying again in <…> s",
+   "kind": "ctx.sub",
+   "lines": [
+    1315
+   ],
+   "fn": "line"
+  },
+  {
+   "text": "The reply was not valid data; asking again…",
+   "kind": "ctx.sub",
+   "lines": [
+    1348
+   ],
+   "fn": "llmJSON"
+  },
+  {
+   "text": "No beats came back for this part; asking again…",
+   "kind": "ctx.sub",
+   "lines": [
+    1440
+   ],
+   "fn": "llmExtract"
+  },
+  {
+   "text": "Beat matches came back for only some events; asking again…",
+   "kind": "ctx.sub",
+   "lines": [
+    1557
+   ],
+   "fn": "ask"
+  },
+  {
+   "text": "No usable beat matches came back; asking again…",
+   "kind": "ctx.sub",
+   "lines": [
+    1557
+   ],
+   "fn": "ask"
+  },
+  {
+   "text": "Select a station on the map to see its details.",
+   "kind": "innerHTML",
+   "lines": [
+    2161
+   ],
+   "fn": "renderDetail"
+  },
+  {
+   "text": "Original · <…> · <…> · <…>% through",
+   "kind": "innerHTML",
+   "lines": [
+    2172
+   ],
+   "fn": "renderDetail"
+  },
+  {
+   "text": "Add beat",
+   "kind": "innerHTML",
+   "lines": [
+    2172,
+    2184
+   ],
+   "fn": "renderDetail"
+  },
+  {
+   "text": "In the fanfics",
+   "kind": "innerHTML",
+   "lines": [
+    2174
+   ],
+   "fn": "renderDetail"
+  },
+  {
+   "text": "<…> · <…> · <…> · <…>% through<…>",
+   "kind": "innerHTML",
+   "lines": [
+    2184
+   ],
+   "fn": "renderDetail"
+  },
+  {
+   "text": "Edit or rematch",
+   "kind": "innerHTML",
+   "lines": [
+    2184
+   ],
+   "fn": "renderDetail"
+  },
+  {
+   "text": "In “<…>”",
+   "kind": "innerHTML",
+   "lines": [
+    2185
+   ],
+   "fn": "renderDetail"
+  },
+  {
+   "text": "Against the original",
+   "kind": "innerHTML",
+   "lines": [
+    2185
+   ],
+   "fn": "renderDetail"
+  },
+  {
+   "text": "Claude was not allowed for this page. Reload and allow it, or choose another engine.",
+   "kind": "errMsg-table",
+   "lines": [
+    2307
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "Claude is not available in this view.",
+   "kind": "errMsg-table",
+   "lines": [
+    2308
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "Claude is not available on this account.",
+   "kind": "errMsg-table",
+   "lines": [
+    2309
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "<…> is busy or a usage limit was reached.",
+   "kind": "errMsg-table",
+   "lines": [
+    2310
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "<…> is overloaded right now.",
+   "kind": "errMsg-table",
+   "lines": [
+    2311
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "That text is too long for one request. Try a shorter text or a summary.",
+   "kind": "errMsg-table",
+   "lines": [
+    2312
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "<…>'s reply could not be read as data, twice.",
+   "kind": "errMsg-table",
+   "lines": [
+    2313
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "<…> declined to analyse this text.",
+   "kind": "errMsg-table",
+   "lines": [
+    2314
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "Sign in to Claude again, then retry.",
+   "kind": "errMsg-table",
+   "lines": [
+    2315
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "<…> returned nothing.",
+   "kind": "errMsg-table",
+   "lines": [
+    2316
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "No beats were found in that text.",
+   "kind": "errMsg-table",
+   "lines": [
+    2317
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "No Claude API key is set. Add one in Engines.",
+   "kind": "errMsg-table",
+   "lines": [
+    2318
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "The Claude API key was rejected. Check it in Engines.",
+   "kind": "errMsg-table",
+   "lines": [
+    2319
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "The text did not fit in Ollama’s context, so Ollama cut part of it. Raise the context size (num_ctx) in Engines, or use a shorter text.",
+   "kind": "errMsg-table",
+   "lines": [
+    2320
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "The reply was cut off. Raise the context size (num_ctx) in Engines, or use a shorter text.",
+   "kind": "errMsg-table",
+   "lines": [
+    2321
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "The reply was cut off before it finished. Try a shorter text.",
+   "kind": "errMsg-table",
+   "lines": [
+    2321
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "That model is not installed in Ollama. Pull it with “ollama pull”, or pick another in Engines.",
+   "kind": "errMsg-table",
+   "lines": [
+    2322
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "That model is not available to this API key. Pick another in Engines.",
+   "kind": "errMsg-table",
+   "lines": [
+    2322
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "Could not reach Ollama. Is it running?",
+   "kind": "errMsg-table",
+   "lines": [
+    2323
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "Could not reach the Claude API or the local server.",
+   "kind": "errMsg-table",
+   "lines": [
+    2323
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "Could not reach Claude.",
+   "kind": "errMsg-table",
+   "lines": [
+    2323
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "<…> took too long to answer.",
+   "kind": "errMsg-table",
+   "lines": [
+    2324
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "The request was rejected.",
+   "kind": "errMsg-table",
+   "lines": [
+    2325
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "<…> returned an error.",
+   "kind": "errMsg-table",
+   "lines": [
+    2326
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "The project or text was removed.",
+   "kind": "errMsg-table",
+   "lines": [
+    2327
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "The result could not be saved.",
+   "kind": "errMsg-table",
+   "lines": [
+    2328
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "This text is empty.",
+   "kind": "errMsg-table",
+   "lines": [
+    2329
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "The original has not been analysed yet.",
+   "kind": "errMsg-table",
+   "lines": [
+    2330
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "This fanfic has not been analysed yet.",
+   "kind": "errMsg-table",
+   "lines": [
+    2331
+   ],
+   "fn": "errMsg"
+  },
+  {
+   "text": "Claude is not available here. Choose another engine.",
+   "kind": "toast",
+   "lines": [
+    2392
+   ],
+   "fn": "enqueue"
+  },
+  {
+   "text": "Start the local server to use <…>: run npm start, then open http://localhost:8787.",
+   "kind": "toast",
+   "lines": [
+    2393
+   ],
+   "fn": "enqueue"
+  },
+  {
+   "text": "Add the text of “<…>” first.",
+   "kind": "toast",
+   "lines": [
+    2394
+   ],
+   "fn": "enqueue"
+  },
+  {
+   "text": "Analyse the original first.",
+   "kind": "toast",
+   "lines": [
+    2395,
+    3236
+   ],
+   "fn": "enqueue"
+  },
+  {
+   "text": "Analyse this fanfic first.",
+   "kind": "toast",
+   "lines": [
+    2395
+   ],
+   "fn": "enqueue"
+  },
+  {
+   "text": "That is already in the queue.",
+   "kind": "toast",
+   "lines": [
+    2401,
+    2404
+   ],
+   "fn": "enqueue"
+  },
+  {
+   "text": "<…> of “<…>” queued with <…><…>.",
+   "kind": "toast",
+   "lines": [
+    2409
+   ],
+   "fn": "enqueue"
+  },
+  {
+   "text": "Could not <…> “<…>”: <…>",
+   "kind": "toast",
+   "lines": [
+    2461
+   ],
+   "fn": "runJob"
+  },
+  {
+   "text": "Jobs: <…> running, <…> waiting",
+   "kind": "aria-label",
+   "lines": [
+    2715
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "<…> and <…> more",
+   "kind": "textContent",
+   "lines": [
+    2721
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "Queue paused",
+   "kind": "textContent",
+   "lines": [
+    2721
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "<…> job<…> waiting",
+   "kind": "textContent",
+   "lines": [
+    2721
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "Resume queue",
+   "kind": "textContent",
+   "lines": [
+    2729
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "The queue is kept in this browser: close or reload the page and it resumes from the last finished step.",
+   "kind": "textContent",
+   "lines": [
+    2731
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "The queue is kept in this browser: close or reload the page and it resumes from the last finished step. Another tab is running it.",
+   "kind": "textContent",
+   "lines": [
+    2731
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "This queue lasts only while the page is open.",
+   "kind": "textContent",
+   "lines": [
+    2731
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "This queue lasts only while the page is open. Another tab is running it.",
+   "kind": "textContent",
+   "lines": [
+    2731
+   ],
+   "fn": "renderJobsUi"
+  },
+  {
+   "text": "Loading…",
+   "kind": "innerHTML",
+   "lines": [
+    2773
+   ],
+   "fn": "loadOtherList"
+  },
+  {
+   "text": "No fanfics in your other projects yet.",
+   "kind": "innerHTML",
+   "lines": [
+    2775
+   ],
+   "fn": "loadOtherList"
+  },
+  {
+   "text": "Default<…>",
+   "kind": "innerHTML",
+   "lines": [
+    2791
+   ],
+   "fn": "paint"
+  },
+  {
+   "text": "Claude reads for story function and motive, on your own Claude account. Long texts are read in parts.",
+   "kind": "engNoteText-table",
+   "lines": [
+    2802
+   ],
+   "fn": "engNoteText"
+  },
+  {
+   "text": "The Claude API reads for story function and motive. The local server sends the text with the key from your .env file. Long texts are read in parts.",
+   "kind": "engNoteText-table",
+   "lines": [
+    2803
+   ],
+   "fn": "engNoteText"
+  },
+  {
+   "text": "A model in Ollama <…> reads the text<…>. Local models are slower and less exact than Claude; long texts are read in parts sized to the model's context (<…> tokens).<…>",
+   "kind": "engNoteText-table",
+   "lines": [
+    2804
+   ],
+   "fn": "engNoteText"
+  },
+  {
+   "text": "Quick analysis finds events and names by keywords, without a model. Treat its matches as a starting point.",
+   "kind": "engNoteText-table",
+   "lines": [
+    2805
+   ],
+   "fn": "engNoteText"
+  },
+  {
+   "text": "Engine settings",
+   "kind": "innerHTML",
+   "lines": [
+    2813
+   ],
+   "fn": "updEngineUi"
+  },
+  {
+   "text": "Original title",
+   "kind": "textContent",
+   "lines": [
+    2820
+   ],
+   "fn": "openStoryDlg"
+  },
+  {
+   "text": "Save and re-analyse",
+   "kind": "textContent",
+   "lines": [
+    2823
+   ],
+   "fn": "openStoryDlg"
+  },
+  {
+   "text": "Create and analyse",
+   "kind": "textContent",
+   "lines": [
+    2823
+   ],
+   "fn": "openStoryDlg"
+  },
+  {
+   "text": "Add and analyse",
+   "kind": "textContent",
+   "lines": [
+    2823
+   ],
+   "fn": "openStoryDlg"
+  },
+  {
+   "text": "Save",
+   "kind": "textContent",
+   "lines": [
+    2824
+   ],
+   "fn": "openStoryDlg"
+  },
+  {
+   "text": "Create without analysing",
+   "kind": "textContent",
+   "lines": [
+    2824
+   ],
+   "fn": "openStoryDlg"
+  },
+  {
+   "text": "Add without analysing",
+   "kind": "textContent",
+   "lines": [
+    2824
+   ],
+   "fn": "openStoryDlg"
+  },
+  {
+   "text": "<…> words<…>",
+   "kind": "textContent",
+   "lines": [
+    2830
+   ],
+   "fn": "updWc"
+  },
+  {
+   "text": "Save that file as plain text or HTML first, then load it.",
+   "kind": "toast",
+   "lines": [
+    2843
+   ],
+   "fn": "loadIntoText"
+  },
+  {
+   "text": "Could not read that file.",
+   "kind": "toast",
+   "lines": [
+    2844
+   ],
+   "fn": "loadIntoText"
+  },
+  {
+   "text": "That project or text was closed or removed while the dialog was open, so nothing was saved.",
+   "kind": "toast",
+   "lines": [
+    2848
+   ],
+   "fn": "submitStory"
+  },
+  {
+   "text": "Give it a title.",
+   "kind": "toast",
+   "lines": [
+    2850
+   ],
+   "fn": "submitStory"
+  },
+  {
+   "text": "Paste or load the text to analyse.",
+   "kind": "toast",
+   "lines": [
+    2851
+   ],
+   "fn": "submitStory"
+  },
+  {
+   "text": "That project was closed while the dialog was open, so nothing was added.",
+   "kind": "toast",
+   "lines": [
+    2875
+   ],
+   "fn": "copyFromOther"
+  },
+  {
+   "text": "Could not load that fanfic.",
+   "kind": "toast",
+   "lines": [
+    2876
+   ],
+   "fn": "copyFromOther"
+  },
+  {
+   "text": "Added “<…>”.",
+   "kind": "toast",
+   "lines": [
+    2880
+   ],
+   "fn": "copyFromOther"
+  },
+  {
+   "text": "Edit canon beat",
+   "kind": "textContent",
+   "lines": [
+    2888
+   ],
+   "fn": "openBeatDlg"
+  },
+  {
+   "text": "Edit or rematch beat",
+   "kind": "textContent",
+   "lines": [
+    2888
+   ],
+   "fn": "openBeatDlg"
+  },
+  {
+   "text": "Add a beat",
+   "kind": "textContent",
+   "lines": [
+    2888
+   ],
+   "fn": "openBeatDlg"
+  },
+  {
+   "text": "None: new in this fic",
+   "kind": "innerHTML",
+   "lines": [
+    2898
+   ],
+   "fn": "openBeatDlg"
+  },
+  {
+   "text": "That text was analysed again, or this beat or its match was removed, while the dialog was open, so the beat was not changed. Open it again.",
+   "kind": "toast",
+   "lines": [
+    2920
+   ],
+   "fn": "beatDlgStale"
+  },
+  {
+   "text": "A new comparison came in while the dialog was open, so the beat's match was not changed. Open it again to change it.",
+   "raw": "A new comparison came in while the dialog was open, so the beat\\'s match was not changed. Open it again to change it.",
+   "kind": "toast",
+   "lines": [
+    2941
+   ],
+   "fn": "saveBeat"
+  },
+  {
+   "text": "Beat deleted. Undo is above the map.",
+   "kind": "toast",
+   "lines": [
+    2951
+   ],
+   "fn": "deleteBeat"
+  },
+  {
+   "text": "Maps the original's beats, characters and motives. Every analysed fanfic is then compared with it again.",
+   "raw": "Maps the original\\'s beats, characters and motives. Every analysed fanfic is then compared with it again.",
+   "kind": "textContent",
+   "lines": [
+    2959
+   ],
+   "fn": "openRunDlg"
+  },
+  {
+   "text": "Maps this fanfic's beats, characters and motives, then compares them with the original.",
+   "raw": "Maps this fanfic\\'s beats, characters and motives, then compares them with the original.",
+   "kind": "textContent",
+   "lines": [
+    2959
+   ],
+   "fn": "openRunDlg"
+  },
+  {
+   "text": "Matches this fanfic's beats and characters with the original again, keeping both analyses as they are.",
+   "raw": "Matches this fanfic\\'s beats and characters with the original again, keeping both analyses as they are.",
+   "kind": "textContent",
+   "lines": [
+    2959
+   ],
+   "fn": "openRunDlg"
+  },
+  {
+   "text": "Run now",
+   "kind": "textContent",
+   "lines": [
+    2967
+   ],
+   "fn": "updRunUi"
+  },
+  {
+   "text": "Checking engines…",
+   "kind": "textContent",
+   "lines": [
+    2984
+   ],
+   "fn": "openEngDlg"
+  },
+  {
+   "text": "Claude on claude.ai",
+   "kind": "innerHTML",
+   "lines": [
+    2999,
+    3007
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Claude API and Ollama",
+   "kind": "innerHTML",
+   "lines": [
+    2999
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "These run through a small local server that keeps your API key in a",
+   "kind": "innerHTML",
+   "lines": [
+    3000
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": ".env",
+   "kind": "innerHTML",
+   "lines": [
+    3000,
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "file, out of the browser.",
+   "kind": "innerHTML",
+   "lines": [
+    3000
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "In the project folder run",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "npm install",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": ", then",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "npm start",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Open",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "http://localhost:8787",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Set your Claude API key or Ollama model here, or in",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "(start from",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": ".env.example",
+   "kind": "innerHTML",
+   "lines": [
+    3001
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "For the Claude API you can skip the key: run",
+   "kind": "innerHTML",
+   "lines": [
+    3002
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "ant auth login",
+   "kind": "innerHTML",
+   "lines": [
+    3002
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "once, then start the server. For Ollama, install it from ollama.com and pull a model first, for example",
+   "kind": "innerHTML",
+   "lines": [
+    3002
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "ollama pull llama3.1",
+   "kind": "innerHTML",
+   "lines": [
+    3002
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Claude API",
+   "kind": "innerHTML",
+   "lines": [
+    3008
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "API key",
+   "kind": "innerHTML",
+   "lines": [
+    3010,
+    3022
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Effort",
+   "kind": "innerHTML",
+   "lines": [
+    3013
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "deep reads go one step higher",
+   "kind": "innerHTML",
+   "lines": [
+    3013
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Test",
+   "kind": "innerHTML",
+   "lines": [
+    3014,
+    3024
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Ollama",
+   "kind": "innerHTML",
+   "lines": [
+    3016
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Host",
+   "kind": "innerHTML",
+   "lines": [
+    3018
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "e.g. llama3.1",
+   "kind": "innerHTML-placeholder",
+   "lines": [
+    3019
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Context size",
+   "kind": "innerHTML",
+   "lines": [
+    3020
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "num_ctx, in tokens; 16384 or more suits long stories",
+   "kind": "innerHTML",
+   "lines": [
+    3020
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Requests at once",
+   "kind": "innerHTML",
+   "lines": [
+    3021
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "1 unless Ollama runs several in parallel",
+   "kind": "innerHTML",
+   "lines": [
+    3021
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "optional: only for a remote Ollama behind a proxy that asks for one",
+   "kind": "innerHTML",
+   "lines": [
+    3022
+   ],
+   "fn": "renderEngBody"
+  },
+  {
+   "text": "Settings are saved to",
+   "kind": "innerHTML",
+   "lines": [
+    3043
+   ],
+   "fn": "updEngStatus"
+  },
+  {
+   "text": "Nothing has changed.",
+   "kind": "textContent",
+   "lines": [
+    3061
+   ],
+   "fn": "saveEngines"
+  },
+  {
+   "text": "Not saved: <…>",
+   "kind": "textContent",
+   "lines": [
+    3066
+   ],
+   "fn": "saveEngines"
+  },
+  {
+   "text": "Not saved: the server answered <…>",
+   "kind": "textContent",
+   "lines": [
+    3066
+   ],
+   "fn": "saveEngines"
+  },
+  {
+   "text": "Saved to .env. Checking…",
+   "kind": "textContent",
+   "lines": [
+    3068
+   ],
+   "fn": "saveEngines"
+  },
+  {
+   "text": "Saved to .env.",
+   "kind": "textContent",
+   "lines": [
+    3070
+   ],
+   "fn": "saveEngines"
+  },
+  {
+   "text": "Not saved: the local server did not answer.",
+   "kind": "textContent",
+   "lines": [
+    3072
+   ],
+   "fn": "saveEngines"
+  },
+  {
+   "text": "Testing…",
+   "kind": "say",
+   "lines": [
+    3078
+   ],
+   "fn": "testEngine"
+  },
+  {
+   "text": "The server answered <…>.",
+   "kind": "say",
+   "lines": [
+    3082
+   ],
+   "fn": "testEngine"
+  },
+  {
+   "text": "✗ The local server did not answer.",
+   "kind": "say",
+   "lines": [
+    3085
+   ],
+   "fn": "testEngine"
+  },
+  {
+   "text": "Loading project…",
+   "kind": "setStatus",
+   "lines": [
+    3093
+   ],
+   "fn": "openProject"
+  },
+  {
+   "text": "Could not load that project.",
+   "kind": "toast",
+   "lines": [
+    3096
+   ],
+   "fn": "openProject"
+  },
+  {
+   "text": "This is the example. Create a project with New project.",
+   "kind": "toast",
+   "lines": [
+    3102
+   ],
+   "fn": "deleteProject"
+  },
+  {
+   "text": "Delete this project?",
+   "kind": "confirmBox",
+   "lines": [
+    3104
+   ],
+   "fn": "deleteProject"
+  },
+  {
+   "text": "“<…>” and every text in it will be removed from <…>. Save a project file first if you may want it back.",
+   "kind": "confirmBox",
+   "lines": [
+    3104
+   ],
+   "fn": "deleteProject"
+  },
+  {
+   "text": "Delete project",
+   "kind": "confirmBox",
+   "lines": [
+    3104
+   ],
+   "fn": "deleteProject"
+  },
+  {
+   "text": "Could not delete it.",
+   "kind": "toast",
+   "lines": [
+    3107
+   ],
+   "fn": "deleteProject"
+  },
+  {
+   "text": "Project deleted.",
+   "kind": "toast",
+   "lines": [
+    3110
+   ],
+   "fn": "deleteProject"
+  },
+  {
+   "text": "That file is not a project file.",
+   "kind": "toast",
+   "lines": [
+    3117
+   ],
+   "fn": "importProject"
+  },
+  {
+   "text": "That file is not a Canon Beat Mapper project.",
+   "kind": "toast",
+   "lines": [
+    3119
+   ],
+   "fn": "importProject"
+  },
+  {
+   "text": "Opened “<…>”.",
+   "kind": "toast",
+   "lines": [
+    3124
+   ],
+   "fn": "importProject"
+  },
+  {
+   "text": "Saved <…>",
+   "kind": "toast",
+   "lines": [
+    3139,
+    3142
+   ],
+   "fn": "saveFile"
+  },
+  {
+   "text": "Download cancelled.",
+   "kind": "toast",
+   "lines": [
+    3140
+   ],
+   "fn": "saveFile"
+  },
+  {
+   "text": "Another download is waiting. Try again in a moment.",
+   "kind": "toast",
+   "lines": [
+    3140
+   ],
+   "fn": "saveFile"
+  },
+  {
+   "text": "Downloads aren't available in this view. Right-click or long-press the image to save it.",
+   "raw": "Downloads aren\\'t available in this view. Right-click or long-press the image to save it.",
+   "kind": "textContent",
+   "lines": [
+    3149
+   ],
+   "fn": "showOut"
+  },
+  {
+   "text": "<…> Zoom out, or export SVG.",
+   "kind": "toast",
+   "lines": [
+    3244
+   ],
+   "fn": "doExport"
+  },
+  {
+   "text": "Export failed.",
+   "kind": "toast",
+   "lines": [
+    3244
+   ],
+   "fn": "doExport"
+  },
+  {
+   "text": "Checking…",
+   "kind": "textContent",
+   "lines": [
+    3262
+   ],
+   "fn": "document on click"
+  },
+  {
+   "text": "<…> <…> queued with <…>.",
+   "kind": "toast",
+   "lines": [
+    3274
+   ],
+   "fn": "document on click"
+  },
+  {
+   "text": "Remove this fanfic?",
+   "kind": "confirmBox",
+   "lines": [
+    3279
+   ],
+   "fn": "document on click"
+  },
+  {
+   "text": "“<…>” and its analysis will be removed from this project. You can undo straight after.",
+   "kind": "confirmBox",
+   "lines": [
+    3279
+   ],
+   "fn": "document on click"
+  },
+  {
+   "text": "Remove",
+   "kind": "confirmBox",
+   "lines": [
+    3279
+   ],
+   "fn": "document on click"
+  },
+  {
+   "text": "Removed. Undo is above the map.",
+   "kind": "toast",
+   "lines": [
+    3279
+   ],
+   "fn": "document on click"
+  },
+  {
+   "text": "Copied.",
+   "kind": "toast",
+   "lines": [
+    3380
+   ],
+   "fn": "$('#doCopy') on click"
+  },
+  {
+   "text": "Select all and copy.",
+   "kind": "toast",
+   "lines": [
+    3380
+   ],
+   "fn": "$('#doCopy') on click"
+  }
+ ],
+ "server": [
+  {
+   "text": "Could not read <…>: <…>",
+   "kind": "console.error",
+   "lines": [
+    207
+   ],
+   "fn": "refreshConfig"
+  },
+  {
+   "text": "The request body is larger than 8 MB.",
+   "kind": "HttpError",
+   "lines": [
+    301
+   ],
+   "fn": "tooLarge"
+  },
+  {
+   "text": "The request body is not valid JSON.",
+   "kind": "bad",
+   "lines": [
+    319
+   ],
+   "fn": "readJson"
+  },
+  {
+   "text": "The request body must be a JSON object.",
+   "kind": "bad",
+   "lines": [
+    320
+   ],
+   "fn": "readJson"
+  },
+  {
+   "text": "The request was cancelled.",
+   "kind": "LlmError",
+   "lines": [
+    325,
+    327,
+    351,
+    356,
+    526,
+    784
+   ],
+   "fn": "sleep"
+  },
+  {
+   "text": "No ANTHROPIC_API_KEY in .env, and no `ant auth login` sign-in was found. Add an API key in Engine settings.",
+   "kind": "LlmError",
+   "lines": [
+    508,
+    565
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API rejected the API key (HTTP 401). Check ANTHROPIC_API_KEY in Engine settings.",
+   "kind": "LlmError",
+   "lines": [
+    511
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API rejected the saved sign-in (HTTP 401). Run `ant auth login` again, or add an API key in Engine settings.",
+   "kind": "LlmError",
+   "lines": [
+    511
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "This API key is not allowed to do that (HTTP 403): <…>",
+   "kind": "LlmError",
+   "lines": [
+    515
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API has no model \"<…>\" for this key. Choose another model in Engine settings.",
+   "kind": "LlmError",
+   "lines": [
+    517
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API answered \"not found\" (HTTP 404). Check ANTHROPIC_BASE_URL.",
+   "kind": "LlmError",
+   "lines": [
+    517
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API rate limit was reached and retries ran out. Wait a minute and try again, or lower ANTHROPIC_CONCURRENCY.",
+   "kind": "LlmError",
+   "lines": [
+    521
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "Claude is overloaded right now and retries ran out. Try again in a few minutes.",
+   "kind": "LlmError",
+   "lines": [
+    522
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API rejected the request: <…>",
+   "kind": "LlmError",
+   "lines": [
+    523
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The text is too large for the Claude API (HTTP 413). Shorten it and try again.",
+   "kind": "LlmError",
+   "lines": [
+    524
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API did not answer in time. Try again.",
+   "kind": "LlmError",
+   "lines": [
+    525
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "Can't reach the Claude API at <…>. Check ANTHROPIC_BASE_URL and your connection.",
+   "kind": "LlmError",
+   "lines": [
+    528
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "Can't reach the Claude API. Check your internet connection.",
+   "kind": "LlmError",
+   "lines": [
+    528
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API reports a billing problem (HTTP 402): <…>",
+   "kind": "LlmError",
+   "lines": [
+    532
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API returned an error<…>: <…>",
+   "kind": "LlmError",
+   "lines": [
+    533
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "The Claude API call failed: <…>",
+   "kind": "LlmError",
+   "lines": [
+    534
+   ],
+   "fn": "anthropicError"
+  },
+  {
+   "text": "Could not set up the Claude API client: <…>",
+   "kind": "LlmError",
+   "lines": [
+    565
+   ],
+   "fn": "runAnthropic"
+  },
+  {
+   "text": "Claude declined this request<…>. Try rephrasing the text, or use another engine.",
+   "kind": "LlmError",
+   "lines": [
+    600
+   ],
+   "fn": "runAnthropic"
+  },
+  {
+   "text": "Claude's reply hit the <…>-token output limit before it finished. Raise ANTHROPIC_MAX_TOKENS in .env, or analyse a shorter text.",
+   "kind": "LlmError",
+   "lines": [
+    603
+   ],
+   "fn": "runAnthropic"
+  },
+  {
+   "text": "The text and the reply together filled <…>'s context window, so the reply was cut off. Choose a model with a larger context window, or analyse a shorter text.",
+   "kind": "LlmError",
+   "lines": [
+    606
+   ],
+   "fn": "runAnthropic"
+  },
+  {
+   "text": "Ollama has no model \"<…>\". Pull it with: ollama pull <…>",
+   "kind": "LlmError",
+   "lines": [
+    644
+   ],
+   "fn": "ollamaHttpError"
+  },
+  {
+   "text": "Ollama at <…> refused the request (HTTP <…>). Check OLLAMA_API_KEY in Engine settings.",
+   "kind": "LlmError",
+   "lines": [
+    646
+   ],
+   "fn": "ollamaHttpError"
+  },
+  {
+   "text": "Ollama rejected the request: <…>",
+   "kind": "LlmError",
+   "lines": [
+    647
+   ],
+   "fn": "ollamaHttpError"
+  },
+  {
+   "text": "Ollama is limiting requests. Wait a little and try again.",
+   "kind": "LlmError",
+   "lines": [
+    648
+   ],
+   "fn": "ollamaHttpError"
+  },
+  {
+   "text": "Ollama is busy with other requests. Try again shortly, or lower OLLAMA_CONCURRENCY.",
+   "kind": "LlmError",
+   "lines": [
+    649
+   ],
+   "fn": "ollamaHttpError"
+  },
+  {
+   "text": "Ollama at <…> answered HTTP <…><…>.",
+   "kind": "LlmError",
+   "lines": [
+    650
+   ],
+   "fn": "ollamaHttpError"
+  },
+  {
+   "text": "Ollama at <…> did not answer within <…> seconds.",
+   "kind": "LlmError",
+   "lines": [
+    659
+   ],
+   "fn": "ollamaGet"
+  },
+  {
+   "text": "<…> answered, but not like Ollama does. Check OLLAMA_HOST.",
+   "kind": "LlmError",
+   "lines": [
+    663
+   ],
+   "fn": "ollamaGet"
+  },
+  {
+   "text": "Ollama reported an error: <…>",
+   "kind": "LlmError",
+   "lines": [
+    742
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "Ollama closed the connection before the reply was complete. Try again.",
+   "kind": "LlmError",
+   "lines": [
+    766
+   ],
+   "fn": "runOllama"
+  },
+  {
+   "text": "The text filled the model's context window (num_ctx <…> tokens), so the reply was cut off. Raise OLLAMA_NUM_CTX in Engine settings, or shorten the text.",
+   "kind": "LlmError",
+   "lines": [
+    772
+   ],
+   "fn": "runOllama"
+  },
+  {
+   "text": "The reply was cut off before it finished (num_ctx <…> tokens). Raise OLLAMA_NUM_CTX in Engine settings, or shorten the text.",
+   "kind": "LlmError",
+   "lines": [
+    772
+   ],
+   "fn": "runOllama"
+  },
+  {
+   "text": "Ollama sent nothing for <…> seconds, so the request was stopped. Try a smaller model, or raise OLLAMA_IDLE_TIMEOUT_SEC.",
+   "kind": "LlmError",
+   "lines": [
+    783
+   ],
+   "fn": "runOllama"
+  },
+  {
+   "text": "The connection to Ollama at <…> dropped in the middle of the reply. Try again.",
+   "kind": "LlmError",
+   "lines": [
+    785
+   ],
+   "fn": "runOllama"
+  },
+  {
+   "text": "\"provider\" must be \"anthropic\" or \"ollama\".",
+   "kind": "bad",
+   "lines": [
+    862,
+    970,
+    989
+   ],
+   "fn": "validateJob"
+  },
+  {
+   "text": "\"model\" must be a model name of up to 120 characters.",
+   "kind": "bad",
+   "lines": [
+    863
+   ],
+   "fn": "validateJob"
+  },
+  {
+   "text": "\"prompt\" must be a non-empty string.",
+   "kind": "bad",
+   "lines": [
+    864
+   ],
+   "fn": "validateJob"
+  },
+  {
+   "text": "\"system\" must be a string.",
+   "kind": "bad",
+   "lines": [
+    865
+   ],
+   "fn": "validateJob"
+  },
+  {
+   "text": "\"schema\" must be a JSON Schema object.",
+   "kind": "bad",
+   "lines": [
+    866
+   ],
+   "fn": "validateJob"
+  },
+  {
+   "text": "\"deep\" must be true or false.",
+   "kind": "bad",
+   "lines": [
+    867
+   ],
+   "fn": "validateJob"
+  },
+  {
+   "text": "Choose an Ollama model in Engine settings.",
+   "kind": "LlmError",
+   "lines": [
+    877
+   ],
+   "fn": "handleLlm"
+  },
+  {
+   "text": "Unexpected error: <…>",
+   "kind": "LlmError",
+   "lines": [
+    888
+   ],
+   "fn": "handleLlm"
+  },
+  {
+   "text": "Values may not contain line breaks or NUL characters.",
+   "kind": "bad",
+   "lines": [
+    899
+   ],
+   "fn": "validateSettings"
+  },
+  {
+   "text": "\"<…>\" must be a string.",
+   "kind": "bad",
+   "lines": [
+    904
+   ],
+   "fn": "str"
+  },
+  {
+   "text": "\"<…>\" is not a valid model name.",
+   "kind": "bad",
+   "lines": [
+    905
+   ],
+   "fn": "modelName"
+  },
+  {
+   "text": "\"<…>\" must be an http:// or https:// URL.",
+   "kind": "bad",
+   "lines": [
+    910,
+    911
+   ],
+   "fn": "httpUrl"
+  },
+  {
+   "text": "\"<…>\" may not contain a user name or password.",
+   "kind": "bad",
+   "lines": [
+    912
+   ],
+   "fn": "httpUrl"
+  },
+  {
+   "text": "\"<…>\" must be a whole number from <…> to <…>.",
+   "kind": "bad",
+   "lines": [
+    917
+   ],
+   "fn": "int"
+  },
+  {
+   "text": "\"<…>.clearKey\" must be true or false.",
+   "kind": "bad",
+   "lines": [
+    922
+   ],
+   "fn": "key"
+  },
+  {
+   "text": "Send either \"<…>.apiKey\" or \"<…>.clearKey\", not both.",
+   "kind": "bad",
+   "lines": [
+    925
+   ],
+   "fn": "key"
+  },
+  {
+   "text": "\"<…>.apiKey\" must be 8 to 400 printable characters with no spaces.",
+   "kind": "bad",
+   "lines": [
+    930
+   ],
+   "fn": "key"
+  },
+  {
+   "text": "\"anthropic\" must be an object.",
+   "kind": "bad",
+   "lines": [
+    935
+   ],
+   "fn": "validateSettings"
+  },
+  {
+   "text": "\"ollama\" must be an object.",
+   "kind": "bad",
+   "lines": [
+    936
+   ],
+   "fn": "validateSettings"
+  },
+  {
+   "text": "\"anthropic.effort\" must be one of: low, medium, high, xhigh, max, or empty.",
+   "kind": "bad",
+   "lines": [
+    941
+   ],
+   "fn": "validateSettings"
+  },
+  {
+   "text": "Could not write <…>: <…>",
+   "kind": "HttpError",
+   "lines": [
+    961
+   ],
+   "fn": "handleSettings"
+  },
+  {
+   "text": "index.html was not found next to server.mjs (<…>).",
+   "kind": "sendError",
+   "lines": [
+    1037
+   ],
+   "fn": "serveIndex"
+  },
+  {
+   "text": "This server only answers requests addressed to localhost. To use another hostname, add it to ALLOWED_HOSTS in .env.",
+   "kind": "sendError",
+   "lines": [
+    1054
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "Cross-origin requests are not allowed.",
+   "kind": "sendError",
+   "lines": [
+    1055,
+    1066
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "Missing X-CBM header.",
+   "kind": "sendError",
+   "lines": [
+    1062
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "Cross-site requests are not allowed.",
+   "kind": "sendError",
+   "lines": [
+    1069
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "No such API route: <…>",
+   "kind": "sendError",
+   "lines": [
+    1072
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "Use <…> for <…>.",
+   "kind": "sendError",
+   "lines": [
+    1074
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "Use GET.",
+   "kind": "sendError",
+   "lines": [
+    1079
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "Not found.",
+   "kind": "sendError",
+   "lines": [
+    1082
+   ],
+   "fn": "handle"
+  },
+  {
+   "text": "Internal error: <…>",
+   "kind": "sendError",
+   "lines": [
+    1092
+   ],
+   "fn": "onRequest"
+  },
+  {
+   "text": "Canon Beat Mapper local server\n\nUsage: node server.mjs [--port <n>] [--host <addr>] [--env <path>]\n\n  --port <n>     Port to listen on (default: PORT in .env, else 8787)\n  --host <addr>  Address to listen on (default: HOST in .env, else 127.0.0.1)\n  --env <path>   Settings file (default: .env next to server.mjs)\n  -h, --help     Show this help\n\nSettings (shell environment > .env > defaults): see .env.example.\n",
+   "kind": "help",
+   "lines": [
+    1098
+   ],
+   "fn": "HELP"
+  },
+  {
+   "text": "<…>\nRun: node server.mjs --help",
+   "raw": "<…>\\nRun: node server.mjs --help",
+   "kind": "console.error",
+   "lines": [
+    1112
+   ],
+   "fn": "die"
+  },
+  {
+   "text": "Unknown option: <…>",
+   "kind": "die",
+   "lines": [
+    1118
+   ],
+   "fn": "parseArgs"
+  },
+  {
+   "text": "<…> needs a value.",
+   "kind": "die",
+   "lines": [
+    1119
+   ],
+   "fn": "parseArgs"
+  },
+  {
+   "text": "--port must be a number from 0 to 65535, not \"<…>\".",
+   "kind": "die",
+   "lines": [
+    1121
+   ],
+   "fn": "parseArgs"
+  },
+  {
+   "text": "Port <…> is already in use on <…>. Stop the other program, or pick another port, e.g.: npm start -- --port <…> (or set PORT in .env)",
+   "kind": "console.error",
+   "lines": [
+    1155
+   ],
+   "fn": "main"
+  },
+  {
+   "text": "Not allowed to listen on port <…>. Pick a port above 1024, e.g.: npm start -- --port 8787",
+   "kind": "console.error",
+   "lines": [
+    1157
+   ],
+   "fn": "main"
+  },
+  {
+   "text": "Can't listen on HOST=<…>: this machine has no such address. Use 127.0.0.1.",
+   "kind": "console.error",
+   "lines": [
+    1159
+   ],
+   "fn": "main"
+  },
+  {
+   "text": "Server error: <…>",
+   "kind": "console.error",
+   "lines": [
+    1161
+   ],
+   "fn": "main"
+  },
+  {
+   "text": "Canon Beat Mapper is running at http://<…>:<…>/<…>",
+   "kind": "console.log",
+   "lines": [
+    1169
+   ],
+   "fn": "main"
+  },
+  {
+   "text": "Warning: HOST=<…> is not a loopback address. Anyone who can reach this machine on port <…> can use the page and spend your API key. Other devices also need this machine's name or address in ALLOWED_HOSTS.",
+   "raw": "Warning: HOST=<…> is not a loopback address. Anyone who can reach this machine on port <…> can use the page and spend your API key. Other devices also need this machine\\'s name or address in ALLOWED_HOSTS.",
+   "kind": "console.warn",
+   "lines": [
+    1171
+   ],
+   "fn": "main"
+  },
+  {
+   "text": "Warning: HOST=<…> is not a loopback address. Anyone who can reach this machine on port <…> can use the page and spend your API key.",
+   "kind": "console.warn",
+   "lines": [
+    1171
+   ],
+   "fn": "main"
+  },
+  {
+   "text": "\n<…>: shutting down.",
+   "raw": "\\n<…>: shutting down.",
+   "kind": "console.log",
+   "lines": [
+    1184
+   ],
+   "fn": "shutdown"
+  }
+ ]
+}

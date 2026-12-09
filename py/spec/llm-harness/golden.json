@@ -1,0 +1,4010 @@
+{
+ "engLimits": {
+  "ollama4096": {
+   "max": 4000,
+   "part": 4000,
+   "align": 6265
+  },
+  "api": {
+   "max": 140000,
+   "part": 110000,
+   "align": 600000
+  }
+ },
+ "splitText": [
+  732,
+  744,
+  743,
+  744
+ ],
+ "extractPromptSingle": "You are a story analyst. Map the plot of the story below as structured data. Work from story function and meaning, not from wording. The text may be a complete story, an excerpt, or a plot summary.\nList between 8 and 36 events: roughly one per 300 words of story text, and 8 to 16 for a short summary.\n\nReply with only JSON in exactly this shape:\n{\"summary\":\"3-4 sentences\",\"logline\":\"one sentence\",\"themes\":[\"up to 6 one- or two-word themes\"],\n\"characters\":[{\"id\":\"c1\",\"name\":\"the name most used\",\"aliases\":[\"other names or titles used for them\"],\"role\":\"protagonist|antagonist|deuteragonist|love interest|mentor|ally|foil|supporting|minor\",\"traits\":[\"3-6 short personality traits\"],\"motivations\":[\"1-3 short phrases: what they want, and why if stated\"],\"arc\":\"one short sentence on how they change, or 'static'\"}],\n\"events\":[{\"id\":\"e1\",\"pos\":12,\"title\":\"3-6 word label\",\"summary\":\"what happens, one sentence under 30 words\",\"weight\":\"major|minor|detail\",\"function\":\"setup|backstory|inciting incident|rising action|turning point|midpoint|crisis|climax|falling action|resolution|subplot\",\"chars\":[\"c1\"],\"drivers\":[{\"c\":\"c1\",\"why\":\"the motivation behind their action here, under 12 words\"}],\"outcome\":\"what changes as a result, under 15 words\"}]}\n\nRules:\n- Events in the order the reader meets them. \"pos\" is 0-100: how far through the text the event is narrated.\n- \"major\" marks a beat the plot could not lose without becoming a different story (usually 5-12 of them).\n- \"detail\" marks a small moment a close reader would notice but a plot summary would skip: an errand, a gesture, a brief exchange, a clue. Use it sparingly.\n- Everything else is \"minor\".\n- Merge tiny actions into one beat and skip pure description.\n- Up to 12 characters: everyone who drives or is changed by a beat. Refer to them by id in \"chars\" and \"drivers\".\n- Use only what the text states or clearly implies.\n\nTITLE: T\nSTORY TEXT:\n<<<\nSome text.\n>>>",
+ "extractPromptDeep": "You are a story analyst. Map the plot of the story below as structured data. Work from story function and meaning, not from wording. The text may be a complete story, an excerpt, or a plot summary.\nList between 12 and 60 events: roughly one per 200 words of story text, and 12 to 24 for a short summary.\n\nReply with only JSON in exactly this shape:\n{\"summary\":\"3-4 sentences\",\"logline\":\"one sentence\",\"themes\":[\"up to 6 one- or two-word themes\"],\n\"characters\":[{\"id\":\"c1\",\"name\":\"the name most used\",\"aliases\":[\"other names or titles used for them\"],\"role\":\"protagonist|antagonist|deuteragonist|love interest|mentor|ally|foil|supporting|minor\",\"traits\":[\"3-6 short personality traits\"],\"motivations\":[\"1-3 short phrases: what they want, and why if stated\"],\"arc\":\"one short sentence on how they change, or 'static'\"}],\n\"events\":[{\"id\":\"e1\",\"pos\":12,\"title\":\"3-6 word label\",\"summary\":\"what happens, one sentence under 30 words\",\"weight\":\"major|minor|detail\",\"function\":\"setup|backstory|inciting incident|rising action|turning point|midpoint|crisis|climax|falling action|resolution|subplot\",\"chars\":[\"c1\"],\"drivers\":[{\"c\":\"c1\",\"why\":\"the motivation behind their action here, under 12 words\"}],\"outcome\":\"what changes as a result, under 15 words\"}]}\n\nRules:\n- Events in the order the reader meets them. \"pos\" is 0-100: how far through the text the event is narrated.\n- \"major\" marks a beat the plot could not lose without becoming a different story (usually 5-12 of them).\n- \"detail\" marks a small moment a close reader would notice but a plot summary would skip: an errand, a gesture, a brief exchange, a clue. Include them: a deep read should catch the small beats too.\n- Everything else is \"minor\".\n- Keep distinct actions as separate beats and skip pure description.\n- Up to 12 characters: everyone who drives or is changed by a beat. Refer to them by id in \"chars\" and \"drivers\".\n- Use only what the text states or clearly implies.\n\nTITLE: T\nSTORY TEXT:\n<<<\nSome text.\n>>>",
+ "extractPromptPart": "You are a story analyst. Map the plot of the story below as structured data. Work from story function and meaning, not from wording. The text may be a complete story, an excerpt, or a plot summary.\nThis is PART 2 of 3 of one long story. It covers roughly 33% to 67% of the whole text. Give each event's \"pos\" as its position in the WHOLE story (a number between 33 and 67). List at most 12 events for this part, and only characters who appear in it.\n\nReply with only JSON in exactly this shape:\n{\"summary\":\"3-4 sentences\",\"logline\":\"one sentence\",\"themes\":[\"up to 6 one- or two-word themes\"],\n\"characters\":[{\"id\":\"c1\",\"name\":\"the name most used\",\"aliases\":[\"other names or titles used for them\"],\"role\":\"protagonist|antagonist|deuteragonist|love interest|mentor|ally|foil|supporting|minor\",\"traits\":[\"3-6 short personality traits\"],\"motivations\":[\"1-3 short phrases: what they want, and why if stated\"],\"arc\":\"one short sentence on how they change, or 'static'\"}],\n\"events\":[{\"id\":\"e1\",\"pos\":12,\"title\":\"3-6 word label\",\"summary\":\"what happens, one sentence under 30 words\",\"weight\":\"major|minor|detail\",\"function\":\"setup|backstory|inciting incident|rising action|turning point|midpoint|crisis|climax|falling action|resolution|subplot\",\"chars\":[\"c1\"],\"drivers\":[{\"c\":\"c1\",\"why\":\"the motivation behind their action here, under 12 words\"}],\"outcome\":\"what changes as a result, under 15 words\"}]}\n\nRules:\n- Events in the order the reader meets them. \"pos\" is 0-100: how far through the text the event is narrated.\n- \"major\" marks a beat the plot could not lose without becoming a different story (usually 5-12 of them).\n- \"detail\" marks a small moment a close reader would notice but a plot summary would skip: an errand, a gesture, a brief exchange, a clue. Use it sparingly.\n- Everything else is \"minor\".\n- Merge tiny actions into one beat and skip pure description.\n- Up to 12 characters: everyone who drives or is changed by a beat. Refer to them by id in \"chars\" and \"drivers\".\n- Use only what the text states or clearly implies.\n\nTITLE: T\nSTORY TEXT:\n<<<\nSome text.\n>>>",
+ "parseLoose": [
+  {
+   "a": 1
+  },
+  {
+   "b": [
+    1,
+    2
+   ]
+  }
+ ],
+ "extractSingle": {
+  "an": {
+   "summary": "A story of 8 sentences. Romeo meets Juliet at the market and they argue about the feud number 0.",
+   "logline": "Romeo meets Juliet at the market and they argue about the feud number 0.",
+   "themes": [
+    "mock",
+    "test"
+   ],
+   "chars": [
+    {
+     "id": "c1",
+     "name": "Romeo",
+     "aliases": [],
+     "role": "protagonist",
+     "traits": [
+      "determined",
+      "curious"
+     ],
+     "motives": [
+      "to see it through"
+     ],
+     "arc": "static"
+    },
+    {
+     "id": "c2",
+     "name": "Juliet",
+     "aliases": [],
+     "role": "antagonist",
+     "traits": [
+      "determined",
+      "curious"
+     ],
+     "motives": [
+      "to see it through"
+     ],
+     "arc": "static"
+    },
+    {
+     "id": "c3",
+     "name": "Tybalt",
+     "aliases": [],
+     "role": "supporting",
+     "traits": [
+      "determined",
+      "curious"
+     ],
+     "motives": [
+      "to see it through"
+     ],
+     "arc": "static"
+    }
+   ],
+   "events": [
+    {
+     "id": "e1",
+     "pos": 0,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 0.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e2",
+     "pos": 12.5,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 1.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e3",
+     "pos": 25.1,
+     "title": "Tybalt meets Romeo at the",
+     "summary": "Tybalt meets Romeo at the market and they argue about the feud number 2.",
+     "weight": "detail",
+     "fn": "climax",
+     "chars": [
+      "c3",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e4",
+     "pos": 37.5,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 3.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e5",
+     "pos": 50,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 4.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e6",
+     "pos": 62.6,
+     "title": "Tybalt meets Romeo at the",
+     "summary": "Tybalt meets Romeo at the market and they argue about the feud number 5.",
+     "weight": "detail",
+     "fn": "rising action",
+     "chars": [
+      "c3",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e7",
+     "pos": 75.1,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 6.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e8",
+     "pos": 87.5,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 7.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    }
+   ]
+  },
+  "log": [
+   [
+    "step",
+    "Reading the story and mapping beats, characters and motives…"
+   ],
+   [
+    "prog",
+    0,
+    1
+   ],
+   [
+    "sub",
+    "Waiting for the Claude API: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ]
+  ]
+ },
+ "extractMulti": {
+  "textLen": 8382,
+  "an": {
+   "summary": "Mock consolidated summary.",
+   "logline": "Mock logline.",
+   "themes": [
+    "mock"
+   ],
+   "chars": [
+    {
+     "id": "c1",
+     "name": "Romeo",
+     "aliases": [],
+     "role": "protagonist",
+     "traits": [
+      "determined",
+      "curious"
+     ],
+     "motives": [
+      "to see it through"
+     ],
+     "arc": "static"
+    },
+    {
+     "id": "c2",
+     "name": "Juliet",
+     "aliases": [],
+     "role": "antagonist",
+     "traits": [
+      "determined",
+      "curious"
+     ],
+     "motives": [
+      "to see it through"
+     ],
+     "arc": "static"
+    },
+    {
+     "id": "c3",
+     "name": "Tybalt",
+     "aliases": [],
+     "role": "supporting",
+     "traits": [
+      "determined",
+      "curious"
+     ],
+     "motives": [
+      "to see it through"
+     ],
+     "arc": "static"
+    },
+    {
+     "id": "c4",
+     "name": "Mercutio",
+     "aliases": [],
+     "role": "supporting",
+     "traits": [
+      "determined",
+      "curious"
+     ],
+     "motives": [
+      "to see it through"
+     ],
+     "arc": "static"
+    },
+    {
+     "id": "c5",
+     "name": "Benvolio",
+     "aliases": [],
+     "role": "supporting",
+     "traits": [
+      "determined",
+      "curious"
+     ],
+     "motives": [
+      "to see it through"
+     ],
+     "arc": "static"
+    }
+   ],
+   "events": [
+    {
+     "id": "e1",
+     "pos": 0,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 0.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e2",
+     "pos": 0.9,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 1.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e3",
+     "pos": 1.7,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 2.",
+     "weight": "major",
+     "fn": "climax",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e4",
+     "pos": 2.6,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 3.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e5",
+     "pos": 3.6,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 4.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e6",
+     "pos": 4.5,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 5.",
+     "weight": "major",
+     "fn": "rising action",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e7",
+     "pos": 5.3,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 6.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e8",
+     "pos": 6.2,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 7.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e9",
+     "pos": 7.1,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 8.",
+     "weight": "major",
+     "fn": "setup",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e10",
+     "pos": 8,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 9.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e11",
+     "pos": 8.9,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 10.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e12",
+     "pos": 9.8,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 11.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e13",
+     "pos": 10.7,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 12.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e14",
+     "pos": 11.6,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 13.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e15",
+     "pos": 12.5,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 14.",
+     "weight": "major",
+     "fn": "climax",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e16",
+     "pos": 13.4,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 15.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e17",
+     "pos": 14.3,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 16.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e18",
+     "pos": 15.2,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 17.",
+     "weight": "major",
+     "fn": "rising action",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e19",
+     "pos": 16.1,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 18.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e20",
+     "pos": 17,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 19.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e21",
+     "pos": 17.9,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 20.",
+     "weight": "major",
+     "fn": "setup",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e22",
+     "pos": 18.8,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 21.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e23",
+     "pos": 19.7,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 22.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e24",
+     "pos": 20.6,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 23.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e25",
+     "pos": 21.5,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 24.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e26",
+     "pos": 22.4,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 25.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e27",
+     "pos": 23.3,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 26.",
+     "weight": "major",
+     "fn": "climax",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e28",
+     "pos": 24.2,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 27.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e29",
+     "pos": 25.1,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 28.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e30",
+     "pos": 26.1,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 29.",
+     "weight": "major",
+     "fn": "rising action",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e31",
+     "pos": 27,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 30.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e32",
+     "pos": 27.8,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 31.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e33",
+     "pos": 28.7,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 32.",
+     "weight": "major",
+     "fn": "setup",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e34",
+     "pos": 29.6,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 33.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e35",
+     "pos": 30.6,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 34.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e36",
+     "pos": 31.5,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 35.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e37",
+     "pos": 32.3,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 36.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e38",
+     "pos": 33.2,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 37.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e39",
+     "pos": 34.1,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 38.",
+     "weight": "major",
+     "fn": "climax",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e40",
+     "pos": 35.1,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 39.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e41",
+     "pos": 45.3,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 50.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e42",
+     "pos": 45.9,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 51.",
+     "weight": "major",
+     "fn": "rising action",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e43",
+     "pos": 46.8,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 52.",
+     "weight": "detail",
+     "fn": "climax",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e44",
+     "pos": 47.7,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 53.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e45",
+     "pos": 48.7,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 54.",
+     "weight": "major",
+     "fn": "setup",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e46",
+     "pos": 49.6,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 55.",
+     "weight": "detail",
+     "fn": "rising action",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e47",
+     "pos": 50.5,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 56.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e48",
+     "pos": 51.4,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 57.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e49",
+     "pos": 52.3,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 58.",
+     "weight": "detail",
+     "fn": "setup",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e50",
+     "pos": 53.3,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 59.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e51",
+     "pos": 54.2,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 60.",
+     "weight": "major",
+     "fn": "climax",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e52",
+     "pos": 55.1,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 61.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e53",
+     "pos": 56,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 62.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e54",
+     "pos": 56.9,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 63.",
+     "weight": "major",
+     "fn": "rising action",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e55",
+     "pos": 57.9,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 64.",
+     "weight": "detail",
+     "fn": "climax",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e56",
+     "pos": 58.8,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 65.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e57",
+     "pos": 59.7,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 66.",
+     "weight": "major",
+     "fn": "setup",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e58",
+     "pos": 60.6,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 67.",
+     "weight": "detail",
+     "fn": "rising action",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e59",
+     "pos": 61.5,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 68.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e60",
+     "pos": 62.5,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 69.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e61",
+     "pos": 63.4,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 70.",
+     "weight": "detail",
+     "fn": "setup",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e62",
+     "pos": 64.3,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 71.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e63",
+     "pos": 65.2,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 72.",
+     "weight": "major",
+     "fn": "climax",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e64",
+     "pos": 66.1,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 73.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e65",
+     "pos": 67.1,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 74.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e66",
+     "pos": 68,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 75.",
+     "weight": "major",
+     "fn": "rising action",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e67",
+     "pos": 68.9,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 76.",
+     "weight": "detail",
+     "fn": "climax",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e68",
+     "pos": 69.8,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 77.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e69",
+     "pos": 70.7,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 78.",
+     "weight": "major",
+     "fn": "setup",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e70",
+     "pos": 71.7,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 79.",
+     "weight": "detail",
+     "fn": "rising action",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e71",
+     "pos": 72.6,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 80.",
+     "weight": "minor",
+     "fn": "climax",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e72",
+     "pos": 73.5,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 81.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e73",
+     "pos": 74.4,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 82.",
+     "weight": "detail",
+     "fn": "setup",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e74",
+     "pos": 75.3,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 83.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e75",
+     "pos": 76.3,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 84.",
+     "weight": "major",
+     "fn": "climax",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e76",
+     "pos": 77.2,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 85.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e77",
+     "pos": 78.1,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 86.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e78",
+     "pos": 79,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 87.",
+     "weight": "major",
+     "fn": "rising action",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e79",
+     "pos": 79.9,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 88.",
+     "weight": "detail",
+     "fn": "climax",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e80",
+     "pos": 80.9,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 89.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e81",
+     "pos": 91,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 100.",
+     "weight": "major",
+     "fn": "setup",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e82",
+     "pos": 91.9,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 101.",
+     "weight": "minor",
+     "fn": "rising action",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e83",
+     "pos": 92.8,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 102.",
+     "weight": "detail",
+     "fn": "climax",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e84",
+     "pos": 93.7,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 103.",
+     "weight": "major",
+     "fn": "resolution",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e85",
+     "pos": 94.6,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 104.",
+     "weight": "minor",
+     "fn": "setup",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e86",
+     "pos": 95.5,
+     "title": "Romeo meets Juliet at the",
+     "summary": "Romeo meets Juliet at the market and they argue about the feud number 105.",
+     "weight": "detail",
+     "fn": "rising action",
+     "chars": [
+      "c1",
+      "c2"
+     ],
+     "drivers": [
+      {
+       "c": "c1",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e87",
+     "pos": 96.4,
+     "title": "Juliet meets Tybalt at the",
+     "summary": "Juliet meets Tybalt at the market and they argue about the feud number 106.",
+     "weight": "major",
+     "fn": "climax",
+     "chars": [
+      "c2",
+      "c3"
+     ],
+     "drivers": [
+      {
+       "c": "c2",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e88",
+     "pos": 97.3,
+     "title": "Tybalt meets Mercutio at the",
+     "summary": "Tybalt meets Mercutio at the market and they argue about the feud number 107.",
+     "weight": "minor",
+     "fn": "resolution",
+     "chars": [
+      "c3",
+      "c4"
+     ],
+     "drivers": [
+      {
+       "c": "c3",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e89",
+     "pos": 98.2,
+     "title": "Mercutio meets Benvolio at the",
+     "summary": "Mercutio meets Benvolio at the market and they argue about the feud number 108.",
+     "weight": "detail",
+     "fn": "setup",
+     "chars": [
+      "c4",
+      "c5"
+     ],
+     "drivers": [
+      {
+       "c": "c4",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    },
+    {
+     "id": "e90",
+     "pos": 99.1,
+     "title": "Benvolio meets Romeo at the",
+     "summary": "Benvolio meets Romeo at the market and they argue about the feud number 109.",
+     "weight": "major",
+     "fn": "rising action",
+     "chars": [
+      "c5",
+      "c1"
+     ],
+     "drivers": [
+      {
+       "c": "c5",
+       "why": "mock motive"
+      }
+     ],
+     "outcome": "mock outcome"
+    }
+   ]
+  },
+  "log": [
+   [
+    "step",
+    "Mapping part 1 of 3…"
+   ],
+   [
+    "prog",
+    0,
+    4
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "extract",
+    1
+   ],
+   [
+    "step",
+    "Mapping part 2 of 3…"
+   ],
+   [
+    "prog",
+    1,
+    4
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "extract",
+    2
+   ],
+   [
+    "step",
+    "Mapping part 3 of 3…"
+   ],
+   [
+    "prog",
+    2,
+    4
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "extract",
+    3
+   ],
+   [
+    "step",
+    "Weighing major beats across the whole story…"
+   ],
+   [
+    "prog",
+    3,
+    4
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "extract",
+    3
+   ]
+  ],
+  "cpKey": "m4u8wm:8381|4000|"
+ },
+ "alignPromptFull": "You compare a fan work with its source (\"canon\") by story beats, character motivation and ideas, not by wording. A fic may change setting (an AU), point of view or tone and still keep a beat.\n\nCANON: \"Long\"\nCharacters:\nOC1 Romeo, protagonist; traits: determined, curious; wants: to see it through\nOC2 Juliet, antagonist; traits: determined, curious; wants: to see it through\nOC3 Tybalt, supporting; traits: determined, curious; wants: to see it through\nOC4 Mercutio, supporting; traits: determined, curious; wants: to see it through\nOC5 Benvolio, supporting; traits: determined, curious; wants: to see it through\nEvents (id | position | weight | function | label: summary):\nO1 | 0% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 0. Outcome: mock outcome Why: Romeo mock motive\nO2 | 1% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 1. Outcome: mock outcome Why: Juliet mock motive\nO3 | 2% | major | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 2. Outcome: mock outcome Why: Tybalt mock motive\nO4 | 3% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 3. Outcome: mock outcome Why: Mercutio mock motive\nO5 | 4% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 4. Outcome: mock outcome Why: Benvolio mock motive\nO6 | 5% | major | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 5. Outcome: mock outcome Why: Romeo mock motive\nO7 | 5% | minor | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 6. Outcome: mock outcome Why: Juliet mock motive\nO8 | 6% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 7. Outcome: mock outcome Why: Tybalt mock motive\nO9 | 7% | major | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 8. Outcome: mock outcome Why: Mercutio mock motive\nO10 | 8% | minor | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 9. Outcome: mock outcome Why: Benvolio mock motive\nO11 | 9% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 10. Outcome: mock outcome Why: Romeo mock motive\nO12 | 10% | major | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 11. Outcome: mock outcome Why: Juliet mock motive\nO13 | 11% | minor | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 12. Outcome: mock outcome Why: Tybalt mock motive\nO14 | 12% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 13. Outcome: mock outcome Why: Mercutio mock motive\nO15 | 13% | major | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 14. Outcome: mock outcome Why: Benvolio mock motive\nO16 | 13% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 15. Outcome: mock outcome Why: Romeo mock motive\nO17 | 14% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 16. Outcome: mock outcome Why: Juliet mock motive\nO18 | 15% | major | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 17. Outcome: mock outcome Why: Tybalt mock motive\nO19 | 16% | minor | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 18. Outcome: mock outcome Why: Mercutio mock motive\nO20 | 17% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 19. Outcome: mock outcome Why: Benvolio mock motive\nO21 | 18% | major | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 20. Outcome: mock outcome Why: Romeo mock motive\nO22 | 19% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 21. Outcome: mock outcome Why: Juliet mock motive\nO23 | 20% | minor | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 22. Outcome: mock outcome Why: Tybalt mock motive\nO24 | 21% | major | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 23. Outcome: mock outcome Why: Mercutio mock motive\nO25 | 22% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 24. Outcome: mock outcome Why: Benvolio mock motive\nO26 | 22% | minor | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 25. Outcome: mock outcome Why: Romeo mock motive\nO27 | 23% | major | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 26. Outcome: mock outcome Why: Juliet mock motive\nO28 | 24% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 27. Outcome: mock outcome Why: Tybalt mock motive\nO29 | 25% | minor | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 28. Outcome: mock outcome Why: Mercutio mock motive\nO30 | 26% | major | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 29. Outcome: mock outcome Why: Benvolio mock motive\nO31 | 27% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 30. Outcome: mock outcome Why: Romeo mock motive\nO32 | 28% | minor | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 31. Outcome: mock outcome Why: Juliet mock motive\nO33 | 29% | major | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 32. Outcome: mock outcome Why: Tybalt mock motive\nO34 | 30% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 33. Outcome: mock outcome Why: Mercutio mock motive\nO35 | 31% | minor | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 34. Outcome: mock outcome Why: Benvolio mock motive\nO36 | 32% | major | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 35. Outcome: mock outcome Why: Romeo mock motive\nO37 | 32% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 36. Outcome: mock outcome Why: Juliet mock motive\nO38 | 33% | minor | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 37. Outcome: mock outcome Why: Tybalt mock motive\nO39 | 34% | major | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 38. Outcome: mock outcome Why: Mercutio mock motive\nO40 | 35% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 39. Outcome: mock outcome Why: Benvolio mock motive\nO41 | 45% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 50. Outcome: mock outcome Why: Romeo mock motive\nO42 | 46% | major | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 51. Outcome: mock outcome Why: Juliet mock motive\nO43 | 47% | detail | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 52. Outcome: mock outcome Why: Tybalt mock motive\nO44 | 48% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 53. Outcome: mock outcome Why: Mercutio mock motive\nO45 | 49% | major | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 54. Outcome: mock outcome Why: Benvolio mock motive\nO46 | 50% | detail | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 55. Outcome: mock outcome Why: Romeo mock motive\nO47 | 51% | minor | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 56. Outcome: mock outcome Why: Juliet mock motive\nO48 | 51% | major | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 57. Outcome: mock outcome Why: Tybalt mock motive\nO49 | 52% | detail | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 58. Outcome: mock outcome Why: Mercutio mock motive\nO50 | 53% | minor | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 59. Outcome: mock outcome Why: Benvolio mock motive\nO51 | 54% | major | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 60. Outcome: mock outcome Why: Romeo mock motive\nO52 | 55% | minor | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 61. Outcome: mock outcome Why: Juliet mock motive\nO53 | 56% | minor | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 62. Outcome: mock outcome Why: Tybalt mock motive\nO54 | 57% | major | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 63. Outcome: mock outcome Why: Mercutio mock motive\nO55 | 58% | detail | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 64. Outcome: mock outcome Why: Benvolio mock motive\nO56 | 59% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 65. Outcome: mock outcome Why: Romeo mock motive\nO57 | 60% | major | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 66. Outcome: mock outcome Why: Juliet mock motive\nO58 | 61% | detail | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 67. Outcome: mock outcome Why: Tybalt mock motive\nO59 | 62% | minor | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 68. Outcome: mock outcome Why: Mercutio mock motive\nO60 | 63% | major | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 69. Outcome: mock outcome Why: Benvolio mock motive\nO61 | 63% | detail | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 70. Outcome: mock outcome Why: Romeo mock motive\nO62 | 64% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 71. Outcome: mock outcome Why: Juliet mock motive\nO63 | 65% | major | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 72. Outcome: mock outcome Why: Tybalt mock motive\nO64 | 66% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 73. Outcome: mock outcome Why: Mercutio mock motive\nO65 | 67% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 74. Outcome: mock outcome Why: Benvolio mock motive\nO66 | 68% | major | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 75. Outcome: mock outcome Why: Romeo mock motive\nO67 | 69% | detail | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 76. Outcome: mock outcome Why: Juliet mock motive\nO68 | 70% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 77. Outcome: mock outcome Why: Tybalt mock motive\nO69 | 71% | major | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 78. Outcome: mock outcome Why: Mercutio mock motive\nO70 | 72% | detail | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 79. Outcome: mock outcome Why: Benvolio mock motive\nO71 | 73% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 80. Outcome: mock outcome Why: Romeo mock motive\nO72 | 74% | major | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 81. Outcome: mock outcome Why: Juliet mock motive\nO73 | 74% | detail | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 82. Outcome: mock outcome Why: Tybalt mock motive\nO74 | 75% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 83. Outcome: mock outcome Why: Mercutio mock motive\nO75 | 76% | major | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 84. Outcome: mock outcome Why: Benvolio mock motive\nO76 | 77% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 85. Outcome: mock outcome Why: Romeo mock motive\nO77 | 78% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 86. Outcome: mock outcome Why: Juliet mock motive\nO78 | 79% | major | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 87. Outcome: mock outcome Why: Tybalt mock motive\nO79 | 80% | detail | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 88. Outcome: mock outcome Why: Mercutio mock motive\nO80 | 81% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 89. Outcome: mock outcome Why: Benvolio mock motive\nO81 | 91% | major | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 100. Outcome: mock outcome Why: Romeo mock motive\nO82 | 92% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 101. Outcome: mock outcome Why: Juliet mock motive\nO83 | 93% | detail | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 102. Outcome: mock outcome Why: Tybalt mock motive\nO84 | 94% | major | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 103. Outcome: mock outcome Why: Mercutio mock motive\nO85 | 95% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 104. Outcome: mock outcome Why: Benvolio mock motive\nO86 | 96% | detail | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 105. Outcome: mock outcome Why: Romeo mock motive\nO87 | 96% | major | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 106. Outcome: mock outcome Why: Juliet mock motive\nO88 | 97% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 107. Outcome: mock outcome Why: Tybalt mock motive\nO89 | 98% | detail | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 108. Outcome: mock outcome Why: Mercutio mock motive\nO90 | 99% | major | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 109. Outcome: mock outcome Why: Benvolio mock motive\n\nFANFIC: \"Fic\"\nWhole fic in brief: Mock consolidated summary.\nCharacters:\nFC1 Romeo, protagonist; traits: determined, curious; wants: to see it through\nFC2 Juliet, antagonist; traits: determined, curious; wants: to see it through\nFC3 Rosie, supporting; traits: determined, curious; wants: to see it through\nEvents (id | position | weight | function | label: summary):\nF1 | 0% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 0. Outcome: mock outcome Why: Romeo mock motive\nF2 | 2% | minor | rising action | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 1. Outcome: mock outcome Why: Juliet mock motive\nF3 | 3% | major | climax | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 2. Outcome: mock outcome Why: Rosie mock motive\nF4 | 5% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 3. Outcome: mock outcome Why: Romeo mock motive\nF5 | 7% | minor | setup | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 4. Outcome: mock outcome Why: Juliet mock motive\nF6 | 8% | major | rising action | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 5. Outcome: mock outcome Why: Rosie mock motive\nF7 | 10% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 6. Outcome: mock outcome Why: Romeo mock motive\nF8 | 12% | minor | resolution | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 7. Outcome: mock outcome Why: Juliet mock motive\nF9 | 13% | major | setup | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 8. Outcome: mock outcome Why: Rosie mock motive\nF10 | 15% | minor | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 9. Outcome: mock outcome Why: Romeo mock motive\nF11 | 16% | minor | climax | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 10. Outcome: mock outcome Why: Juliet mock motive\nF12 | 18% | major | resolution | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 11. Outcome: mock outcome Why: Rosie mock motive\nF13 | 20% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 12. Outcome: mock outcome Why: Romeo mock motive\nF14 | 21% | minor | rising action | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 13. Outcome: mock outcome Why: Juliet mock motive\nF15 | 23% | major | climax | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 14. Outcome: mock outcome Why: Rosie mock motive\nF16 | 25% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 15. Outcome: mock outcome Why: Romeo mock motive\nF17 | 26% | minor | setup | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 16. Outcome: mock outcome Why: Juliet mock motive\nF18 | 28% | major | rising action | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 17. Outcome: mock outcome Why: Rosie mock motive\nF19 | 30% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 18. Outcome: mock outcome Why: Romeo mock motive\nF20 | 31% | minor | resolution | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 19. Outcome: mock outcome Why: Juliet mock motive\nF21 | 33% | major | setup | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 20. Outcome: mock outcome Why: Rosie mock motive\nF22 | 35% | minor | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 21. Outcome: mock outcome Why: Romeo mock motive\nF23 | 36% | minor | climax | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 22. Outcome: mock outcome Why: Juliet mock motive\nF24 | 38% | major | resolution | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 23. Outcome: mock outcome Why: Rosie mock motive\nF25 | 40% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 24. Outcome: mock outcome Why: Romeo mock motive\nF26 | 41% | minor | rising action | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 25. Outcome: mock outcome Why: Juliet mock motive\nF27 | 43% | major | climax | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 26. Outcome: mock outcome Why: Rosie mock motive\nF28 | 45% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 27. Outcome: mock outcome Why: Romeo mock motive\nF29 | 46% | minor | setup | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 28. Outcome: mock outcome Why: Juliet mock motive\nF30 | 48% | major | rising action | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 29. Outcome: mock outcome Why: Rosie mock motive\nF31 | 50% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 30. Outcome: mock outcome Why: Romeo mock motive\nF32 | 51% | minor | resolution | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 31. Outcome: mock outcome Why: Juliet mock motive\nF33 | 53% | major | setup | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 32. Outcome: mock outcome Why: Rosie mock motive\nF34 | 55% | minor | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 33. Outcome: mock outcome Why: Romeo mock motive\nF35 | 56% | minor | climax | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 34. Outcome: mock outcome Why: Juliet mock motive\nF36 | 58% | major | resolution | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 35. Outcome: mock outcome Why: Rosie mock motive\nF37 | 60% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 36. Outcome: mock outcome Why: Romeo mock motive\nF38 | 61% | minor | rising action | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 37. Outcome: mock outcome Why: Juliet mock motive\nF39 | 63% | major | climax | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 38. Outcome: mock outcome Why: Rosie mock motive\nF40 | 65% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 39. Outcome: mock outcome Why: Romeo mock motive\nF41 | 83% | minor | setup | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 50. Outcome: mock outcome Why: Rosie mock motive\nF42 | 85% | major | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 51. Outcome: mock outcome Why: Romeo mock motive\nF43 | 86% | detail | climax | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 52. Outcome: mock outcome Why: Juliet mock motive\nF44 | 88% | minor | resolution | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 53. Outcome: mock outcome Why: Rosie mock motive\nF45 | 90% | major | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 54. Outcome: mock outcome Why: Romeo mock motive\nF46 | 92% | detail | rising action | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 55. Outcome: mock outcome Why: Juliet mock motive\nF47 | 93% | minor | climax | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 56. Outcome: mock outcome Why: Rosie mock motive\nF48 | 95% | major | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 57. Outcome: mock outcome Why: Romeo mock motive\nF49 | 97% | detail | setup | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 58. Outcome: mock outcome Why: Juliet mock motive\nF50 | 98% | minor | rising action | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 59. Outcome: mock outcome Why: Rosie mock motive\n\nReply with only JSON:\n{\"charMap\":[{\"canon\":\"OC1\",\"fic\":\"FC2\"}],\n\"beats\":[{\"fic\":\"F1\",\"canon\":\"O3\",\"rel\":\"same\",\"sim\":0.8,\"note\":\"...\"}],\n\"omitted\":[{\"canon\":\"O7\",\"note\":\"...\"}],\n\"characters\":[{\"canon\":\"OC1\",\"fic\":\"FC1\",\"status\":\"faithful\",\"traitSim\":0.8,\"motiveSim\":0.7,\"keptTraits\":[\"...\"],\"lostTraits\":[\"...\"],\"newTraits\":[\"...\"],\"note\":\"...\"}],\n\"themes\":{\"shared\":[\"...\"],\"dropped\":[\"...\"],\"added\":[\"...\"]},\n\"divergence\":\"...\",\"verdict\":\"...\"}\n\nHow to fill it:\n- charMap: pair each fic character with the canon character they are, or whose role they take over (an AU barista can be canon's prince). Leave out characters with no counterpart.\n- beats: exactly one entry per fic event F1..F50, in order. \"canon\" is the corresponding canon event id, or null.\n  rel \"same\": same story function and essentially the same thing happens, even if setting or wording differ.\n  rel \"altered\": same story function, but the cause, participants, stakes or details change meaningfully.\n  rel \"inverted\": the beat is there but its outcome or meaning is reversed (a death averted, a betrayal turned into loyalty).\n  rel \"new\": no canon counterpart, and canon is null.\n  sim is 0-1, how close the two beats are in meaning. note: under 18 words naming what is kept and what changed.\n  Map two fic events to one canon event only when the fic splits that beat.\n- omitted: every canon event no fic event corresponds to, with a note under 15 words on what its absence changes.\n- characters: one entry per canon character (fic null and status \"absent\" if missing), plus fic-only characters with canon null and status \"new\". status \"faithful\" when traits and motivations match, else \"changed\". traitSim and motiveSim 0-1. note: under 22 words comparing what they want and why.\n- divergence: one sentence on where (which beat, roughly how far through) and how the fic first departs from canon.\n- verdict: 2-3 sentences on how similar the two stories are in beats and ideas.",
+ "alignSingle": {
+  "al": {
+   "beats": {
+    "e1": {
+     "o": "e1",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e2": {
+     "o": "e2",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e3": {
+     "o": "e3",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e4": {
+     "o": "e4",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e5": {
+     "o": "e5",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e6": {
+     "o": "e6",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e7": {
+     "o": "e7",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e8": {
+     "o": "e8",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e9": {
+     "o": "e9",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e10": {
+     "o": "e10",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e11": {
+     "o": "e11",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e12": {
+     "o": "e12",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e13": {
+     "o": "e13",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e14": {
+     "o": "e14",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e15": {
+     "o": "e15",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e16": {
+     "o": "e16",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e17": {
+     "o": "e17",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e18": {
+     "o": "e18",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e19": {
+     "o": "e19",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e20": {
+     "o": "e20",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e21": {
+     "o": "e21",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e22": {
+     "o": "e22",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e23": {
+     "o": "e23",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e24": {
+     "o": "e24",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e25": {
+     "o": "e25",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e26": {
+     "o": "e26",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e27": {
+     "o": "e27",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e28": {
+     "o": "e28",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e29": {
+     "o": "e29",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e30": {
+     "o": "e30",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e31": {
+     "o": "e31",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e32": {
+     "o": "e32",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e33": {
+     "o": "e33",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e34": {
+     "o": "e34",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e35": {
+     "o": "e35",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e36": {
+     "o": "e36",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e37": {
+     "o": "e37",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e38": {
+     "o": "e38",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e39": {
+     "o": "e39",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e40": {
+     "o": "e40",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e41": {
+     "o": "e41",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e42": {
+     "o": "e42",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e43": {
+     "o": "e43",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e44": {
+     "o": "e44",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e45": {
+     "o": "e45",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e46": {
+     "o": "e46",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e47": {
+     "o": "e47",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e48": {
+     "o": "e48",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e49": {
+     "o": "e49",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e50": {
+     "o": "e50",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    }
+   },
+   "omitted": {
+    "e51": "mock",
+    "e52": "mock",
+    "e53": "mock",
+    "e54": "mock",
+    "e55": "mock",
+    "e56": "mock",
+    "e57": "mock",
+    "e58": "mock",
+    "e59": "mock",
+    "e60": "mock",
+    "e61": "mock",
+    "e62": "mock",
+    "e63": "mock",
+    "e64": "mock",
+    "e65": "mock",
+    "e66": "mock",
+    "e67": "mock",
+    "e68": "mock",
+    "e69": "mock",
+    "e70": "mock",
+    "e71": "mock",
+    "e72": "mock",
+    "e73": "mock",
+    "e74": "mock",
+    "e75": "mock",
+    "e76": "mock",
+    "e77": "mock",
+    "e78": "mock",
+    "e79": "mock",
+    "e80": "mock",
+    "e81": "mock",
+    "e82": "mock",
+    "e83": "mock",
+    "e84": "mock",
+    "e85": "mock",
+    "e86": "mock",
+    "e87": "mock",
+    "e88": "mock",
+    "e89": "mock",
+    "e90": "mock"
+   },
+   "chars": [
+    {
+     "o": "c1",
+     "f": "c1",
+     "status": "faithful",
+     "traitSim": 0.8,
+     "motiveSim": 0.7,
+     "kept": [],
+     "lost": [],
+     "added": [],
+     "note": "mock"
+    },
+    {
+     "o": "c2",
+     "f": "c2",
+     "status": "faithful",
+     "traitSim": 0.8,
+     "motiveSim": 0.7,
+     "kept": [],
+     "lost": [],
+     "added": [],
+     "note": "mock"
+    },
+    {
+     "o": "c3",
+     "f": "c3",
+     "status": "faithful",
+     "traitSim": 0.8,
+     "motiveSim": 0.7,
+     "kept": [],
+     "lost": [],
+     "added": [],
+     "note": "mock"
+    },
+    {
+     "o": "c4",
+     "f": null,
+     "status": "absent",
+     "traitSim": 0,
+     "motiveSim": 0,
+     "kept": [],
+     "lost": [
+      "determined",
+      "curious"
+     ],
+     "added": [],
+     "note": ""
+    },
+    {
+     "o": "c5",
+     "f": null,
+     "status": "absent",
+     "traitSim": 0,
+     "motiveSim": 0,
+     "kept": [],
+     "lost": [
+      "determined",
+      "curious"
+     ],
+     "added": [],
+     "note": ""
+    }
+   ],
+   "charMap": {
+    "c1": "c1",
+    "c2": "c2",
+    "c3": "c3"
+   },
+   "themes": {
+    "shared": [],
+    "dropped": [],
+    "added": []
+   },
+   "divergence": "mock divergence",
+   "verdict": "mock verdict",
+   "engine": "api"
+  },
+  "log": [
+   [
+    "step",
+    "Comparing with “Long”…"
+   ],
+   [
+    "prog",
+    0,
+    1
+   ],
+   [
+    "sub",
+    "Waiting for the Claude API: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ]
+  ]
+ },
+ "alignPromptWin0": "You compare a fan work with its source (\"canon\") by story beats, character motivation and ideas, not by wording. A fic may change setting (an AU), point of view or tone and still keep a beat.\n\nCANON: \"Long\"\nCharacters:\nOC1 Romeo, protagonist; traits: determined, curious; wants: to see it through\nOC2 Juliet, antagonist; traits: determined, curious; wants: to see it through\nOC3 Tybalt, supporting; traits: determined, curious; wants: to see it through\nOC4 Mercutio, supporting; traits: determined, curious; wants: to see it through\nOC5 Benvolio, supporting; traits: determined, curious; wants: to see it through\nEvents (id | position | weight | function | label: summary):\nO1 | 0% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 0.\nO2 | 1% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 1.\nO3 | 2% | major | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 2.\nO4 | 3% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 3.\nO5 | 4% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 4.\nO6 | 5% | major | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 5.\nO7 | 5% | minor | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 6.\nO8 | 6% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 7.\nO9 | 7% | major | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 8.\nO10 | 8% | minor | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 9.\nO11 | 9% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 10.\nO12 | 10% | major | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 11.\nO13 | 11% | minor | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 12.\nO14 | 12% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 13.\nO15 | 13% | major | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 14.\nO16 | 13% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 15.\nO17 | 14% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 16.\nO18 | 15% | major | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 17.\nO19 | 16% | minor | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 18.\nO20 | 17% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 19.\nO21 | 18% | major | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 20.\nO22 | 19% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 21.\nO23 | 20% | minor | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 22.\nO24 | 21% | major | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 23.\nO25 | 22% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 24.\nO26 | 22% | minor | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 25.\nO27 | 23% | major | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 26.\nO28 | 24% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 27.\nO29 | 25% | minor | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 28.\nO30 | 26% | major | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 29.\nO31 | 27% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 30.\nO32 | 28% | minor | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 31.\nO33 | 29% | major | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 32.\nO34 | 30% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 33.\nO35 | 31% | minor | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 34.\nO36 | 32% | major | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 35.\nO37 | 32% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 36.\nO38 | 33% | minor | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 37.\nO39 | 34% | major | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 38.\nO40 | 35% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 39.\nO41 | 45% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 50.\nO42 | 46% | major | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 51.\nO43 | 47% | detail | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 52.\nO44 | 48% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 53.\nO45 | 49% | major | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 54.\nO46 | 50% | detail | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 55.\nO47 | 51% | minor | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 56.\nO48 | 51% | major | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 57.\nO49 | 52% | detail | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 58.\nO50 | 53% | minor | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 59.\nO51 | 54% | major | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 60.\nO52 | 55% | minor | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 61.\nO53 | 56% | minor | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 62.\nO54 | 57% | major | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 63.\nO55 | 58% | detail | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 64.\nO56 | 59% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 65.\nO57 | 60% | major | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 66.\nO58 | 61% | detail | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 67.\nO59 | 62% | minor | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 68.\nO60 | 63% | major | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 69.\nO61 | 63% | detail | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 70.\nO62 | 64% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 71.\nO63 | 65% | major | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 72.\nO64 | 66% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 73.\nO65 | 67% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 74.\nO66 | 68% | major | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 75.\nO67 | 69% | detail | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 76.\nO68 | 70% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 77.\nO69 | 71% | major | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 78.\nO70 | 72% | detail | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 79.\nO71 | 73% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 80.\nO72 | 74% | major | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 81.\nO73 | 74% | detail | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 82.\nO74 | 75% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 83.\nO75 | 76% | major | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 84.\nO76 | 77% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 85.\nO77 | 78% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 86.\nO78 | 79% | major | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 87.\nO79 | 80% | detail | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 88.\nO80 | 81% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 89.\nO81 | 91% | major | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 100.\nO82 | 92% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 101.\nO83 | 93% | detail | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 102.\nO84 | 94% | major | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 103.\nO85 | 95% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 104.\nO86 | 96% | detail | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 105.\nO87 | 96% | major | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 106.\nO88 | 97% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 107.\nO89 | 98% | detail | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 108.\nO90 | 99% | major | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 109.\n\nFANFIC: \"Fic\"\nWhole fic in brief: Mock consolidated summary.\nOnly events F1..F5 of its 50 events are listed here; the rest are compared separately.\nCharacters:\nFC1 Romeo, protagonist; traits: determined, curious; wants: to see it through\nFC2 Juliet, antagonist; traits: determined, curious; wants: to see it through\nFC3 Rosie, supporting; traits: determined, curious; wants: to see it through\nEvents (id | position | weight | function | label: summary):\nF1 | 0% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 0.\nF2 | 2% | minor | rising action | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 1.\nF3 | 3% | major | climax | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 2.\nF4 | 5% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 3.\nF5 | 7% | minor | setup | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 4.\n\nReply with only JSON:\n{\"charMap\":[{\"canon\":\"OC1\",\"fic\":\"FC2\"}],\n\"beats\":[{\"fic\":\"F1\",\"canon\":\"O3\",\"rel\":\"same\",\"sim\":0.8,\"note\":\"...\"}],\n\"omitted\":[{\"canon\":\"O7\",\"note\":\"...\"}],\n\"characters\":[{\"canon\":\"OC1\",\"fic\":\"FC1\",\"status\":\"faithful\",\"traitSim\":0.8,\"motiveSim\":0.7,\"keptTraits\":[\"...\"],\"lostTraits\":[\"...\"],\"newTraits\":[\"...\"],\"note\":\"...\"}],\n\"themes\":{\"shared\":[\"...\"],\"dropped\":[\"...\"],\"added\":[\"...\"]},\n\"divergence\":\"...\",\"verdict\":\"...\"}\n\nHow to fill it:\n- charMap: pair each fic character with the canon character they are, or whose role they take over (an AU barista can be canon's prince). Leave out characters with no counterpart.\n- beats: exactly one entry per fic event F1..F5, in order. \"canon\" is the corresponding canon event id, or null.\n  rel \"same\": same story function and essentially the same thing happens, even if setting or wording differ.\n  rel \"altered\": same story function, but the cause, participants, stakes or details change meaningfully.\n  rel \"inverted\": the beat is there but its outcome or meaning is reversed (a death averted, a betrayal turned into loyalty).\n  rel \"new\": no canon counterpart, and canon is null.\n  sim is 0-1, how close the two beats are in meaning. note: under 18 words naming what is kept and what changed.\n  Map two fic events to one canon event only when the fic splits that beat.\n- omitted: every canon event no fic event corresponds to, with a note under 15 words on what its absence changes. Judge from the brief of the whole fic as well as the events listed.\n- characters: one entry per canon character (fic null and status \"absent\" if missing), plus fic-only characters with canon null and status \"new\". status \"faithful\" when traits and motivations match, else \"changed\". traitSim and motiveSim 0-1. note: under 22 words comparing what they want and why.\n- divergence: one sentence on where (which beat, roughly how far through) and how the fic first departs from canon.\n- verdict: 2-3 sentences on how similar the two stories are in beats and ideas.",
+ "alignPromptWin1": "You compare a fan work with its source (\"canon\") by story beats, character motivation and ideas, not by wording. A fic may change setting (an AU), point of view or tone and still keep a beat.\n\nCANON: \"Long\"\nCharacters:\nOC1 Romeo, protagonist; traits: determined, curious; wants: to see it through\nOC2 Juliet, antagonist; traits: determined, curious; wants: to see it through\nOC3 Tybalt, supporting; traits: determined, curious; wants: to see it through\nOC4 Mercutio, supporting; traits: determined, curious; wants: to see it through\nOC5 Benvolio, supporting; traits: determined, curious; wants: to see it through\nEvents (id | position | weight | function | label: summary):\nO1 | 0% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 0.\nO2 | 1% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 1.\nO3 | 2% | major | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 2.\nO4 | 3% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 3.\nO5 | 4% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 4.\nO6 | 5% | major | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 5.\nO7 | 5% | minor | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 6.\nO8 | 6% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 7.\nO9 | 7% | major | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 8.\nO10 | 8% | minor | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 9.\nO11 | 9% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 10.\nO12 | 10% | major | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 11.\nO13 | 11% | minor | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 12.\nO14 | 12% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 13.\nO15 | 13% | major | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 14.\nO16 | 13% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 15.\nO17 | 14% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 16.\nO18 | 15% | major | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 17.\nO19 | 16% | minor | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 18.\nO20 | 17% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 19.\nO21 | 18% | major | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 20.\nO22 | 19% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 21.\nO23 | 20% | minor | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 22.\nO24 | 21% | major | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 23.\nO25 | 22% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 24.\nO26 | 22% | minor | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 25.\nO27 | 23% | major | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 26.\nO28 | 24% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 27.\nO29 | 25% | minor | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 28.\nO30 | 26% | major | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 29.\nO31 | 27% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 30.\nO32 | 28% | minor | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 31.\nO33 | 29% | major | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 32.\nO34 | 30% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 33.\nO35 | 31% | minor | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 34.\nO36 | 32% | major | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 35.\nO37 | 32% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 36.\nO38 | 33% | minor | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 37.\nO39 | 34% | major | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 38.\nO40 | 35% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 39.\nO41 | 45% | minor | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 50.\nO42 | 46% | major | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 51.\nO43 | 47% | detail | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 52.\nO44 | 48% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 53.\nO45 | 49% | major | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 54.\nO46 | 50% | detail | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 55.\nO47 | 51% | minor | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 56.\nO48 | 51% | major | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 57.\nO49 | 52% | detail | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 58.\nO50 | 53% | minor | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 59.\nO51 | 54% | major | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 60.\nO52 | 55% | minor | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 61.\nO53 | 56% | minor | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 62.\nO54 | 57% | major | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 63.\nO55 | 58% | detail | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 64.\nO56 | 59% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 65.\nO57 | 60% | major | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 66.\nO58 | 61% | detail | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 67.\nO59 | 62% | minor | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 68.\nO60 | 63% | major | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 69.\nO61 | 63% | detail | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 70.\nO62 | 64% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 71.\nO63 | 65% | major | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 72.\nO64 | 66% | minor | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 73.\nO65 | 67% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 74.\nO66 | 68% | major | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 75.\nO67 | 69% | detail | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 76.\nO68 | 70% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 77.\nO69 | 71% | major | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 78.\nO70 | 72% | detail | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 79.\nO71 | 73% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 80.\nO72 | 74% | major | resolution | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 81.\nO73 | 74% | detail | setup | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 82.\nO74 | 75% | minor | rising action | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 83.\nO75 | 76% | major | climax | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 84.\nO76 | 77% | minor | resolution | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 85.\nO77 | 78% | minor | setup | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 86.\nO78 | 79% | major | rising action | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 87.\nO79 | 80% | detail | climax | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 88.\nO80 | 81% | minor | resolution | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 89.\nO81 | 91% | major | setup | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 100.\nO82 | 92% | minor | rising action | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 101.\nO83 | 93% | detail | climax | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 102.\nO84 | 94% | major | resolution | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 103.\nO85 | 95% | minor | setup | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 104.\nO86 | 96% | detail | rising action | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 105.\nO87 | 96% | major | climax | Juliet meets Tybalt at the: Juliet meets Tybalt at the market and they argue about the feud number 106.\nO88 | 97% | minor | resolution | Tybalt meets Mercutio at the: Tybalt meets Mercutio at the market and they argue about the feud number 107.\nO89 | 98% | detail | setup | Mercutio meets Benvolio at the: Mercutio meets Benvolio at the market and they argue about the feud number 108.\nO90 | 99% | major | rising action | Benvolio meets Romeo at the: Benvolio meets Romeo at the market and they argue about the feud number 109.\n\nFANFIC: \"Fic\"\nWhole fic in brief: Mock consolidated summary.\nOnly events F6..F9 of its 50 events are listed here; the rest are compared separately.\nCharacters:\nFC1 Romeo, protagonist; traits: determined, curious; wants: to see it through\nFC2 Juliet, antagonist; traits: determined, curious; wants: to see it through\nFC3 Rosie, supporting; traits: determined, curious; wants: to see it through\nEvents (id | position | weight | function | label: summary):\nF6 | 8% | major | rising action | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 5.\nF7 | 10% | minor | climax | Romeo meets Juliet at the: Romeo meets Juliet at the market and they argue about the feud number 6.\nF8 | 12% | minor | resolution | Juliet meets Rosie at the: Juliet meets Rosie at the market and they argue about the feud number 7.\nF9 | 13% | major | setup | Rosie meets Romeo at the: Rosie meets Romeo at the market and they argue about the feud number 8.\n\nReply with ONLY the beats array, as JSON: {\"beats\":[{\"fic\":\"F6\",\"canon\":\"O3\",\"rel\":\"same\",\"sim\":0.8,\"note\":\"...\"}]}\n- beats: exactly one entry per fic event F6..F9, in order. \"canon\" is the corresponding canon event id, or null.\n  rel \"same\": same story function and essentially the same thing happens, even if setting or wording differ.\n  rel \"altered\": same story function, but the cause, participants, stakes or details change meaningfully.\n  rel \"inverted\": the beat is there but its outcome or meaning is reversed (a death averted, a betrayal turned into loyalty).\n  rel \"new\": no canon counterpart, and canon is null.\n  sim is 0-1, how close the two beats are in meaning. note: under 18 words naming what is kept and what changed.\n  Map two fic events to one canon event only when the fic splits that beat.",
+ "alignWindowed": {
+  "al": {
+   "beats": {
+    "e1": {
+     "o": "e1",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e2": {
+     "o": "e2",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e3": {
+     "o": "e3",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e4": {
+     "o": "e4",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e5": {
+     "o": "e5",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e6": {
+     "o": "e6",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e7": {
+     "o": "e7",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e8": {
+     "o": "e8",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e9": {
+     "o": "e9",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e10": {
+     "o": "e10",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e11": {
+     "o": "e11",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e12": {
+     "o": "e12",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e13": {
+     "o": "e13",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e14": {
+     "o": "e14",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e15": {
+     "o": "e15",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e16": {
+     "o": "e16",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e17": {
+     "o": "e17",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e18": {
+     "o": "e18",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e19": {
+     "o": "e19",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e20": {
+     "o": "e20",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e21": {
+     "o": "e21",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e22": {
+     "o": "e22",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e23": {
+     "o": "e23",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e24": {
+     "o": "e24",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e25": {
+     "o": "e25",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e26": {
+     "o": "e26",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e27": {
+     "o": "e27",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e28": {
+     "o": "e28",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e29": {
+     "o": "e29",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e30": {
+     "o": "e30",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e31": {
+     "o": "e31",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e32": {
+     "o": "e32",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e33": {
+     "o": "e33",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e34": {
+     "o": "e34",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e35": {
+     "o": "e35",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e36": {
+     "o": "e36",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e37": {
+     "o": "e37",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e38": {
+     "o": "e38",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e39": {
+     "o": "e39",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e40": {
+     "o": "e40",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e41": {
+     "o": "e41",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e42": {
+     "o": "e42",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e43": {
+     "o": "e43",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e44": {
+     "o": "e44",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e45": {
+     "o": "e45",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e46": {
+     "o": "e46",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e47": {
+     "o": "e47",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e48": {
+     "o": "e48",
+     "rel": "same",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e49": {
+     "o": "e49",
+     "rel": "altered",
+     "sim": 0.7,
+     "note": "mock"
+    },
+    "e50": {
+     "o": "e50",
+     "rel": "inverted",
+     "sim": 0.7,
+     "note": "mock"
+    }
+   },
+   "omitted": {
+    "e51": "mock",
+    "e52": "mock",
+    "e53": "mock",
+    "e54": "mock",
+    "e55": "mock",
+    "e56": "mock",
+    "e57": "mock",
+    "e58": "mock",
+    "e59": "mock",
+    "e60": "mock",
+    "e61": "mock",
+    "e62": "mock",
+    "e63": "mock",
+    "e64": "mock",
+    "e65": "mock",
+    "e66": "mock",
+    "e67": "mock",
+    "e68": "mock",
+    "e69": "mock",
+    "e70": "mock",
+    "e71": "mock",
+    "e72": "mock",
+    "e73": "mock",
+    "e74": "mock",
+    "e75": "mock",
+    "e76": "mock",
+    "e77": "mock",
+    "e78": "mock",
+    "e79": "mock",
+    "e80": "mock",
+    "e81": "mock",
+    "e82": "mock",
+    "e83": "mock",
+    "e84": "mock",
+    "e85": "mock",
+    "e86": "mock",
+    "e87": "mock",
+    "e88": "mock",
+    "e89": "mock",
+    "e90": "mock"
+   },
+   "chars": [
+    {
+     "o": "c1",
+     "f": "c1",
+     "status": "faithful",
+     "traitSim": 0.8,
+     "motiveSim": 0.7,
+     "kept": [],
+     "lost": [],
+     "added": [],
+     "note": "mock"
+    },
+    {
+     "o": "c2",
+     "f": "c2",
+     "status": "faithful",
+     "traitSim": 0.8,
+     "motiveSim": 0.7,
+     "kept": [],
+     "lost": [],
+     "added": [],
+     "note": "mock"
+    },
+    {
+     "o": "c3",
+     "f": "c3",
+     "status": "faithful",
+     "traitSim": 0.8,
+     "motiveSim": 0.7,
+     "kept": [],
+     "lost": [],
+     "added": [],
+     "note": "mock"
+    },
+    {
+     "o": "c4",
+     "f": null,
+     "status": "absent",
+     "traitSim": 0,
+     "motiveSim": 0,
+     "kept": [],
+     "lost": [
+      "determined",
+      "curious"
+     ],
+     "added": [],
+     "note": ""
+    },
+    {
+     "o": "c5",
+     "f": null,
+     "status": "absent",
+     "traitSim": 0,
+     "motiveSim": 0,
+     "kept": [],
+     "lost": [
+      "determined",
+      "curious"
+     ],
+     "added": [],
+     "note": ""
+    }
+   ],
+   "charMap": {
+    "c1": "c1",
+    "c2": "c2",
+    "c3": "c3"
+   },
+   "themes": {
+    "shared": [],
+    "dropped": [],
+    "added": []
+   },
+   "divergence": "mock divergence",
+   "verdict": "mock verdict",
+   "engine": "ollama"
+  },
+  "log": [
+   [
+    "step",
+    "Comparing with “Long”, part 1 of 5…"
+   ],
+   [
+    "prog",
+    0,
+    5
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "align",
+    1
+   ],
+   [
+    "step",
+    "Comparing with “Long”, part 2 of 5…"
+   ],
+   [
+    "prog",
+    1,
+    5
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "align",
+    2
+   ],
+   [
+    "step",
+    "Comparing with “Long”, part 3 of 5…"
+   ],
+   [
+    "prog",
+    2,
+    5
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "align",
+    3
+   ],
+   [
+    "step",
+    "Comparing with “Long”, part 4 of 5…"
+   ],
+   [
+    "prog",
+    3,
+    5
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "align",
+    4
+   ],
+   [
+    "step",
+    "Comparing with “Long”, part 5 of 5…"
+   ],
+   [
+    "prog",
+    4,
+    5
+   ],
+   [
+    "sub",
+    "Waiting for Ollama: 1 request ahead"
+   ],
+   [
+    "started",
+    "mock"
+   ],
+   [
+    "usage",
+    {
+     "input": 10,
+     "output": 5
+    }
+   ],
+   [
+    "started",
+    "mock-used"
+   ],
+   [
+    "save",
+    "align",
+    5
+   ]
+  ],
+  "cpKey": "1p944k3:28337|11,22,33,44,50"
+ },
+ "calls": [
+  {
+   "path": "/api/llm",
+   "len": 2504,
+   "schemaKeys": [
+    "summary",
+    "logline",
+    "themes",
+    "characters",
+    "events"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "anthropic"
+  },
+  {
+   "path": "/api/llm",
+   "len": 5862,
+   "schemaKeys": [
+    "summary",
+    "logline",
+    "themes",
+    "characters",
+    "events"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 5875,
+   "schemaKeys": [
+    "summary",
+    "logline",
+    "themes",
+    "characters",
+    "events"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 2839,
+   "schemaKeys": [
+    "summary",
+    "logline",
+    "themes",
+    "characters",
+    "events"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 5136,
+   "schemaKeys": [
+    "summary",
+    "logline",
+    "themes",
+    "major",
+    "characters"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 5735,
+   "schemaKeys": [
+    "summary",
+    "logline",
+    "themes",
+    "characters",
+    "events"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 2802,
+   "schemaKeys": [
+    "summary",
+    "logline",
+    "themes",
+    "characters",
+    "events"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 2914,
+   "schemaKeys": [
+    "summary",
+    "logline",
+    "themes",
+    "major",
+    "characters"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 28337,
+   "schemaKeys": [
+    "charMap",
+    "beats",
+    "omitted",
+    "characters",
+    "themes",
+    "divergence",
+    "verdict"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "anthropic"
+  },
+  {
+   "path": "/api/llm",
+   "len": 16888,
+   "schemaKeys": [
+    "charMap",
+    "beats",
+    "omitted",
+    "characters",
+    "themes",
+    "divergence",
+    "verdict"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 15714,
+   "schemaKeys": [
+    "beats"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 15707,
+   "schemaKeys": [
+    "beats"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 15716,
+   "schemaKeys": [
+    "beats"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  },
+  {
+   "path": "/api/llm",
+   "len": 15056,
+   "schemaKeys": [
+    "beats"
+   ],
+   "deep": false,
+   "model": null,
+   "provider": "ollama"
+  }
+ ],
+ "cleanAnEdge": {
+  "summary": "",
+  "logline": "",
+  "themes": [
+   "love",
+   "7"
+  ],
+  "chars": [
+   {
+    "id": "c1",
+    "name": "Ann",
+    "aliases": [
+     "Annie"
+    ],
+    "role": "supporting",
+    "traits": [],
+    "motives": [],
+    "arc": ""
+   }
+  ],
+  "events": [
+   {
+    "id": "e1",
+    "pos": 10,
+    "title": "A",
+    "summary": "",
+    "weight": "minor",
+    "fn": "rising action",
+    "chars": [
+     "c1"
+    ],
+    "drivers": [
+     {
+      "c": "c1",
+      "why": "w"
+     }
+    ],
+    "outcome": ""
+   },
+   {
+    "id": "e2",
+    "pos": 16.3,
+    "title": "B",
+    "summary": "",
+    "weight": "minor",
+    "fn": "rising action",
+    "chars": [],
+    "drivers": [],
+    "outcome": ""
+   },
+   {
+    "id": "e3",
+    "pos": 18.8,
+    "title": "C",
+    "summary": "",
+    "weight": "minor",
+    "fn": "rising action",
+    "chars": [],
+    "drivers": [],
+    "outcome": ""
+   },
+   {
+    "id": "e4",
+    "pos": 20,
+    "title": "only summary here that is long enough t…",
+    "summary": "only summary here that is long enough to be cut somewhere past forty chars",
+    "weight": "minor",
+    "fn": "rising action",
+    "chars": [],
+    "drivers": [],
+    "outcome": ""
+   }
+  ]
+ },
+ "cleanAlEdge": {
+  "beats": {
+   "e1": {
+    "o": "e2",
+    "rel": "same",
+    "sim": 0.5,
+    "note": ""
+   },
+   "e2": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e3": {
+    "o": "e1",
+    "rel": "altered",
+    "sim": 1,
+    "note": ""
+   },
+   "e4": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e5": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e6": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e7": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e8": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e9": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e10": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e11": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e12": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e13": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e14": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e15": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e16": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e17": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e18": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e19": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e20": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e21": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e22": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e23": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e24": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e25": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e26": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e27": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e28": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e29": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e30": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e31": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e32": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e33": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e34": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e35": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e36": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e37": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e38": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e39": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e40": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e41": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e42": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e43": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e44": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e45": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e46": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e47": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e48": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e49": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   },
+   "e50": {
+    "o": null,
+    "rel": "new",
+    "sim": 0,
+    "note": ""
+   }
+  },
+  "omitted": {
+   "e3": "b",
+   "e4": "",
+   "e5": "",
+   "e6": "",
+   "e7": "",
+   "e8": "",
+   "e9": "",
+   "e10": "",
+   "e11": "",
+   "e12": "",
+   "e13": "",
+   "e14": "",
+   "e15": "",
+   "e16": "",
+   "e17": "",
+   "e18": "",
+   "e19": "",
+   "e20": "",
+   "e21": "",
+   "e22": "",
+   "e23": "",
+   "e24": "",
+   "e25": "",
+   "e26": "",
+   "e27": "",
+   "e28": "",
+   "e29": "",
+   "e30": "",
+   "e31": "",
+   "e32": "",
+   "e33": "",
+   "e34": "",
+   "e35": "",
+   "e36": "",
+   "e37": "",
+   "e38": "",
+   "e39": "",
+   "e40": "",
+   "e41": "",
+   "e42": "",
+   "e43": "",
+   "e44": "",
+   "e45": "",
+   "e46": "",
+   "e47": "",
+   "e48": "",
+   "e49": "",
+   "e50": "",
+   "e51": "",
+   "e52": "",
+   "e53": "",
+   "e54": "",
+   "e55": "",
+   "e56": "",
+   "e57": "",
+   "e58": "",
+   "e59": "",
+   "e60": "",
+   "e61": "",
+   "e62": "",
+   "e63": "",
+   "e64": "",
+   "e65": "",
+   "e66": "",
+   "e67": "",
+   "e68": "",
+   "e69": "",
+   "e70": "",
+   "e71": "",
+   "e72": "",
+   "e73": "",
+   "e74": "",
+   "e75": "",
+   "e76": "",
+   "e77": "",
+   "e78": "",
+   "e79": "",
+   "e80": "",
+   "e81": "",
+   "e82": "",
+   "e83": "",
+   "e84": "",
+   "e85": "",
+   "e86": "",
+   "e87": "",
+   "e88": "",
+   "e89": "",
+   "e90": ""
+  },
+  "chars": [
+   {
+    "o": "c1",
+    "f": "c1",
+    "status": "changed",
+    "traitSim": 1,
+    "motiveSim": 0,
+    "kept": [],
+    "lost": [],
+    "added": [],
+    "note": ""
+   },
+   {
+    "o": "c2",
+    "f": "c1",
+    "status": "faithful",
+    "traitSim": 0,
+    "motiveSim": 0,
+    "kept": [],
+    "lost": [],
+    "added": [],
+    "note": ""
+   },
+   {
+    "o": "c3",
+    "f": null,
+    "status": "absent",
+    "traitSim": 0,
+    "motiveSim": 0,
+    "kept": [],
+    "lost": [
+     "determined",
+     "curious"
+    ],
+    "added": [],
+    "note": ""
+   },
+   {
+    "o": "c4",
+    "f": null,
+    "status": "absent",
+    "traitSim": 0,
+    "motiveSim": 0,
+    "kept": [],
+    "lost": [
+     "determined",
+     "curious"
+    ],
+    "added": [],
+    "note": ""
+   },
+   {
+    "o": "c5",
+    "f": null,
+    "status": "absent",
+    "traitSim": 0,
+    "motiveSim": 0,
+    "kept": [],
+    "lost": [
+     "determined",
+     "curious"
+    ],
+    "added": [],
+    "note": ""
+   },
+   {
+    "o": null,
+    "f": "c2",
+    "status": "new",
+    "traitSim": 0,
+    "motiveSim": 0,
+    "kept": [],
+    "lost": [],
+    "added": [
+     "determined",
+     "curious"
+    ],
+    "note": ""
+   },
+   {
+    "o": null,
+    "f": "c3",
+    "status": "new",
+    "traitSim": 0,
+    "motiveSim": 0,
+    "kept": [],
+    "lost": [],
+    "added": [
+     "determined",
+     "curious"
+    ],
+    "note": ""
+   }
+  ],
+  "charMap": {
+   "c2": "c2",
+   "c1": "c2"
+  },
+  "themes": {
+   "shared": [],
+   "dropped": [],
+   "added": []
+  },
+  "divergence": "",
+  "verdict": "",
+  "engine": "claude"
+ }
+}

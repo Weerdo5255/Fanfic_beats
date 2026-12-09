@@ -1,0 +1,5 @@
+Canon Beat Mapper is running at http://127.0.0.1:8788/
+Claude API: ready (model claude-opus-5-5, effort high, key …-key)
+Ollama: ready at http://127.0.0.1:11555 (version 0.5.7-mock), 2 models; using mock-llm:8b
+
+SIGTERM: shutting down.

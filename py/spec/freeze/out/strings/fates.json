@@ -1,0 +1,1005 @@
+{
+ "source": "DESIGN.md sections 10.1 and 10.2 (rows in order), plus EXTRA rows from other sections",
+ "sectionSha256": "406458a5a5917ac665ee8e5bdf61587ca5a13cd96e8d76c05940a6b33b4c53c5",
+ "placeholder": "<…>",
+ "rows": [
+  {
+   "table": "10.1",
+   "where": "status `saved` (`setStatus`)",
+   "old": [
+    "Saved to ${where}",
+    "your Claude account",
+    "this browser"
+   ],
+   "new": "`Saved on this computer`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Saved to <…>"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "status `sample`",
+   "old": [
+    "Example project. Your edits become a new project saved to ${where}.",
+    "Example project. Saving is unavailable here; use Save file to keep work."
+   ],
+   "new": "`Example project. Your edits become a new project saved on this computer.`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Example project. Your edits become a new project saved to <…>."
+    },
+    {
+     "pool": "page",
+     "text": "Example project. Saving is unavailable here; use Save file to keep work."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "status `connecting`",
+   "old": [
+    "Connecting to storage…"
+   ],
+   "new": "`Connecting…`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Connecting to storage…"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "status `memory`",
+   "old": [
+    "Not saved between visits here: use Save file to keep your work"
+   ],
+   "new": "removed",
+   "fate": "removed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Not saved between visits here: use Save file to keep your work"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "status `offline` (new)",
+   "old": [],
+   "new": "`Not connected`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "status `saving`",
+   "old": [
+    "Saving…"
+   ],
+   "new": "unchanged (now shown while a request is in flight, D9)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Saving…"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "status `error`",
+   "old": [
+    "Save failed: <reason>"
+   ],
+   "new": "unchanged (used for `write_failed` answers)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Save failed: <…>"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "toast, request failed (new, D10)",
+   "old": [],
+   "new": "`Canon Beat Mapper is not answering, so that change was not saved.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "status text, account refused save (fix3 1146)",
+   "old": [
+    "Your account storage refused the save, so this project is kept in this browser."
+   ],
+   "new": "removed",
+   "fate": "removed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Your account storage refused the save, so this project is kept in this browser."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "delete confirm message",
+   "old": [
+    "“<name>” and every text in it will be removed from <your account|this browser>. Save a project file first if you may want it back."
+   ],
+   "new": "`“<name>” and every text in it will be removed from this computer. Save a project file first if you may want it back.`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "“<…>” and every text in it will be removed from <…>. Save a project file first if you may want it back."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "undo toast",
+   "old": [
+    "Undone"
+   ],
+   "new": "`Undone.`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Undone"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "undo toasts (new, D11)",
+   "old": [],
+   "new": "`Undone in part: some of it was changed in another tab.` / `Nothing was undone: it was all changed in another tab.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "enqueue toast, server not running",
+   "old": [
+    "Start the local server to use ${ENG[eng].short}: run npm start, then open http://localhost:8787."
+   ],
+   "new": "removed (the request-failed toast covers it)",
+   "fate": "removed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Start the local server to use <…>: run npm start, then open http://localhost:8787."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "enqueue toast, claude engine",
+   "old": [
+    "Claude is not available here. Choose another engine."
+   ],
+   "new": "`That engine is not available here. Choose another engine.` (code `bad_engine`)",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Claude is not available here. Choose another engine."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "edit story, text missing (new)",
+   "old": [],
+   "new": "`That text is no longer in this project.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "edit dialog while the text loads (new, D3)",
+   "old": [],
+   "new": "`Loading…` (in `#dsText`; Save disabled)",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "edit dialog, text fetch failed (new)",
+   "old": [],
+   "new": "`Could not load that text.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "beat dialog stale",
+   "old": [
+    "That text was analysed again, or this beat or its match was removed, while the dialog was open, so the beat was not changed. Open it again."
+   ],
+   "new": "unchanged (now the server's `stale` message)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "That text was analysed again, or this beat or its match was removed, while the dialog was open, so the beat was not changed. Open it again."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "`#jpNote`",
+   "old": [
+    "The queue is kept in this browser: close or reload the page and it resumes from the last finished step.",
+    "This queue lasts only while the page is open.",
+    " Another tab is running it."
+   ],
+   "new": "`The queue runs in the Canon Beat Mapper program: it keeps going when you close or reload this page, and resumes from the last finished step if the program restarts.`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "The queue is kept in this browser: close or reload the page and it resumes from the last finished step."
+    },
+    {
+     "pool": "page",
+     "text": "This queue lasts only while the page is open."
+    },
+    {
+     "pool": "page",
+     "text": "The queue is kept in this browser: close or reload the page and it resumes from the last finished step. Another tab is running it."
+    },
+    {
+     "pool": "page",
+     "text": "This queue lasts only while the page is open. Another tab is running it."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "`howHtml` (W1)",
+   "old": [
+    "(Claude, the Claude API or a local Ollama model)"
+   ],
+   "new": "`(the Claude API or a local Ollama model)`",
+   "fate": "changed",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "Sources engine note (W2)",
+   "old": [
+    "Only quick offline analysis is available here. To read stories with a model, run the local server for the Claude API or Ollama, or open this page on claude.ai."
+   ],
+   "new": "`Only quick offline analysis is available right now. To read stories with a model, add a Claude API key or start Ollama.` (button kept)",
+   "fate": "changed",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "`engNoteText('api')`",
+   "old": [
+    "The Claude API reads for story function and motive. The local server sends the text with the key from your .env file. Long texts are read in parts."
+   ],
+   "new": "`The Claude API reads for story function and motive. Canon Beat Mapper sends the text with the key from your .env file. Long texts are read in parts.`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "The Claude API reads for story function and motive. The local server sends the text with the key from your .env file. Long texts are read in parts."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "`engNoteText('claude')`, engine option `Claude on claude.ai`",
+   "old": [],
+   "new": "removed from the pickers (D14); the `Claude` label stays for stories it analysed",
+   "fate": "removed",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "`engState` why",
+   "old": [
+    "only on claude.ai",
+    "needs the local server"
+   ],
+   "new": "removed; new `needs the anthropic package`",
+   "fate": "removed",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "Engines dialog, claude.ai fieldset",
+   "old": [
+    "Claude on claude.ai",
+    "Available: analyses run on your own Claude account.",
+    "Checking…",
+    "Only when this page is open as an artifact on claude.ai."
+   ],
+   "new": "removed",
+   "fate": "removed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Claude on claude.ai"
+    },
+    {
+     "pool": "page",
+     "text": "Checking…"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "Engines dialog, server-off branch",
+   "old": [
+    "These run through a small local server…",
+    "In the project folder run npm install, then npm start.",
+    "Open http://localhost:8787.",
+    "Set your Claude API key…",
+    "ant auth login",
+    "Check again"
+   ],
+   "new": "removed (the page cannot run without the program)",
+   "fate": "removed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "These run through a small local server that keeps your API key in a"
+    },
+    {
+     "pool": "page",
+     "text": "Set your Claude API key or Ollama model here, or in"
+    },
+    {
+     "pool": "page",
+     "text": "ant auth login"
+    },
+    {
+     "pool": "page",
+     "text": "file, out of the browser."
+    },
+    {
+     "pool": "page",
+     "text": "In the project folder run"
+    },
+    {
+     "pool": "page",
+     "text": "npm install"
+    },
+    {
+     "pool": "page",
+     "text": "npm start"
+    },
+    {
+     "pool": "page",
+     "text": "http://localhost:8787"
+    },
+    {
+     "pool": "page",
+     "text": "Open"
+    },
+    {
+     "pool": "page",
+     "text": "(start from"
+    },
+    {
+     "pool": "page",
+     "text": "For the Claude API you can skip the key: run"
+    },
+    {
+     "pool": "page",
+     "text": "once, then start the server. For Ollama, install it from ollama.com and pull a model first, for example"
+    },
+    {
+     "pool": "page",
+     "text": "ollama pull llama3.1"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "Engines dialog save failed",
+   "old": [
+    "Not saved: the local server did not answer."
+   ],
+   "new": "`Not saved: Canon Beat Mapper is not answering.`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Not saved: the local server did not answer."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "Engines dialog test failed",
+   "old": [
+    "✗ The local server did not answer."
+   ],
+   "new": "`✗ Canon Beat Mapper is not answering.`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "✗ The local server did not answer."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "Engines dialog, Claude API without SDK (new)",
+   "old": [],
+   "new": "status line shows `Install the anthropic package (pip install anthropic)`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "start message (new, D14)",
+   "old": [],
+   "new": "`Canon Beat Mapper runs as a small program on your computer, and this page needs it. To start it, open a terminal in the Canon Beat Mapper folder and run: python -m canon_beat_mapper — then open the address it prints (normally http://127.0.0.1:8787/).` + button `Try again`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "migration banner (new, D13)",
+   "old": [],
+   "new": "`N projects from the browser version are stored in this browser.` (`1 project … is stored …` for N = 1) + `Import them` / `Dismiss`; toasts `Imported N projects.` / `Imported K of N projects. The others could not be read.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "`#doNote` (export copy dialog)",
+   "old": [
+    "Downloads aren't available in this view"
+   ],
+   "new": "unchanged (fallback only)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Downloads aren't available in this view, so here is the file's content to copy."
+    },
+    {
+     "pool": "page",
+     "text": "Downloads aren't available in this view. Right-click or long-press the image to save it."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "story dialog checks",
+   "old": [
+    "Give it a title.",
+    "Paste or load the text to analyse."
+   ],
+   "new": "unchanged: still checked in the page before any request; Python sends the same texts as `title_required`/`text_required` (8.3)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Give it a title."
+    },
+    {
+     "pool": "page",
+     "text": "Paste or load the text to analyse."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "dialog closed meanwhile",
+   "old": [
+    "That project or text was closed or removed while the dialog was open, so nothing was saved.",
+    "That project was closed while the dialog was open, so nothing was added."
+   ],
+   "new": "unchanged (now a pid test, 8.3)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "That project or text was closed or removed while the dialog was open, so nothing was saved."
+    },
+    {
+     "pool": "page",
+     "text": "That project was closed while the dialog was open, so nothing was added."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "delete failed",
+   "old": [
+    "Could not delete it."
+   ],
+   "new": "unchanged (any `DELETE` failure except `offline` and `gone`)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Could not delete it."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "project load and import",
+   "old": [
+    "Could not load that project.",
+    "Opened “<name>”.",
+    "That file is not a project file.",
+    "That file is not a Canon Beat Mapper project."
+   ],
+   "new": "unchanged (the last two now come from Python's import errors)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Could not load that project."
+    },
+    {
+     "pool": "page",
+     "text": "Opened “<…>”."
+    },
+    {
+     "pool": "page",
+     "text": "That file is not a project file."
+    },
+    {
+     "pool": "page",
+     "text": "That file is not a Canon Beat Mapper project."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "file loading (story dialog)",
+   "old": [
+    "Save that file as plain text or HTML first, then load it.",
+    "Could not read that file."
+   ],
+   "new": "unchanged (`loadIntoText` stays in the page, E11)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Save that file as plain text or HTML first, then load it."
+    },
+    {
+     "pool": "page",
+     "text": "Could not read that file."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "job sub-status, waiting",
+   "old": [
+    "Waiting for <who>: <n> request(s) ahead",
+    "Waiting for <who>…"
+   ],
+   "new": "unchanged (built by Python's `call_model`, 2.7)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Waiting for <…>: <…> request<…> ahead"
+    },
+    {
+     "pool": "page",
+     "text": "Waiting for <…>…"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "job sub-status, retry",
+   "old": [
+    "<message>; trying again in <s> s",
+    "s = max(1, round(waitMs / 1000))"
+   ],
+   "new": "unchanged (Python, `js_round`)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "<…>; trying again in <…> s"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "job sub-status, re-asks",
+   "old": [
+    "The reply was not valid data; asking again…",
+    "No beats came back for this part; asking again…",
+    "No usable beat matches came back; asking again…"
+   ],
+   "new": "unchanged (Python)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "The reply was not valid data; asking again…"
+    },
+    {
+     "pool": "page",
+     "text": "No beats came back for this part; asking again…"
+    },
+    {
+     "pool": "page",
+     "text": "No usable beat matches came back; asking again…"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "Sources engine note while checking (W3)",
+   "old": [
+    "Checking which analysis engines are available…"
+   ],
+   "new": "unchanged text; shown while `SRV.cfg` is null (before the first config arrives) instead of while `aiState === 'checking'`; otherwise the `llmOK` branch or W2",
+   "fate": "unchanged",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "download toasts (claude.ai only)",
+   "old": [
+    "Download cancelled.",
+    "Another download is waiting. Try again in a moment."
+   ],
+   "new": "removed (no claude.ai downloads)",
+   "fate": "removed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Download cancelled."
+    },
+    {
+     "pool": "page",
+     "text": "Another download is waiting. Try again in a moment."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "download done",
+   "old": [
+    "Saved <file name>"
+   ],
+   "new": "unchanged (plain download path)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Saved <…>"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "status while a project loads",
+   "old": [
+    "Loading project…"
+   ],
+   "new": "unchanged",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Loading project…"
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "Engines dialog check",
+   "old": [
+    "Checking engines…",
+    "Nothing has changed.",
+    "Saving…",
+    "Not saved: <server message>",
+    "Not saved: the server answered <status>",
+    "Testing…",
+    "The server answered <status>."
+   ],
+   "new": "unchanged",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Checking engines…"
+    },
+    {
+     "pool": "page",
+     "text": "Nothing has changed."
+    },
+    {
+     "pool": "page",
+     "text": "Saving…"
+    },
+    {
+     "pool": "page",
+     "text": "Not saved: <…>"
+    },
+    {
+     "pool": "page",
+     "text": "Not saved: the server answered <…>"
+    },
+    {
+     "pool": "page",
+     "text": "Testing…"
+    },
+    {
+     "pool": "page",
+     "text": "The server answered <…>."
+    }
+   ]
+  },
+  {
+   "table": "10.1",
+   "where": "Engines dialog, `#engRetry` button",
+   "old": [
+    "Check again"
+   ],
+   "new": "removed (with the server-off branch)",
+   "fate": "removed",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "`err_msg('unreachable', 'api')`",
+   "old": [
+    "Could not reach the Claude API or the local server."
+   ],
+   "new": "`Could not reach the Claude API.` (D23)",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Could not reach the Claude API or the local server."
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "HTTP 400 code",
+   "old": [
+    "bad_request"
+   ],
+   "new": "`invalid` (messages unchanged)",
+   "fate": "changed",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "models/test bad engine",
+   "old": [
+    "\"provider\" must be \"anthropic\" or \"ollama\"."
+   ],
+   "new": "`\"engine\" must be \"api\" or \"ollama\".` (the `provider` form keeps its old message)",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "server",
+     "text": "\"provider\" must be \"anthropic\" or \"ollama\"."
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "index missing",
+   "old": [
+    "index.html was not found next to server.mjs (<path>)."
+   ],
+   "new": "`<name> was not found in the package (<path>).`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "server",
+     "text": "index.html was not found next to server.mjs (<…>)."
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "HELP",
+   "old": [
+    "Usage: node server.mjs [--port <n>] [--host <addr>] [--env <path>]",
+    "--env <path>  Settings file (default: .env next to server.mjs)"
+   ],
+   "new": "section 9.4",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "server",
+     "text": "Canon Beat Mapper local server\n\nUsage: node server.mjs [--port <n>] [--host <addr>] [--env <path>]\n\n  --port <n>     Port to listen on (default: PORT in .env, else 8787)\n  --host <addr>  Address to listen on (default: HOST in .env, else 127.0.0.1)\n  --env <path>   Settings file (default: .env next to server.mjs)\n  -h, --help     Show this help\n\nSettings (shell environment > .env > defaults): see .env.example.\n"
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "unknown option",
+   "old": [
+    "Run: node server.mjs --help"
+   ],
+   "new": "`Run: python -m canon_beat_mapper <command> --help`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "server",
+     "text": "<…>\nRun: node server.mjs --help"
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "port in use",
+   "old": [
+    "… e.g.: npm start -- --port ${port + 1} (or set PORT in .env)"
+   ],
+   "new": "`… e.g.: python -m canon_beat_mapper --port ${port + 1} (or set PORT in .env)`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "server",
+     "text": "Port <…> is already in use on <…>. Stop the other program, or pick another port, e.g.: npm start -- --port <…> (or set PORT in .env)"
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "port not allowed",
+   "old": [
+    "… e.g.: npm start -- --port 8787"
+   ],
+   "new": "`… e.g.: python -m canon_beat_mapper --port 8787`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "server",
+     "text": "Not allowed to listen on port <…>. Pick a port above 1024, e.g.: npm start -- --port 8787"
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "Claude probe without SDK (new)",
+   "old": [],
+   "new": "`Install the anthropic package (pip install anthropic)`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "data dir busy (new)",
+   "old": [],
+   "new": "`Another Canon Beat Mapper server is using <data> (<lock info>). Stop it first, or use --data to pick another folder.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "import while running (new, D18)",
+   "old": [],
+   "new": "`The server is running on <data>. Stop the server first, or import from the page.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "new route errors (new)",
+   "old": [],
+   "new": "`That project was deleted.`, `That text is no longer in this project.`, `Could not load that fanfic.`, `The example cannot be deleted.`, `The original cannot be compared with itself.`, `The project name can be at most 90 characters.`, `Unknown export kind.`, `Unknown job kind.`, `No such job.`, `Missing client id.`, `Invalid beat.`, `That project was saved by a newer version of Canon Beat Mapper.`, `Could not read <path>: <reason>.`, `This job was stored in an unknown state.`, `The request body is larger than 64 MB.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "P18 job note (new)",
+   "old": [],
+   "new": "`no beats came back for part <list> of the text; check the map`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "README, `.env.example`",
+   "old": [
+    "node server.mjs"
+   ],
+   "new": "Python commands (`python -m canon_beat_mapper`, `pip install anthropic`); `.env.example` gains `CBM_DATA_DIR`",
+   "fate": "changed",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "import of a project without a usable name (new)",
+   "old": [],
+   "new": "`Untitled project` (and ` (imported)` appended on a re-id, as fix3)",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "new route errors (new, r2)",
+   "old": [],
+   "new": "`Unknown operation.`, `Unknown job command.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "P17 sub-status (new)",
+   "old": [],
+   "new": "`Beat matches came back for only some events; asking again…`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "CLI (new, 9.4)",
+   "old": [],
+   "new": "the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not \"<val>\".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called \"<name>\": <ids>. Use the id.`; `No project \"<PROJECT>\" in <data>.`; `--format is required: svg, html, md, csv or json.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "cancel of a stalled Claude stream (log only)",
+   "old": [],
+   "new": "`Cancelling may wait for the next bytes from the Claude API (the SDK hides the socket).` (2.7; logged once)",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "2.3",
+   "where": "errMsg codes not_granted, not_available, sampling_disabled, session_expired",
+   "old": [
+    "Claude was not allowed for this page. Reload and allow it, or choose another engine.",
+    "Claude is not available in this view.",
+    "Claude is not available on this account.",
+    "Sign in to Claude again, then retry."
+   ],
+   "new": "removed: err_msg has no claude.ai-only codes (design 2.3, D14)",
+   "fate": "removed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Claude was not allowed for this page. Reload and allow it, or choose another engine."
+    },
+    {
+     "pool": "page",
+     "text": "Claude is not available in this view."
+    },
+    {
+     "pool": "page",
+     "text": "Claude is not available on this account."
+    },
+    {
+     "pool": "page",
+     "text": "Sign in to Claude again, then retry."
+    }
+   ]
+  }
+ ]
+}

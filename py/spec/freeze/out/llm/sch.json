@@ -1,0 +1,484 @@
+{
+ "extract": {
+  "type": "object",
+  "properties": {
+   "summary": {
+    "type": "string"
+   },
+   "logline": {
+    "type": "string"
+   },
+   "themes": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "characters": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "aliases": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "role": {
+       "type": "string"
+      },
+      "traits": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "motivations": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "arc": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "aliases",
+      "role",
+      "traits",
+      "motivations",
+      "arc"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "events": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "pos": {
+       "type": "number"
+      },
+      "title": {
+       "type": "string"
+      },
+      "summary": {
+       "type": "string"
+      },
+      "weight": {
+       "type": "string",
+       "enum": [
+        "major",
+        "minor",
+        "detail"
+       ]
+      },
+      "function": {
+       "type": "string",
+       "enum": [
+        "setup",
+        "backstory",
+        "inciting incident",
+        "rising action",
+        "turning point",
+        "midpoint",
+        "crisis",
+        "climax",
+        "falling action",
+        "resolution",
+        "subplot"
+       ]
+      },
+      "chars": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drivers": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "c": {
+          "type": "string"
+         },
+         "why": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "c",
+         "why"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "outcome": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "pos",
+      "title",
+      "summary",
+      "weight",
+      "function",
+      "chars",
+      "drivers",
+      "outcome"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "required": [
+   "summary",
+   "logline",
+   "themes",
+   "characters",
+   "events"
+  ],
+  "additionalProperties": false
+ },
+ "consolidate": {
+  "type": "object",
+  "properties": {
+   "summary": {
+    "type": "string"
+   },
+   "logline": {
+    "type": "string"
+   },
+   "themes": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "major": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "characters": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "traits": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "motivations": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "arc": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "traits",
+      "motivations",
+      "arc"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "required": [
+   "summary",
+   "logline",
+   "themes",
+   "major",
+   "characters"
+  ],
+  "additionalProperties": false
+ },
+ "align": {
+  "type": "object",
+  "properties": {
+   "charMap": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "canon": {
+       "type": "string"
+      },
+      "fic": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "canon",
+      "fic"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "beats": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "fic": {
+       "type": "string"
+      },
+      "canon": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "rel": {
+       "type": "string",
+       "enum": [
+        "same",
+        "altered",
+        "inverted",
+        "new"
+       ]
+      },
+      "sim": {
+       "type": "number"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "fic",
+      "canon",
+      "rel",
+      "sim",
+      "note"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "omitted": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "canon": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "canon",
+      "note"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "characters": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "canon": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "fic": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "faithful",
+        "changed",
+        "absent",
+        "new"
+       ]
+      },
+      "traitSim": {
+       "type": "number"
+      },
+      "motiveSim": {
+       "type": "number"
+      },
+      "keptTraits": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "lostTraits": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "newTraits": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "canon",
+      "fic",
+      "status",
+      "traitSim",
+      "motiveSim",
+      "keptTraits",
+      "lostTraits",
+      "newTraits",
+      "note"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "themes": {
+    "type": "object",
+    "properties": {
+     "shared": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "dropped": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "added": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "shared",
+     "dropped",
+     "added"
+    ],
+    "additionalProperties": false
+   },
+   "divergence": {
+    "type": "string"
+   },
+   "verdict": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "charMap",
+   "beats",
+   "omitted",
+   "characters",
+   "themes",
+   "divergence",
+   "verdict"
+  ],
+  "additionalProperties": false
+ },
+ "alignBeats": {
+  "type": "object",
+  "properties": {
+   "beats": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "fic": {
+       "type": "string"
+      },
+      "canon": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "rel": {
+       "type": "string",
+       "enum": [
+        "same",
+        "altered",
+        "inverted",
+        "new"
+       ]
+      },
+      "sim": {
+       "type": "number"
+      },
+      "note": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "fic",
+      "canon",
+      "rel",
+      "sim",
+      "note"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "required": [
+   "beats"
+  ],
+  "additionalProperties": false
+ }
+}
