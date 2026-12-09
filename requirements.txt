@@ -1,0 +1,4 @@
+# Needed only for the Claude API engine; everything else uses the standard library.
+anthropic>=2.18,<3
+# Tests
+pytest>=8

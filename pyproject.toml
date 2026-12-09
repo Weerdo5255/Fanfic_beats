@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "canon-beat-mapper"
+version = "2.0.0"
+description = "Compare fanfiction with its canon, beat by beat: a local program with a browser page."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+api = ["anthropic>=2.18,<3"]
+test = ["pytest>=8"]
+browser = ["playwright>=1.45"]
+
+[project.scripts]
+canon-beat-mapper = "canon_beat_mapper.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["canon_beat_mapper", "canon_beat_mapper.*"]
+
+[tool.setuptools.package-data]
+canon_beat_mapper = ["web/**/*", "data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["browser: needs Python Playwright and an installed browser (skipped otherwise)"]
