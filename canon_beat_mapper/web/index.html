@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canon Beat Mapper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a working tool for readers and writers comparing stories: calm, exact, dense
+   IDEA a transit map of plot lines: canon is the trunk line, each fic runs beneath it, beats are numbered stations
+   PICTURE the beat map, links from each fic station up to a canon rail: kept, altered, inverted, dropped, new
+   COLOUR ink band and white ground; blue kept, amber altered, rose inverted, ink diamonds new, grey dashed dropped
+   TYPE Overpass (highway signage lettering) 800 for titles and figures, 400/600 for text
+   LAYOUT ink band with title, finding and a tile per fic; full-width map; detail strip; tabs. Phone: stacked, map scrolls sideways */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14161c);--ink:light-dark(#121418,#eceef2);--mut:light-dark(#5a606a,#a3a9b3);
+--line:light-dark(#e4e6ea,#2b2f38);--rail:light-dark(#b9bec6,#4a505b);--panel:light-dark(#f3f4f6,#1c1f27);
+--band:light-dark(#121418,#0b0c10);--fl:light-dark(#9097a1,#5c6370);
+--same:light-dark(#1f6fd1,#3d8ff0);--alt:light-dark(#e89a00,#c48a0e);--inv:light-dark(#d42a5b,#ea5a86);--om:light-dark(#9aa0a8,#6b717a);
+--onsame:light-dark(#ffffff,#0b0c10);--oninv:light-dark(#ffffff,#0b0c10);--onalt:#121418;--danger:light-dark(#b3261e,#f2867d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#f4f5f7;--same:#3d8ff0;--alt:#c48a0e;--inv:#ea5a86;--om:#6b717a;padding-bottom:clamp(20px,3vw,34px)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-right:auto;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 15px;border-radius:9px;border:1.5px solid var(--rail);background:transparent;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--panel)}
+.btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--same);outline-offset:2px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri:hover{opacity:.88;background:var(--ink)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.danger{color:var(--danger);border-color:currentColor}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero .btn{border-color:#4a505b;color:#f4f5f7}
+.hero .btn:hover{background:#262a33}
+.hero .btn.pri{background:#f4f5f7;color:#121418;border-color:#f4f5f7}
+select.proj{min-height:44px;max-width:280px;border-radius:9px;border:1.5px solid #4a505b;background:#121418;color:#f4f5f7;padding:0 12px;font-weight:600}
+.status{font-size:13px;color:#a9afb9;width:100%;text-align:right;min-height:20px}
+.head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px 36px;margin-top:18px;align-items:start}
+.pname{display:block;width:100%;font:800 clamp(30px,4vw,46px)/1.08 Overpass,"Segoe UI",sans-serif;letter-spacing:-.02em;background:transparent;border:0;border-bottom:2px dashed transparent;color:inherit;padding:2px 0;resize:none;overflow:hidden;height:auto}
+.pname:hover{border-bottom-color:#4a505b}
+.finding{margin-top:12px;font-size:18px;line-height:1.45;color:#d9dce1;text-wrap:pretty}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;align-content:start}
+.tiles.one{grid-template-columns:minmax(0,1fr)}
+.tile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;background:#1b1e25;border:1px solid #2e333d;border-radius:12px;padding:10px 14px 11px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.tile .stack,.tile .cap{grid-column:1/-1}
+.tile:hover{border-color:#5a606a}
+.tile .tn{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .big{font-weight:800;font-size:30px;line-height:1.1;white-space:nowrap}
+.tile .big small{font-size:14px;font-weight:600;color:#a9afb9;margin-left:4px}
+.tile .cap{font-size:13px;color:#a9afb9;margin-top:5px}
+.stack{display:flex;gap:2px;height:10px;margin-top:8px}
+.stack i{display:block;height:100%;border-radius:2px;min-width:3px}
+.tile.empty{display:grid;grid-template-columns:1fr;place-content:center;min-height:96px;color:#a9afb9;border-style:dashed}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.jobs-btn .badge{margin-left:2px}
+.legend svg{flex:none}
+.tright{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lanes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
+.chip[aria-pressed=false]{color:var(--mut);text-decoration:line-through}
+.chip b{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fl)}
+.chip[aria-pressed=true] b{background:var(--ink)}
+.mapwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#map{display:block}
+#map .st{cursor:pointer;outline:none}
+#map .st:focus-visible .ring,#map .st.tick:focus-visible circle:first-child{stroke:var(--same);stroke-width:3}
+#map .lanehead{cursor:pointer}
+#map text{font-family:Overpass,Arial,sans-serif}
+.empty-map{padding:48px 20px;text-align:center;color:var(--mut)}
+.empty-map p{margin-bottom:14px}
+.detail{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
+.dhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start}
+.dnum{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:3.5px solid var(--ink);font-weight:800;background:var(--bg)}
+.dnum.f{border:0;color:var(--onsame)}
+.dtit{flex:1 1 260px}
+.dtit h3{font-size:21px}
+.meta{font-size:14px;color:var(--mut);margin-top:2px}
+.dact{display:flex;flex-wrap:wrap;gap:6px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px 28px;margin-top:12px}
+.dgrid h4{font-size:14px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.dgrid p+p{margin-top:8px}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.flist li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.flist button{all:unset;cursor:pointer;display:block}
+.flist button:focus-visible{outline:3px solid var(--same)}
+.note{color:var(--mut);font-size:14px}
+.rel{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:2px 9px 1px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);vertical-align:1px}
+.rel i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.rel.new i{border-radius:1px;transform:rotate(45deg);width:9px;height:9px}
+.rel.omitted i{background:transparent;border:2px dashed var(--c)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:2px 9px 1px;border-radius:6px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.tag.lost{text-decoration:line-through;color:var(--mut)}
+.tag.add{border:1.5px solid var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);overflow-x:auto;margin-bottom:20px}
+.tab{min-height:46px;padding:0 16px;border:0;background:transparent;font-weight:600;font-size:16px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.sec{margin-top:26px}
+.sec:first-child{margin-top:0}
+.sec>h2{font-size:22px;margin-bottom:10px}
+.lede{color:var(--mut);margin-bottom:14px;max-width:72ch}
+.scroll{overflow-x:auto}
+table.tbl{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.maj td:nth-child(2){font-weight:600}
+.srow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:14px 30px;padding:18px 0;border-bottom:1px solid var(--line)}
+.srow:first-child{padding-top:0}
+.srow h3{font-size:19px}
+.srow .big{font-weight:800;font-size:44px;line-height:1;margin-top:8px}
+.srow .big small{font-size:16px;color:var(--mut);font-weight:600;margin-left:6px}
+.meters{display:grid;gap:7px}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px}
+.mtrack{height:10px;background:var(--line);border-radius:3px;overflow:hidden}
+.mtrack i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.mrow .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.seg{display:flex;gap:2px;height:14px;margin:4px 0 6px}
+.seg i{display:block;height:100%;border-radius:2px;min-width:3px}
+.cgrid{display:grid;gap:12px}
+.ccard{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ccard .cc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;margin-top:10px}
+.ccard h4{font-size:17px}
+.ccard .role{font-size:13px;color:var(--mut)}
+.ccard ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.cfoot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
+.minim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.minim .mtrack{width:90px;height:8px}
+.seg-ctl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.seg-ctl button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.seg-ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 36px}
+.logline{font-size:20px;font-weight:600;line-height:1.35;margin-bottom:8px}
+.blist{margin:8px 0 0;padding-left:22px}
+.blist li{margin-bottom:4px}
+.fblock{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.src{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.src h3{font-size:18px}
+.src .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.warn{color:var(--danger);font-size:14px}
+details.how{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+details.how summary{cursor:pointer;font-weight:600;min-height:32px}
+details.how p,details.how ul{max-width:76ch;margin-top:8px}
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,calc(100vw - 20px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(10,12,16,.6)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+.dlg-h{padding:18px 20px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.dlg-h h2{font-size:22px}
+.dlg-b{padding:4px 20px 12px;overflow:auto;display:grid;gap:12px}
+.dlg-f{padding:12px 20px 18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
+.dlg-f .sp{margin-right:auto}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.f span.h{font-weight:400;color:var(--mut)}
+.f input[type=text],.f input[type=number],.f select,.f textarea,textarea.out{width:100%;font-size:16px;font-weight:400;border:1.5px solid var(--rail);border-radius:9px;padding:9px 11px;background:var(--bg);min-height:44px}
+.f textarea{min-height:240px;line-height:1.5;resize:vertical}
+.frow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.radios{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.radios label{display:inline-flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+.radios input{width:18px;height:18px}
+.filebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mut)}
+.olist{display:grid;gap:6px;max-height:340px;overflow:auto}
+.olist label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.olist input{width:18px;height:18px;flex:none}
+.dtabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line)}
+.xlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.xlist button{display:grid;gap:2px;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;min-height:64px}
+.xlist button:hover{border-color:var(--ink)}
+.xlist b{font-size:16px}
+.xlist span{font-size:13px;color:var(--mut)}
+textarea.out{min-height:300px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.outimg{max-width:100%;border:1px solid var(--line);border-radius:8px}
+.job{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(660px,calc(100vw - 20px));background:#121418;color:#f4f5f7;border-radius:14px;padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.35);z-index:40}
+.job .jl{font-weight:600}
+.job .js{font-size:14px;color:#c2c6cd}
+.job .btn{border-color:#5a606a;color:#f4f5f7}
+.job .btn:hover{background:#262a33}
+.job .jb{grid-row:span 2;display:flex;gap:6px}
+.job .pb{grid-column:1/-1;height:4px;border-radius:2px;background:#2b2f38;overflow:hidden;margin-top:6px}
+.job .pb i{display:block;height:100%;width:30%;background:#3d8ff0;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+@media (prefers-reduced-motion:reduce){.job .pb i{animation:none;width:100%;opacity:.5}}
+.toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 20px));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;z-index:45;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast.err{background:var(--danger);color:#fff}
+.tip{position:fixed;z-index:60;pointer-events:none;max-width:320px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:9px 11px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tip b{display:block;font-size:15px}
+.tip .m{opacity:.75;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sample-note{font-size:13px;color:#a9afb9;margin-top:10px}
+/* zoom */
+.zoom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.zoom .zb{width:38px;padding:0;font-size:20px;line-height:1}
+.zoom input[type=range]{width:120px;accent-color:var(--ink)}
+.zlvl{font-size:13px;color:var(--mut);min-width:0}
+.mapwrap{position:relative;touch-action:pan-x pan-y}
+.mapwrap.pan{cursor:grab}
+.mapwrap.dragging{cursor:grabbing;user-select:none}
+.mapin{position:relative}
+.mapheads{position:sticky;left:0;width:0;height:0;z-index:3}
+.mapheads svg{position:absolute;left:0;top:0;opacity:0;pointer-events:none;transition:opacity .15s;filter:drop-shadow(6px 0 6px rgba(0,0,0,.12))}
+.mapheads.on svg{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.mapheads svg{transition:none}}
+#map .tick{cursor:pointer}
+.tbl tr.det td{color:var(--mut)}
+/* jobs */
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#3d8ff0;color:#fff;font-size:13px;font-weight:800}
+.badge.idle{background:#4a505b}
+.jobs{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--bg);color:var(--ink);border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(0,0,0,.25);z-index:50;display:flex;flex-direction:column}
+.jp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 8px}
+.jp-h h2{font-size:21px}
+.jp-c{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 18px 10px;border-bottom:1px solid var(--line)}
+.jp-c label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.jp-c select{min-height:38px;border-radius:9px;border:1.5px solid var(--rail);background:var(--bg);padding:0 8px}
+.jp-note{padding:8px 18px 0}
+.jlist{list-style:none;margin:0;padding:10px 18px 24px;overflow:auto;display:grid;gap:8px;align-content:start;flex:1}
+.jrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:3px;background:var(--bg)}
+.jrow.running{border-color:var(--same)}
+.jrow.failed{border-color:var(--danger)}
+.jrow .jt{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.jrow .jt b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jst{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);white-space:nowrap}
+.jrow.running .jst{color:var(--same)}
+.jrow.failed .jst{color:var(--danger)}
+.jbar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.jbar i{display:block;height:100%;background:var(--same);border-radius:3px}
+.jbar.ind i{width:30%;animation:slide 1.4s ease-in-out infinite}
+.jacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.jacts .btn{min-height:34px;padding:0 10px;font-size:13px}
+.jempty{color:var(--mut);padding:14px 0}
+.jline{font-size:14px;margin-top:4px;color:var(--same);font-weight:600}
+.jline.bad{color:var(--danger)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px;cursor:pointer}
+.chk input{width:18px;height:18px;flex:none}
+.frow3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
+.linkbtn{all:unset;cursor:pointer;color:var(--same);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.linkbtn:focus-visible{outline:3px solid var(--same)}
+fieldset.eng{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0;display:grid;gap:10px}
+fieldset.eng legend{font-weight:800;padding:0 6px;font-size:16px}
+.estat{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--om);flex:none}
+.dot.ok{background:#1e9e5a}.dot.bad{background:var(--danger)}
+.f input[type=password],.f input[type=url]{width:100%;font-size:16px;font-weight:400;border:1.5px solid var(--rail);border-radius:9px;padding:9px 11px;background:var(--bg);min-height:44px}
+code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:5px}
+body.has-pill{padding-bottom:96px}
+body.has-pill .toast{bottom:104px}
+/* migration banner (projects of the browser version) and the start message (the program is not running) */
+.mig{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;padding:10px 14px;border:1px solid #2e333d;border-radius:12px;background:#1b1e25;font-size:15px}
+.mig span{margin-right:auto}
+.start{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink)}
+.start div{max-width:62ch;display:grid;gap:16px;justify-items:start}
+.start h1{font-size:30px}
+.start p{font-size:18px;line-height:1.5}
+@media (max-width:900px){.head{grid-template-columns:minmax(0,1fr)}.dgrid,.two{grid-template-columns:minmax(0,1fr)}.srow{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.bar{display:grid;grid-template-columns:1fr 1fr}.brand,select.proj,.status{grid-column:1/-1}select.proj{max-width:100%}.bar .btn{padding:0 8px}.status{text-align:left}.mrow{grid-template-columns:110px minmax(0,1fr) 44px}.ccard .cc{grid-template-columns:minmax(0,1fr)}.frow{grid-template-columns:minmax(0,1fr)}.src{grid-template-columns:minmax(0,1fr)}.src .acts{justify-content:flex-start}.tbl{font-size:13px}.tbl th,.tbl td{padding:6px 5px}.tile .big{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="hero band">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M2 6h26M2 15h26" stroke="#f4f5f7" stroke-width="3" stroke-linecap="round" opacity=".5"/><path d="M9 6 C9 11 20 10 20 15" stroke="#3d8ff0" stroke-width="2.5" fill="none"/><circle cx="9" cy="6" r="4" fill="#121418" stroke="#f4f5f7" stroke-width="2.5"/><circle cx="20" cy="15" r="4" fill="#3d8ff0"/></svg>Canon Beat Mapper</div>
+      <label class="sr" for="projSel">Project</label>
+      <select id="projSel" class="proj"></select>
+      <button class="btn" id="bNew" type="button">New project</button>
+      <button class="btn" id="bOpen" type="button">Open file</button>
+      <button class="btn" id="bSave" type="button">Save file</button>
+      <button class="btn pri" id="bExport" type="button">Export</button>
+      <button class="btn jobs-btn" id="bJobs" type="button" aria-controls="jobsPanel" aria-expanded="false">Jobs <span class="badge idle" id="jobsBadge" hidden>0</span></button>
+      <input type="file" id="openFile" accept=".json,application/json" hidden>
+      <div class="status" id="status" role="status">Starting…</div>
+    </div>
+    <div class="mig" id="migBanner" role="status" hidden><span id="migText"></span><button class="btn sm" id="migGo" type="button">Import them</button><button class="btn sm" id="migNo" type="button">Dismiss</button></div>
+    <div class="head">
+      <div>
+        <label class="sr" for="pname">Project name</label>
+        <textarea id="pname" class="pname" rows="1" maxlength="90" autocomplete="off" spellcheck="false"></textarea>
+        <p class="finding" id="finding">Loading the example project…</p>
+        <p class="sample-note" id="sampleNote" hidden>Example project: the original is a summary of Shakespeare's play and the three fanfics and their analyses are samples written for this page. Edit anything to start your own copy.</p>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-labelledby="mapTitle">
+  <div class="wrap">
+    <h2 class="sr" id="mapTitle">Beat map</h2>
+    <div class="tools">
+      <div class="legend" id="legend"></div>
+      <div class="tright">
+        <div class="zoom" role="group" aria-label="Timeline zoom">
+          <button class="btn sm zb" id="zOut" type="button" aria-label="Zoom out: fewer, bigger beats" title="Zoom out (−)">−</button>
+          <input type="range" id="zRange" min="-1" max="3.585" step="0.01" value="0" aria-label="Zoom level" aria-describedby="zLvl">
+          <button class="btn sm zb" id="zIn" type="button" aria-label="Zoom in: more detail" title="Zoom in (+)">+</button>
+          <button class="btn sm" id="zFit" type="button" title="Fit the whole story (0)">Fit</button>
+          <span class="zlvl" id="zLvl" aria-live="polite"></span>
+        </div>
+        <button class="btn sm" id="bUndo" type="button" disabled>Undo</button>
+        <button class="btn sm pri" id="bAddFic" type="button">Add fanfic</button>
+      </div>
+    </div>
+    <div class="lanes" id="laneChips"></div>
+    <div class="mapwrap" id="mapWrap"></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-tab="scores" id="t-scores">Scores</button>
+      <button class="tab" role="tab" data-tab="matrix" id="t-matrix">Beat matrix</button>
+      <button class="tab" role="tab" data-tab="characters" id="t-characters">Characters</button>
+      <button class="tab" role="tab" data-tab="analysis" id="t-analysis">Analysis</button>
+      <button class="tab" role="tab" data-tab="sources" id="t-sources">Sources</button>
+    </div>
+    <div id="tabBody" role="tabpanel"></div>
+  </div>
+</section>
+
+<div class="job" id="job" hidden role="status"><div class="jl" id="jobL"></div><div class="jb"><button class="btn sm" id="jobOpen" type="button">Jobs</button><button class="btn sm" id="jobStop" type="button">Stop</button></div><div class="js" id="jobS"></div><div class="pb" id="jobPb"><i></i></div></div>
+<aside class="jobs" id="jobsPanel" hidden aria-labelledby="jpTitle">
+  <div class="jp-h"><h2 id="jpTitle">Analysis queue</h2><button class="btn sm" id="jpClose" type="button">Close</button></div>
+  <div class="jp-c">
+    <button class="btn sm" id="jpPause" type="button">Pause queue</button>
+    <label for="jpConc">Run at once <select id="jpConc"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    <button class="btn sm" id="jpClear" type="button">Clear finished</button>
+    <button class="btn sm" type="button" data-act="engines">Engines…</button>
+  </div>
+  <p class="note jp-note" id="jpNote"></p>
+  <ol class="jlist" id="jpList"></ol>
+</aside>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="tip" id="tip" hidden></div>
+
+<dialog id="dlgStory">
+  <form method="dialog" id="fStory">
+    <div class="dlg-h"><h2 id="dsTitle">Add a fanfic</h2><button class="btn sm" value="cancel" type="submit" formnovalidate>Close</button></div>
+    <div class="dtabs" id="dsTabs" style="padding:0 20px">
+      <button class="tab" type="button" data-dt="paste" aria-selected="true">Paste or load text</button>
+      <button class="tab" type="button" data-dt="other" aria-selected="false">From another project</button>
+    </div>
+    <div class="dlg-b" id="dsPaste">
+      <label class="f" id="dsNameRow">Project name<input type="text" id="dsName" maxlength="90" placeholder="e.g. My canon vs. three AUs"></label>
+      <div class="frow">
+        <label class="f"><span id="dsTitleLbl">Fanfic title</span><input type="text" id="dsStoryTitle" maxlength="120" required></label>
+        <label class="f">Author <span class="h">optional</span><input type="text" id="dsAuthor" maxlength="80"></label>
+      </div>
+      <label class="f">Text or summary <span class="h">paste the story, a chapter, or a plot summary. Drop a .txt, .md or .html file here too.</span><textarea id="dsText" spellcheck="false"></textarea></label>
+      <div class="filebar"><button class="btn sm" type="button" id="dsLoad">Load file</button><input type="file" id="dsFile" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/html,text/markdown" hidden><span id="dsWc">0 words</span></div>
+      <div class="frow3">
+        <label class="f">Analyse with<select id="dsEngSel"></select></label>
+        <label class="f">Model<select id="dsModel"></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="dsDeep"> Deep read: more beats, down to small details (slower)</label>
+      <p class="note" id="dsEngNote"></p>
+    </div>
+    <div class="dlg-b" id="dsOther" hidden>
+      <p class="note">Copy a fanfic, with its text and beat analysis, from another of your projects. It is then compared with this project's original.</p>
+      <div class="olist" id="dsOtherList"></div>
+    </div>
+    <div class="dlg-f">
+      <button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+      <button class="btn" type="button" id="dsSave">Save without analysing</button>
+      <button class="btn pri" type="button" id="dsGo">Save and analyse</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgBeat">
+  <form method="dialog" id="fBeat">
+    <div class="dlg-h"><h2 id="dbTitle">Edit beat</h2><button class="btn sm" value="cancel" type="submit" formnovalidate>Close</button></div>
+    <div class="dlg-b">
+      <label class="f">Label<input type="text" id="dbLabel" maxlength="70" required></label>
+      <label class="f">What happens<textarea id="dbSum" style="min-height:90px" maxlength="400"></textarea></label>
+      <div class="frow">
+        <label class="f">Weight<select id="dbWeight"><option value="major">Major beat</option><option value="minor">Minor beat</option><option value="detail">Small detail</option></select></label>
+        <label class="f">Story function<select id="dbFn"></select></label>
+      </div>
+      <label class="f">Position in the story <span class="h" id="dbPosOut">50%</span><input type="range" id="dbPos" min="0" max="100" step="1"></label>
+      <div id="dbMatchBox" class="frow">
+        <label class="f">Matches canon beat<select id="dbMatch"></select></label>
+        <label class="f">Relation<select id="dbRel"><option value="same">Same beat</option><option value="altered">Altered</option><option value="inverted">Inverted</option></select></label>
+      </div>
+      <label class="f" id="dbNoteRow">Note on the difference<input type="text" id="dbNote" maxlength="160"></label>
+    </div>
+    <div class="dlg-f">
+      <button class="btn danger sp" type="button" id="dbDel">Delete beat</button>
+      <button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+      <button class="btn pri" type="button" id="dbOk">Save beat</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConfirm">
+  <form method="dialog">
+    <div class="dlg-h"><h2 id="dcTitle">Are you sure?</h2></div>
+    <div class="dlg-b"><p id="dcMsg"></p></div>
+    <div class="dlg-f"><button class="btn" value="no" type="submit">Cancel</button><button class="btn pri" value="yes" type="submit" id="dcYes">Confirm</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgExport">
+  <form method="dialog">
+    <div class="dlg-h"><h2>Export</h2><button class="btn sm" value="cancel" type="submit">Close</button></div>
+    <div class="dlg-b">
+      <p class="note">Graphs show the lanes currently switched on, at the timeline's current zoom: zoom in first to include minor beats and small details. Reports cover every fanfic and every beat.</p>
+      <div class="xlist" id="xList">
+        <button type="button" data-x="png"><b>Timeline image</b><span>PNG, for slides and posts</span></button>
+        <button type="button" data-x="svg"><b>Timeline vector</b><span>SVG, sharp at any size</span></button>
+        <button type="button" data-x="html"><b>Full report</b><span>HTML with graph and tables; prints to PDF</span></button>
+        <button type="button" data-x="md"><b>Report text</b><span>Markdown, for docs and forums</span></button>
+        <button type="button" data-x="csv"><b>Beat matrix</b><span>CSV for spreadsheets</span></button>
+        <button type="button" data-x="json"><b>Project file</b><span>JSON, opens again here</span></button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgRun">
+  <form method="dialog" id="fRun">
+    <div class="dlg-h"><h2 id="drTitle">Analyse</h2><button class="btn sm" value="cancel" type="submit" formnovalidate>Close</button></div>
+    <div class="dlg-b">
+      <p class="note" id="drLede"></p>
+      <div class="frow3">
+        <label class="f">Engine<select id="drEng"></select></label>
+        <label class="f">Model<select id="drModel"></select></label>
+      </div>
+      <label class="chk" id="drDeepRow"><input type="checkbox" id="drDeep"> Deep read: more beats, down to small details (slower)</label>
+      <label class="chk"><input type="checkbox" id="drRemember" checked> Use this engine by default</label>
+      <p class="note" id="drNote"></p>
+    </div>
+    <div class="dlg-f"><button class="btn sp" type="button" data-act="engines">Engine settings…</button><button class="btn" value="cancel" type="submit" formnovalidate>Cancel</button><button class="btn pri" type="button" id="drGo">Add to queue</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgEng">
+  <form method="dialog" id="fEng" autocomplete="off">
+    <div class="dlg-h"><h2>Analysis engines</h2><button class="btn sm" value="cancel" type="submit" formnovalidate>Close</button></div>
+    <div class="dlg-b" id="engBody"></div>
+    <div class="dlg-f"><span class="note sp" id="engMsg" role="status"></span><button class="btn" value="cancel" type="submit" formnovalidate>Close</button><button class="btn pri" type="button" id="engSave">Save to .env</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgOut">
+  <form method="dialog">
+    <div class="dlg-h"><h2 id="doTitle">Export</h2><button class="btn sm" value="cancel" type="submit">Close</button></div>
+    <div class="dlg-b"><p class="note" id="doNote">Downloads aren't available in this view, so here is the file's content to copy.</p><div id="doBody"></div></div>
+    <div class="dlg-f"><button class="btn pri" type="button" id="doCopy">Copy</button></div>
+  </form>
+</dialog>
+
+<section class="start" id="startMsg" aria-labelledby="startTitle" hidden>
+  <div>
+    <h1 id="startTitle">Canon Beat Mapper</h1>
+    <p>Canon Beat Mapper runs as a small program on your computer, and this page needs it. To start it, open a terminal in the Canon Beat Mapper folder and run: <code>python -m canon_beat_mapper</code> — then open the address it prints (normally <code>http://127.0.0.1:8787/</code>).</p>
+    <button class="btn pri" id="startRetry" type="button">Try again</button>
+  </div>
+</section>
+
+<script src="app/base.js"></script>
+<script src="app/net.js"></script>
+<script src="app/view.js"></script>
+<script src="app/dialogs.js"></script>
+<script src="app/main.js"></script>
+</body>
+</html>
