@@ -2,8 +2,6 @@ export const meta = {
   name: 'implement-python-port',
   description: 'Build the Python port package by package per the design, checkpointing to git after each stage, then integrate and test it end to end',
   phases: [
-    { title: 'Core', detail: 'finish WP4 storage/ops/undo/payload (WP1a and WP2 are done) and WP3 settings, providers, LLM pipeline, mocks' },
-    { title: 'Queue', detail: 'WP5 job queue and WP1b frozen goldens' },
     { title: 'Server', detail: 'WP6 HTTP server, events, app, CLI, README' },
     { title: 'Page', detail: 'WP7 page shell/network/wiring and WP8 views/dialogs' },
     { title: 'Integrate', detail: 'full test suite and API, then browser walkthrough, then remove the Node version' },
@@ -74,21 +72,9 @@ const run = async (ph, list) => {
   return r
 }
 
-phase('Core')
-await run('Core', [
-  ['WP4', 'Storage, operations, undo and the project payload. The edit rules must match the JavaScript exactly (saveBeat, deleteBeat, fixOmitted, submitStory, copyFromOther, removefic, rename, lane toggle, new project, import, delete), with the staleness rules of design 5.5 (P9/P10). AN EARLIER RUN OF YOUR PACKAGE WAS INTERRUPTED NEAR THE END: canon_beat_mapper/normalize.py, store.py, undo.py, ops.py, payload.py and tests/test_normalize.py, test_store.py, test_undo.py, test_ops.py, test_payload.py exist (committed in e310d3c; the whole suite passes, 263 tests). Do not start over: review that work against design sections 2, 3, 5.5, 6, 7 and 12 and the JavaScript, fix what is wrong, finish what is missing, and write your notes file (it does not exist yet). WP2 (quick, scoring, mapsvg, exports, textmeasure) is finished; read its notes.', '9510-9519'],
-  ['WP3', 'Settings, engines, providers, the LLM pipeline and the Python mock servers. Port server.mjs behaviour exactly (precedence, .env writing, probes, effort fitting, refusal fallback, stop reasons, Ollama slots and retries) and the page-side pipeline (llmExtract, llmAlign, prompts, cleaning) including the P17 change that 3e0c07b made and the P15 and P18 fixes the design specifies. Check every anthropic SDK call you use against the installed SDK source in /home/user/.venvs/cbm/lib/python3.13/site-packages/anthropic and test against the mock.', '9530-9539'],
-])
-
-phase('Queue')
-await run('Queue', [
-  ['WP5', 'The job queue and job bodies, per design section 4 and queue.md, including the queue behaviour 3e0c07b fixed (P13: an analysis goes before a waiting comparison of the same text; P14: bulk enqueue is per project).', '9540-9549'],
-  ['WP1b', 'Freeze the goldens (design 11.3 and 13.3) from the JavaScript at 3e0c07b, using the harness scripts in ' + PY + '/spec/ (keep any new extraction scripts under ' + PY + '/spec/, outside the repository). For outputs that depend on P15, P18 or P23 (not fixed in 3e0c07b), follow the freeze gate: build the golden from a recorded patched copy of the JavaScript (store the patch under ' + PY + '/spec/ and describe it in SOURCE.md). Report every golden that changed from its provisional copy to the owning package in your notes.', '9560-9564'],
-])
-
 phase('Server')
 await run('Server', [
-  ['WP6', 'HTTP server, event hub, app wiring, CLI and README. After your API tests pass, also start the real server against the Python mocks and check a few routes by hand with curl (send the x-cbm: 1 header).', '9550-9559'],
+  ['WP6', 'HTTP server, event hub, app wiring, CLI and README. After your API tests pass, also start the real server against the Python mocks and check a few routes by hand with curl (send the x-cbm: 1 header). AN EARLIER RUN OF YOUR PACKAGE WAS CUT OFF PART-WAY: canon_beat_mapper/server.py and events.py exist but are unfinished and untested (commit d2cc53a). Do not start over: review them against the design, then finish them and the rest of your package (api.py, app.py, cli.py, __main__.py, README, tests). WP1a, WP1b, WP2, WP3, WP4 and WP5 are finished and committed; their notes are in the notes folder.', '9550-9559'],
 ])
 
 phase('Page')
