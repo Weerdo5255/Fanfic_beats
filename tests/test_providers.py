@@ -2,6 +2,7 @@
 (server.md 7-12; server tests 9-14, 17 and 18 at the provider level)."""
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import socket
@@ -10,14 +11,14 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from canon_beat_mapper import providers
-from canon_beat_mapper.errors import ApiError, LlmError
+from canon_beat_mapper.errors import ApiError, LlmError, retryable
 from canon_beat_mapper.jscompat import parse_json
 from canon_beat_mapper.providers import CancelToken, Output, retry_after_ms, run_provider, validate_job
 from canon_beat_mapper.providers import anthropic as claude
@@ -45,6 +46,7 @@ def _reset(mock) -> None:
     mock.set_header_delay(0)
     with mock.lock:
         mock.fails.clear()
+        getattr(mock, 'breaks', []).clear()
 
 
 @pytest.fixture(scope='module')
@@ -165,6 +167,26 @@ def closed_port() -> int:
     port = s.getsockname()[1]
     s.close()
     return port
+
+
+@contextlib.contextmanager
+def silent_port() -> Iterator[int]:
+    """A local port whose accept queue is full, so a new connection gets no answer (like a firewalled host)."""
+    ls = socket.socket()
+    ls.bind(('127.0.0.1', 0))
+    ls.listen(0)
+    port = ls.getsockname()[1]
+    fill = [socket.socket() for _ in range(3)]
+    for s in fill:
+        s.setblocking(False)
+        s.connect_ex(('127.0.0.1', port))
+    time.sleep(0.2)
+    try:
+        yield port
+    finally:
+        for s in fill:
+            s.close()
+        ls.close()
 
 
 def is_code(r: Any, code: str) -> bool:
@@ -384,6 +406,34 @@ def test_ollama_unreachable(tmp_path):
     assert r.message == f"Can't reach Ollama at http://127.0.0.1:{port}. Is it running? Start it with: ollama serve"
 
 
+@pytest.mark.parametrize('host, address', [
+    ('http://[::1]', ('::1', 80)), ('https://[2001:db8::5]', ('2001:db8::5', 443)),
+    ('http://[::1]:11434', ('::1', 11434)), ('http://127.0.0.1', ('127.0.0.1', 80)),
+    ('https://ollama.example/base/', ('ollama.example', 443))])
+def test_ollama_connection_address(host, address):
+    # with no port, the scheme's port, as fetch() uses: an IPv6 literal is not read again as host:port
+    conn, _ = ollama._connection({'host': host, 'apiKey': ''}, 5)
+    assert (conn.host, conn.port) == address
+
+
+def test_ollama_connect_that_gets_no_answer(tmp_path, monkeypatch):
+    # Node's fetch stops connecting after 10 s and reports the host unreachable; a shorter idle timeout comes first
+    monkeypatch.setattr(ollama, 'CONNECT_TIMEOUT_S', 0.5)
+    with silent_port() as port:
+        for idle in ('900', '0'):
+            t0 = time.monotonic()
+            r, _ = call(settings_for(tmp_path, OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_MODEL='m',
+                                     OLLAMA_IDLE_TIMEOUT_SEC=idle), 'ollama')
+            assert is_code(r, 'unreachable') and r.message == ollama._unreachable({'host': f'http://127.0.0.1:{port}'})
+            assert time.monotonic() - t0 < 3
+        monkeypatch.setattr(ollama, 'CONNECT_TIMEOUT_S', 5)
+        t0 = time.monotonic()
+        r, _ = call(settings_for(tmp_path, OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_MODEL='m',
+                                 OLLAMA_IDLE_TIMEOUT_SEC='1'), 'ollama')
+        assert is_code(r, 'timeout') and r.message.startswith('Ollama sent nothing for 1 seconds')
+        assert time.monotonic() - t0 < 3
+
+
 def test_ollama_idle_timeout(tmp_path, om):
     om.set_delay(1500)
     st = settings_for(tmp_path, om=om, OLLAMA_IDLE_TIMEOUT_SEC='1')
@@ -570,6 +620,44 @@ def test_claude_retries(tmp_path, cm):
 
 
 @needs_sdk
+@pytest.mark.parametrize('kind', ['overloaded_error', 'api_error'])
+def test_claude_error_event_inside_the_stream(tmp_path, cm, kind):
+    # an SSE error event after HTTP 200 has no status, as in the JavaScript SDK, so a job tries it again
+    cm.break_next(kind)
+    r, s = call(settings_for(tmp_path, cm=cm), 'anthropic')
+    assert is_code(r, 'api_error') and r.status is None and retryable(r.code, r.status)
+    detail = 'Overloaded' if kind == 'overloaded_error' else 'Mock failure'
+    assert r.message == f'The Claude API returned an error: {detail}'
+    assert s.of('retry') == [] and s.of('progress')
+
+
+@needs_sdk
+def test_claude_stream_that_ends_early(tmp_path, cm):
+    # a body that ends cleanly before message_stop is a dropped connection, not a reply (the JS SDK throws)
+    cm.break_next('cut')
+    r, s = call(settings_for(tmp_path, cm=cm), 'anthropic')
+    assert is_code(r, 'api_error') and r.status is None and retryable(r.code, r.status)
+    assert r.message == 'The Claude API call failed: stream ended without producing a Message with role=assistant'
+    assert s.of('progress') and cm.last()['finished']
+
+
+@needs_sdk
+def test_claude_lone_surrogates_are_sent_as_replacement_characters(tmp_path, cm):
+    # the SDK writes UTF-8, which has no lone surrogates; a valid pair (from_js joins it) stays as it is
+    r, _ = call(settings_for(tmp_path, cm=cm), 'anthropic', prompt='She smiled \ud83d and left \ud83d\ude00.',
+                system='Be terse \udc00.')
+    assert parse_json(r['text']) == {'ok': True}
+    body = cm.last()['body']
+    assert body['messages'][0]['content'] == 'She smiled \ufffd and left \U0001f600.'
+    assert body['system'] == 'Be terse \ufffd.'
+    before = cm.requests()
+    r, s = call(settings_for(tmp_path, cm=cm), 'anthropic', schema={'type': 'object', 'description': '\ud800'})
+    assert is_code(r, 'bad_request') and not retryable(r.code, r.status)       # not sent, and not tried again
+    assert r.message.startswith('The request could not be sent: ') and 'surrogates not allowed' in r.message
+    assert cm.requests() == before and s.of('retry') == []
+
+
+@needs_sdk
 def test_claude_retries_run_out(tmp_path, cm, monkeypatch):
     monkeypatch.setattr(claude, 'MAX_RETRIES', 1)
     cm.fail_next(529, times=2, headers={'retry-after-ms': '10'})
@@ -597,6 +685,21 @@ def test_claude_unreachable(tmp_path, monkeypatch):
                 model='claude-x')
     assert is_code(r, 'unreachable')
     assert r.message == f"Can't reach the Claude API at {url}. Check ANTHROPIC_BASE_URL and your connection."
+
+
+@needs_sdk
+def test_claude_connect_that_gets_no_answer(tmp_path, monkeypatch):
+    # as with Node's fetch: a connect that gets no answer stops after a short while and is "unreachable"
+    monkeypatch.setattr(claude, 'MAX_RETRIES', 0)
+    monkeypatch.setattr(claude, 'CONNECT_TIMEOUT_S', 0.5)
+    with silent_port() as port:
+        url = f'http://127.0.0.1:{port}'
+        t0 = time.monotonic()
+        r, _ = call(settings_for(tmp_path, ANTHROPIC_BASE_URL=url, ANTHROPIC_API_KEY=KEY, ANTHROPIC_EFFORT=''),
+                    'anthropic', model='claude-x')
+        assert is_code(r, 'unreachable'), r
+        assert r.message == f"Can't reach the Claude API at {url}. Check ANTHROPIC_BASE_URL and your connection."
+        assert time.monotonic() - t0 < 3
 
 
 @needs_sdk

@@ -157,6 +157,8 @@ def test_new_page_texts_present() -> None:
                  '1 project from the browser version is stored in this browser.', 'Import them', 'Dismiss',
                  'Imported <…> projects.', 'Imported <…> of <…> projects. The others could not be read.',
                  'Canon Beat Mapper runs as a small program on your computer, and this page needs it. To start it, '
-                 'open a terminal in the Canon Beat Mapper folder and run: <…>python -m canon_beat_mapper<…> — then '
-                 'open the address it prints (normally <…>http://127.0.0.1:8787/<…>).', 'Try again']:
+                 'open a terminal in the Canon Beat Mapper folder, activate its environment if you made one '
+                 '(<…>. .venv/bin/activate<…>, Windows <…>.venv\\Scripts\\activate<…>), and run: '
+                 '<…>python -m canon_beat_mapper<…> — then open the address it prints (normally '
+                 '<…>http://127.0.0.1:8787/<…>).', 'Try again']:
         assert pattern(text)[1].search(page), text

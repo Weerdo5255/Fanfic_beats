@@ -286,6 +286,7 @@ def llm_extract(story: dict, ctx: Any) -> dict:
     text = js_trim(story['text'])
     size = u16len(text)
     if size <= lim['max']:
+        ctx.cp = None      # a checkpoint left by an earlier read in parts: its gaps are not this read's (P18)
         ctx.step('Reading the story and mapping beats, characters and motives…')
         ctx.prog(0, 1)
         an = clean_an(llm_json(extract_prompt(story['title'], text, None, ctx.deep), ctx, SCH['extract']))

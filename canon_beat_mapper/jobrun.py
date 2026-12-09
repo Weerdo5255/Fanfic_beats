@@ -169,11 +169,14 @@ def run_analyse(q: JobQueue, j: dict, ctx: JobCtx) -> None:
                 go = False
             elif not info['origReady']:
                 j['note'] = _join(gap_note, 'analyse the original to compare it')
+                q.before_orig.add(j['id'])     # the original's analysis, if it lands now, compares this one
                 go = False
             else:
                 go = _compare_step(q, j, gap_note)
             q.jobs_changed()
         q.persist()             # from here on a restart never analyses the text again
+        if not info['origReady']:
+            go = _orig_came_meanwhile(q, j, gap_note)
     if go:
         run_compare(q, j, ctx)
 
@@ -204,13 +207,34 @@ def _store_analysis(q: JobQueue, j: dict, an: dict, read_at: str) -> dict:
     return _write(q, j, fn, 'analyse')
 
 
+def _orig_came_meanwhile(q: JobQueue, j: dict, gap_note: str) -> bool:
+    """A fanfic's beats were stored while the original had none. When the original's analysis has landed since and
+    its job left this fanfic alone (this job was live and not yet marked in q.before_orig), the comparison is this
+    job's: now, or after the original's live job (_compare_step). True when this job compares now."""
+    o = orig(_read(q, j['pid']))
+    if not (o and js_truthy(o.get('an'))):
+        return False            # the original's job, if one lands later, compares this fanfic (q.before_orig)
+    with q.lock:
+        if j['id'] not in q.before_orig:
+            return False        # the original's job queued the comparison
+        q.before_orig.discard(j['id'])
+        j['note'] = gap_note
+        go = _compare_step(q, j, gap_note)
+        q.jobs_changed()
+    q.persist()
+    return go
+
+
 def _compare_fics(q: JobQueue, j: dict, fic_list: list[dict], gap_note: str) -> None:
-    """After an original's analysis: queue a comparison of every analysed fanfic that has no live job of its own,
+    """After an original's analysis: queue a comparison of every analysed fanfic that has no live job of its own
+    (a running analysis that stored its beats while the original had none does not count: q.before_orig),
     straight after this job, with its engine and model, never deep. Caller holds the queue lock."""
     added = []
     for f in fic_list:
-        if any(k is not j and k['sid'] == f['id'] for k in q.live_jobs(j['pid'])):
+        mine = [k for k in q.live_jobs(j['pid']) if k is not j and k['sid'] == f['id']]
+        if any(k['id'] not in q.before_orig for k in mine):
             continue
+        q.before_orig.difference_update(k['id'] for k in mine)
         job, dup = q.add_job({'kind': 'compare', 'pid': j['pid'], 'pname': j['pname'], 'sid': f['id'],
                               'stitle': f['title'], 'role': 'fanfic', 'oid': j['sid'], 'eng': j['eng'],
                               'model': j['model'], 'deep': False, 'ord': j['ord']})

@@ -827,6 +827,15 @@ def test_import_repairs_and_refusals(env):
     assert _error(env.ops.import_file, 'bad', _file_text(p))[2] == 'Missing client id.'
 
 
+def test_import_repairs_numbers_beyond_the_double_range(env):
+    p = serialize(hydrate(make_sample()))
+    p['id'] = 'pbig'
+    p['stories']['o1']['an']['events'][0]['pos'] = 'BIG'
+    r = env.ops.import_file(None, _file_text(p).replace('"BIG"', '1' + '0' * 400))
+    assert r['pid'] == 'pbig' and r['result']['fixed'] == 1
+    assert len(env.store.get('pbig')['stories']['o1']['an']['events']) == len(p['stories']['o1']['an']['events']) - 1
+
+
 def test_import_re_ids_when_the_id_is_taken_meanwhile(env, monkeypatch):
     _example(env, 'ptaken')
     monkeypatch.setattr(env.store, 'exists', lambda pid: False)

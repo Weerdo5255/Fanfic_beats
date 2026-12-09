@@ -28,7 +28,7 @@ The page opens with an example project: *Romeo and Juliet* compared with three s
 
 Canon Beat Mapper is a small Python program that runs on your computer and serves the page to your browser. It keeps your projects in a folder on disk and runs the analyses itself, so they carry on while the page is closed.
 
-You need Python 3.10 or newer. In the Canon Beat Mapper folder:
+You need Python 3.10 or newer. In the Canon Beat Mapper folder, make a virtual environment for it (where there is no `python` command, as on macOS and on Debian or Ubuntu, type `python3` here; once the environment is active, `python` works everywhere):
 
 ```bash
 python -m venv .venv
@@ -55,6 +55,14 @@ python -m canon_beat_mapper
 Then open the address it prints (normally http://127.0.0.1:8787/) and choose **Engines…** (on the Sources tab or in the Jobs panel) to set things up. Whatever you save there is written to `.env`. You can also edit `.env` by hand: the program re-reads it when it changes. Variables already set in your shell override the file, except `HOST` and `PORT`, which come only from `.env` (or `--host` and `--port`).
 
 Press Ctrl+C to stop it. Running jobs are put back in the queue and start again the next time.
+
+The environment is active only in the terminal where you activated it. To start the program again in a new terminal, activate it first (`. .venv/bin/activate`, Windows `.venv\Scripts\activate`), or start it with the environment's own Python:
+
+```bash
+.venv/bin/python -m canon_beat_mapper        # Windows: .venv\Scripts\python -m canon_beat_mapper
+```
+
+Started with another Python, the program still runs, but without the `anthropic` package, so the Claude API engine is not available.
 
 The program listens on 127.0.0.1 only, and API keys stay in `.env` on your machine: the page never receives them, only the last four characters as a reminder. Anyone who can reach the program can spend your key, so keep `HOST=127.0.0.1` unless you know who can reach the address you choose.
 

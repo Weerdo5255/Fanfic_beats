@@ -13,6 +13,7 @@ import threading
 import time
 import webbrowser
 from collections.abc import Iterator, Mapping
+from concurrent import futures
 from contextlib import contextmanager
 from typing import Any
 
@@ -43,6 +44,22 @@ class StartError(Exception):
     """The program cannot start: the message is printed and the process exits 1."""
 
 
+def cant_use_data(path: str, e: OSError) -> str:
+    """The one line of a data folder that cannot be created, read or written (design 9.4)."""
+    return f"Can't use the data folder {path}: {e.strerror or e}."
+
+
+def venv_hint() -> str | None:
+    """The line after NO_SDK_LINE when this Python is not a virtual environment but the Canon Beat Mapper folder
+    has a .venv (the README's environment, which has the anthropic package): None otherwise."""
+    if sys.prefix != sys.base_prefix:
+        return None
+    if not os.path.isdir(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.venv')):
+        return None
+    py = '.venv\\Scripts\\python' if os.name == 'nt' else '.venv/bin/python'
+    return f'If you installed it in .venv, start the program with {py} -m canon_beat_mapper, or activate .venv first.'
+
+
 def _is_loopback(host: str) -> bool:
     return host in ('localhost', '::1') or host.startswith('127.')
 
@@ -70,6 +87,7 @@ class App:
         self.started = now_iso()
         self.stopping = False
         self.stop_event = threading.Event()
+        self.signal: str | None = None      # the name of the first SIGINT/SIGTERM
         self.llm_calls: set[providers.CancelToken] = set()   # open /api/llm requests, cancelled on shutdown
         self.server: Server | None = None
         self._serve_thread: threading.Thread | None = None
@@ -78,14 +96,24 @@ class App:
 
     def start(self) -> None:
         """Takes the data folder, builds everything, listens, starts the queue, the timers and the first probes,
-        serves, and prints the startup lines. StartError when the folder is in use or the port cannot be bound."""
+        serves, and prints the startup lines. StartError when the folder is in use, cannot be created or written,
+        or the port cannot be bound. On the main thread the signal handlers come first, so a signal during startup is
+        a clean shutdown too."""
+        if threading.current_thread() is threading.main_thread():
+            install_signal_handlers(self)
         cfg = self.settings.config(force=True)
-        self.data = DataDir(self.settings.data_dir(self.data_dir_arg))
+        path = self.settings.data_dir(self.data_dir_arg)
+        try:
+            self.data = DataDir(path)
+        except OSError as e:
+            raise StartError(cant_use_data(path, e)) from None
         try:
             self.data.lock(f'pid={os.getpid()} port={cfg["port"]} started={self.started}')
         except DataDirBusy as e:
             raise StartError(f'Another Canon Beat Mapper server is using {self.data.path} ({e.owner_info}). '
                              'Stop it first, or use --data to pick another folder.') from None
+        except OSError as e:
+            raise StartError(cant_use_data(self.data.path, e)) from None
         try:
             self._build()
             self.server = self._listen(cfg)
@@ -165,8 +193,9 @@ class App:
                   'can use the page and spend your API key.'
                   + (" Other devices also need this machine's name or address in ALLOWED_HOSTS." if every else ''),
                   file=sys.stderr, flush=True)
-        for fut in probes:
-            fut.result()
+        while futures.wait(probes, 0.1).not_done:
+            if self.stop_event.is_set():
+                return      # a signal came: the shutdown follows at once, without the probes' lines
         c = self.engines.config_payload()
         a, o, pa, po = cfg['anthropic'], cfg['ollama'], c['anthropic'], c['ollama']
         if pa['sdk']:
@@ -184,6 +213,9 @@ class App:
         print(f'Data folder: {self.data.path}')
         if not pa['sdk']:
             print(NO_SDK_LINE)
+            hint = venv_hint()
+            if hint:
+                print(hint)
         sys.stdout.flush()
         if self.cli.get('open'):
             webbrowser.open(self.url())
@@ -362,19 +394,23 @@ def _install_lock_checks(app: App) -> None:
         providers.semaphore(app.settings, p)._cond = threading.Condition(c('leaf', f'{p} semaphore'))
 
 
-def wait_for_signal(app: App) -> str:
-    """Installs the SIGINT/SIGTERM handlers (main thread) and waits for the first signal; returns its name. A
-    second signal leaves at once with exit code 1 (server.md 3.3)."""
-    got: list[str] = []
-
+def install_signal_handlers(app: App) -> None:
+    """SIGINT/SIGTERM handlers (main thread): the first signal sets app.signal and app.stop_event; a second one
+    leaves at once with exit code 1 (server.md 3.3)."""
     def handler(signum: int, frame: Any) -> None:
-        if got:
+        if app.signal:
             os._exit(1)
-        got.append(signal.Signals(signum).name)
+        app.signal = signal.Signals(signum).name
         app.stop_event.set()
     signal.signal(signal.SIGINT, handler)
     if hasattr(signal, 'SIGTERM'):
         signal.signal(signal.SIGTERM, handler)
+
+
+def wait_for_signal(app: App) -> str:
+    """Installs the signal handlers (main thread), then waits for the first signal, which may have come already
+    during startup; returns its name."""
+    install_signal_handlers(app)
     while not app.stop_event.wait(0.5):
         pass
-    return got[0] if got else 'stop'
+    return app.signal or 'stop'

@@ -75,11 +75,13 @@ async function openStoryDlg(mode, sid) {
   $('#dlgStory').showModal();
   (mode === 'newproject' ? $('#dsName') : $('#dsStoryTitle')).focus();
   if (!loading) return;
+  // only changed fields are sent: the title and author the dialog opened with, and the text once it has loaded
+  d.base = { title: $('#dsStoryTitle').value.trim(), author: $('#dsAuthor').value.trim(), text: null };
   const r = await api('GET', '/api/projects/' + encodeURIComponent(pidFor(d.pid)) + '/stories/' + encodeURIComponent(sid) + '/text?client=' + CLIENT);
   if (ui.dlg !== d || !$('#dlgStory').open) return;
   if (!r.ok) { $('#dlgStory').close(); toast('Could not load that text.', true); return; }
   $('#dsText').value = r.data.text; $('#dsText').readOnly = false; $('#dsSave').disabled = false; $('#dsGo').disabled = false; updWc();
-  d.base = { title: $('#dsStoryTitle').value.trim(), author: $('#dsAuthor').value.trim(), text: $('#dsText').value };   // only changed fields are sent
+  d.base.text = $('#dsText').value;
 }
 const updWc = () => { const n = wordCount($('#dsText').value); $('#dsWc').textContent = `${n.toLocaleString()} words${n > 25000 ? ' · long texts are read in parts' : ''}`; };
 async function readFile(file) {

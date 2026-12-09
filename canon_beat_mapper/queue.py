@@ -102,6 +102,8 @@ class JobQueue:
         self._ord_n = 0                 # the per-process counter of new ords
         self._running: dict[str, CancelToken] = {}
         self._threads: dict[str, threading.Thread] = {}
+        # ids of running fanfic analyses that stored their beats while the original had none (jobrun.run_analyse)
+        self.before_orig: set[str] = set()
         self._cond = threading.Condition(self.lock)
         self._wake_due: int | None = None   # epoch ms of the next timed pump (waiting jobs)
         self._waker: threading.Thread | None = None
@@ -547,6 +549,7 @@ class JobQueue:
         with self.lock:
             self._running.pop(j['id'], None)
             self._threads.pop(j['id'], None)
+            self.before_orig.discard(j['id'])
             ended = None
             if e is None:
                 j.update(status='done', cp=None, step='', sub='', prog=None)

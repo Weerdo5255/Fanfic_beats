@@ -314,3 +314,30 @@ def test_export_refusals(server, client):
     assert ('Beat comparison exported ' + 'x' * 100 + ' from').encode() in a.body
     assert b'x' * 101 not in a.body
     assert build_export(p, 'md', date_text='x' * 100, now_iso=NOW)[0] == a.body
+
+
+# project files that parse, with the right format, version and id, whose data is not in the shape the program writes
+WRONG_SHAPE = {
+    'pshape1': {'id': 'pshape1', 'stories': {'s1': 'notadict'}, 'ficIds': 'x'},
+    'pshape2': {'id': 'pshape2', 'originalId': 's1', 'ficIds': ['s1'],
+                'stories': {'s1': {'role': 'original', 'text': 5, 'an': 'yes'}}},
+}
+
+
+def test_a_project_file_of_the_wrong_shape_answers_read_failed(server, client):
+    paths = {pid: server.data / 'projects' / f'{pid}.json' for pid in WRONG_SHAPE}
+    try:
+        for pid, project in WRONG_SHAPE.items():
+            paths[pid].write_text(json.dumps({'format': 'canon-beat-mapper', 'version': 1, 'project': project}),
+                                  'utf-8')
+        for pid, path in paths.items():
+            for url in (f'/api/projects/{pid}?client={client}', f'/api/projects/{pid}/stories/s1/text',
+                        *(f'/api/projects/{pid}/export/{kind}' for kind in ('md', 'json'))):
+                r = server.get(url)
+                assert (r.status, r.code) == (500, 'read_failed'), (url, r)
+                assert r.message.startswith(f'Could not read {path}: ') and r.message.endswith('.'), (url, r)
+        listed = {p['id'] for p in server.ok('GET', '/api/projects')['projects']}
+        assert not listed & set(WRONG_SHAPE)
+    finally:
+        for path in paths.values():
+            path.unlink(missing_ok=True)

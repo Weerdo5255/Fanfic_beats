@@ -6,12 +6,13 @@ test/mock-anthropic.mjs):
 POST /v1/messages streams Messages SSE whose text is the JSON of fake_reply(<last user message>), after an empty
 thinking block. The key may arrive as "x-api-key: test-key" or "Authorization: Bearer test-key"; anything else is a
 401. Special models: "missing-model" answers 404, "refuse-model" ends with stop_reason "refusal", "truncate-model"
-ends with "max_tokens".
+ends with "max_tokens". break_next() breaks streams after their first text delta.
 """
 from __future__ import annotations
 
 import argparse
 import math
+from collections import deque
 from typing import Any
 from urllib.parse import unquote
 
@@ -36,6 +37,24 @@ CAPS = {
     'claude-sonnet-4-6': {'supported': True, **_levels('low', 'medium', 'high', 'max')},
     'claude-haiku-4-5': {'supported': False, **_levels()},
 }
+
+
+class AnthropicMock(Mock):
+    """The mock Claude API, with streams that break on demand."""
+
+    def __init__(self, port: int, delay_ms: float) -> None:
+        super().__init__(AnthropicHandler, port, delay_ms)
+        self.breaks: deque[str] = deque()
+
+    def break_next(self, how: str, times: int = 1) -> None:
+        """Break the next `times` streams after their first text delta: 'cut' ends the body there (no message_delta
+        or message_stop); any other value is the type of an SSE error event sent there."""
+        with self.lock:
+            self.breaks.extend([how] * times)
+
+    def take_break(self) -> str | None:
+        with self.lock:
+            return self.breaks.popleft() if self.breaks else None
 
 
 class AnthropicHandler(Handler):
@@ -122,14 +141,20 @@ class AnthropicHandler(Handler):
                                  'usage': {'output_tokens': math.ceil(len(out) / 4)}}),
             ev('message_stop', {}),
         ]
+        how = self.mock.take_break()   # type: ignore[attr-defined]
+        if how:
+            first = next(i for i, p in enumerate(pieces) if p[1])
+            pieces = pieces[:first + 1] + ([] if how == 'cut' else [ev('error', {'error': {
+                'type': how, 'message': 'Overloaded' if how == 'overloaded_error' else 'Mock failure'}})])
+            self.close_connection = True     # the client stops reading at the break
         self.start_chunked('text/event-stream', {'Cache-Control': 'no-cache', 'request-id': 'req_mock'})
         if self.stream(pieces, rec):
             self.end_chunked(rec)
 
 
-def start_mock_anthropic(port: int = 0, delay_ms: float = 0) -> Mock:
+def start_mock_anthropic(port: int = 0, delay_ms: float = 0) -> AnthropicMock:
     """Starts the mock on 127.0.0.1 (port 0: any free port)."""
-    return Mock(AnthropicHandler, port, delay_ms)
+    return AnthropicMock(port, delay_ms)
 
 
 def main() -> None:

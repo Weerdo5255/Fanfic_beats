@@ -21,12 +21,23 @@ from .semaphore import cancelled
 __all__ = ['normalize_host', 'run', 'probe', 'list_models']
 
 PROBE_TIMEOUT_S = 5
+CONNECT_TIMEOUT_S = 10      # how long Node's fetch waits for a connection
 _NOT_FOUND = re.compile('model [^\n\r  ]*not found', re.I)
 _THINK = re.compile(r'<think>[\s\S]*?</think>')
 
 
 def _unreachable(o: dict) -> str:
     return f"Can't reach Ollama at {o['host']}. Is it running? Start it with: ollama serve"
+
+
+def _idle_timeout(o: dict) -> LlmError:
+    return LlmError('timeout', f"Ollama sent nothing for {js_round(o['idleTimeoutMs'] / 1000)} seconds, so the request "
+                               'was stopped. Try a smaller model, or raise OLLAMA_IDLE_TIMEOUT_SEC.')
+
+
+def _timed_out(e: BaseException) -> bool:
+    """Whether a socket's own timeout ran out (the kernel giving up on a connection also raises TimeoutError)."""
+    return isinstance(e, TimeoutError) and e.errno is None
 
 
 def _headers(o: dict, extra: dict | None = None) -> dict:
@@ -47,7 +58,8 @@ def _connection(o: dict, timeout: float | None) -> tuple[http.client.HTTPConnect
     if u.scheme not in ('http', 'https') or not u.hostname:
         raise LlmError('unreachable', _unreachable(o))
     cls = http.client.HTTPSConnection if u.scheme == 'https' else http.client.HTTPConnection
-    return cls(u.hostname, port, timeout=timeout), u.path.rstrip('/')
+    # the scheme's port when none is given: without one, http.client reads an IPv6 literal as host:port
+    return cls(u.hostname, cls.default_port if port is None else port, timeout=timeout), u.path.rstrip('/')
 
 
 def _read_text(res: http.client.HTTPResponse) -> str:
@@ -219,13 +231,20 @@ def run(job: dict, cfg: dict, out: Output) -> dict:
     }).encode('utf-8')
     out.start('ollama', model)
     idle_s = o['idleTimeoutMs'] / 1000 if o['idleTimeoutMs'] > 0 else None
+    # connecting stops after CONNECT_TIMEOUT_S (then Ollama is unreachable), or at the idle timeout if that is sooner
+    connect_s = min(idle_s, CONNECT_TIMEOUT_S) if idle_s else CONNECT_TIMEOUT_S
     reply = _Reply(out)
     conn: http.client.HTTPConnection | None = None
     unregister = None
     try:
         for attempt in range(3):
-            conn, base = _connection(o, idle_s)
-            conn.connect()
+            conn, base = _connection(o, connect_s)
+            try:
+                conn.connect()
+            except OSError as e:
+                raise (_idle_timeout(o) if _timed_out(e) and connect_s == idle_s
+                       else LlmError('unreachable', _unreachable(o))) from e
+            conn.sock.settimeout(idle_s)
             unregister = out.cancel.on_cancel(lambda c=conn: _abort(c))   # runs at once if already cancelled
             if out.cancel.is_set():
                 raise cancelled()
@@ -263,9 +282,8 @@ def run(job: dict, cfg: dict, out: Output) -> dict:
     except Exception as e:
         if out.cancel.is_set():
             raise cancelled() from e
-        if isinstance(e, TimeoutError):
-            raise LlmError('timeout', f"Ollama sent nothing for {js_round(o['idleTimeoutMs'] / 1000)} seconds, so the "
-                                      'request was stopped. Try a smaller model, or raise OLLAMA_IDLE_TIMEOUT_SEC.') from e
+        if _timed_out(e):
+            raise _idle_timeout(o) from e
         if reply.got_output:
             raise LlmError('unreachable', f"The connection to Ollama at {o['host']} dropped in the middle of the "
                                           'reply. Try again.') from e

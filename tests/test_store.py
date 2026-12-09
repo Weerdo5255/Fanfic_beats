@@ -156,6 +156,51 @@ def test_get_refusals(store, data):
     assert read['rev'] == 0 and read['name'] == 'One'
 
 
+WRONG_SHAPE = (
+    {'id': 'pbad', 'stories': {'s1': 'notadict'}, 'ficIds': 'x'},
+    {'id': 'pbad', 'originalId': 's1', 'ficIds': ['s1'],
+     'stories': {'s1': {'role': 'original', 'text': 5, 'an': 'yes'}}},
+    {'id': 'pbad', 'stories': {'s1': {'id': 's2'}}},
+    {'id': 'pbad', 'stories': {'s1': {'id': 's1', 'title': 3}}},
+    {'id': 'pbad', 'stories': {'s1': {'id': 's1', 'al': []}}},
+    {'id': 'pbad', 'stories': {}, 'hidden': 'x'},
+    {'id': 'pbad', 'stories': {}, 'originalId': 7},
+)
+
+
+@pytest.mark.parametrize('project', WRONG_SHAPE, ids=range(len(WRONG_SHAPE)))
+def test_a_project_file_of_the_wrong_shape_is_read_failed_and_not_listed(store, data, caplog, project):
+    """Design 3.2: a file that parses, with the right format, version and id, whose data is not in the shape the
+    program writes, is refused by get() and skipped by list(); delete() still removes it."""
+    path = os.path.join(data.projects, 'pbad.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(js_json({'format': 'canon-beat-mapper', 'version': 1, 'project': project}))
+    with pytest.raises(ApiError) as e:
+        store.get('pbad')
+    assert (e.value.status, e.value.code, e.value.message) == \
+        (500, 'read_failed', f'Could not read {path}: its project data is not in the expected shape.')
+    with caplog.at_level(logging.WARNING):
+        assert store.list() == []
+    assert f'Skipped {path}: its project data is not in the expected shape.' in caplog.text
+    store.delete('pbad')
+    assert not os.path.exists(path)
+
+
+def test_the_shape_check_accepts_what_the_program_writes(store):
+    """Missing and null fields are the shape too: hydrate fills them in."""
+    store.create(_project())
+    store.create(hydrate(serialize(make_sample() | {'id': 'psample'})))
+    for pid in ('pone', 'psample'):
+        assert store.get(pid)['id'] == pid
+    path = os.path.join(store.data.projects, 'pmin.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(js_json({'format': 'canon-beat-mapper', 'version': 1, 'project': {
+            'id': 'pmin', 'originalId': None, 'ficIds': None, 'hidden': None,
+            'stories': {'s1': {'id': 's1', 'title': None, 'author': None, 'text': None, 'an': None, 'al': None}}}}))
+    assert store.get('pmin')['stories']['s1']['text'] == ''
+    assert {e['id'] for e in store.list()} == {'pone', 'psample', 'pmin'}
+
+
 def test_update_writes_a_new_rev_and_sends_the_changed_stories(store, events, data):
     store.create(_project())
     events.clear()

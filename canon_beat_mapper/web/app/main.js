@@ -138,7 +138,7 @@ $('#dbPos').addEventListener('input', e => $('#dbPosOut').textContent = e.target
 $('#dbMatch').addEventListener('change', e => { $('#dbRel').disabled = !e.target.value; });
 $('#doCopy').addEventListener('click', async () => { const ta = $('#doBody textarea'); if (!ta) return; try { await navigator.clipboard.writeText(ta.value); toast('Copied.'); } catch (e) { ta.select(); toast('Select all and copy.', true); } });
 $('#migGo').addEventListener('click', runMigration);
-$('#migNo').addEventListener('click', dismissMigration);
+$('#migNo').addEventListener('click', endMigration);
 $('#startRetry').addEventListener('click', () => location.reload());
 
 /* ================= keyboard ================= */
@@ -158,6 +158,8 @@ document.addEventListener('keydown', e => {
 
 /* ================= window ================= */
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TAB_NAMES.includes(h) && h !== ui.tab) { ui.tab = h; renderTab(); } });
+// another tab imported the browser version's projects or dismissed the offer
+window.addEventListener('storage', e => { if (e.key === 'cbm:migrated' && e.newValue) $('#migBanner').hidden = true; });
 // a tab hidden for 2 minutes lets go of its event stream; shown again, it reconnects and catches up
 let booted = false, hiddenTimer = 0;
 document.addEventListener('visibilitychange', () => {

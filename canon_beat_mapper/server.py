@@ -9,6 +9,7 @@ import re
 import selectors
 import socket
 import socketserver
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -77,6 +78,14 @@ class Server(ThreadingHTTPServer):
         socketserver.TCPServer.server_bind(self)    # not HTTPServer's: socket.getfqdn() can take seconds
         self.server_name = self.host
         self.server_port = self.server_address[1]
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        # A client that drops a kept-alive connection while it waits for the next request (a tab closed or reloaded,
+        # a browser resetting an idle socket) is not an error: no traceback, as Node's server prints none. Anything
+        # else keeps socketserver's report.
+        if isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            return
+        super().handle_error(request, client_address)
 
 
 # ---------------------------------------------------------------- paths and hosts

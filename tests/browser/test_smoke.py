@@ -161,6 +161,22 @@ def test_offline_answer_and_stream_reconnect(server: Server, pages: Any) -> None
     page.wait_for_function('() => SRV.on && $("#status").textContent === "Saved on this computer"', timeout=10000)
 
 
+def test_status_back_once_a_request_under_way_at_reconnect_is_answered(server: Server, pages: Any) -> None:
+    pid, _ = stored_project(server, 'Reconnect status test')
+    page = pages.open(url(server))
+    show(page, pid)
+    gate(page, 'POST', r'/ops/rename$')
+    page.evaluate('() => { window.__sent = op("rename", {name: "Renamed across a reconnect"}); }')
+    page.wait_for_function('() => window.__waiting === 1')
+    page.evaluate('() => evCtl.abort()')
+    page.wait_for_function('() => !SRV.on && $("#status").textContent === "Not connected"')
+    page.wait_for_function('() => SRV.on', timeout=10000)        # hello again, with the rename still under way
+    assert page.evaluate('() => sendN') == 1
+    assert page.evaluate('() => { __open(); return window.__sent.then(r => r.ok); }')
+    page.wait_for_function('() => $("#status").textContent === "Saved on this computer"', timeout=3000)
+    assert page.evaluate('() => P.name') == 'Renamed across a reconnect'
+
+
 # ---------------------------------------------------------------- the start message
 
 def test_start_message_when_program_not_running(pages: Any) -> None:
@@ -182,8 +198,24 @@ def test_start_message_when_program_not_running(pages: Any) -> None:
     page = pages.open(f'http://127.0.0.1:{port}/', ctx=ctx, ready='() => !$("#startMsg").hidden')
     assert page.is_visible('#startRetry')
     assert 'python -m canon_beat_mapper' in page.inner_text('#startMsg')
+    assert focus_walk(page) <= {'startRetry', 'BODY'}
     page = pages.open((WEB / 'index.html').as_uri(), ready='() => !$("#startMsg").hidden')
     assert page.is_hidden('#startRetry')
+    assert focus_walk(page) == {'BODY'}
+
+
+def focus_walk(page: Any) -> set[str]:
+    """What Tab reaches (ids, or the tag of an element without one) behind the start message; Enter is pressed on
+    each, except Try again, which loads the page again."""
+    seen: set[str] = set()
+    for _ in range(12):
+        page.keyboard.press('Tab')
+        at = page.evaluate('() => document.activeElement.id || document.activeElement.tagName')
+        seen.add(at)
+        if at != 'startRetry':
+            page.keyboard.press('Enter')
+    assert page.evaluate('() => !document.querySelector("dialog[open]") && $("#jobsPanel").hidden')
+    return seen
 
 
 # ---------------------------------------------------------------- P20-P22 (8.9)
@@ -286,6 +318,23 @@ def test_story_dialog_refuses_after_the_text_was_removed_elsewhere(server: Serve
     wait_toast(page, GONE_TOAST)
 
 
+def test_story_dialog_saves_what_was_typed_while_the_text_loaded(server: Server, pages: Any) -> None:
+    pid, (s1,) = stored_project(server, 'Typed while loading test')
+    page = pages.open(url(server))
+    show(page, pid)
+    gate(page, 'GET', r'/stories/[^/]+/text')
+    page.evaluate('sid => { openStoryDlg("edit", sid); }', s1)
+    page.wait_for_function('() => window.__waiting === 1 && $("#dsText").value === "Loading…"')
+    page.fill('#dsStoryTitle', 'Fic 1 (revised)')
+    page.fill('#dsAuthor', 'B')
+    page.evaluate('() => __open()')
+    page.wait_for_function('() => !$("#dsSave").disabled')
+    page.click('#dsSave')
+    page.wait_for_function('sid => !$("#dlgStory").open && P.stories[sid].title === "Fic 1 (revised)"', arg=s1)
+    stored = server.ok('GET', f'/api/projects/{pid}?client={new_client()}')['project']['stories'][s1]
+    assert (stored['title'], stored['author']) == ('Fic 1 (revised)', 'B')
+
+
 def test_project_deleted_elsewhere_closes_its_dialogs(server: Server, pages: Any) -> None:
     pid, (s1,) = stored_project(server, 'Deleted elsewhere test')
     page = pages.open(url(server))
@@ -315,6 +364,30 @@ HOLD = """() => {
   const draw = render;
   render = function () { window.__shown.push([P.rev, P.name]); return draw.apply(this, arguments); };
 }"""
+
+
+# The page's fetch, wrapped: the answer to a request that matches window.__gate = {method, re} waits until the test
+# calls window.__open() (the request goes out at once). window.__waiting counts the answers held so far, and
+# window.__ended records the job id of every jobEnded event the page receives.
+GATE = """() => {
+  window.__gate = null; window.__waiting = 0; window.__ended = [];
+  let opened = null, done = new Promise(r => { opened = r; });
+  window.__open = () => { window.__gate = null; opened(); };
+  const real = window.fetch.bind(window);
+  window.fetch = async (u, o) => {
+    const res = await real(u, o), g = window.__gate, m = (o && o.method) || 'GET';
+    if (g && m === g.method && g.re.test(String(u))) { window.__waiting++; await done; }
+    return res;
+  };
+  const on = onEvent;
+  onEvent = d => { if (d.type === 'jobEnded') window.__ended.push(d.job.id); return on(d); };
+}"""
+
+
+def gate(page: Any, method: str, pattern: str) -> None:
+    """Holds the page's next answers to `method` requests whose URL matches the regex `pattern` (see GATE)."""
+    page.evaluate(GATE)
+    page.evaluate('([m, p]) => { window.__gate = {method: m, re: new RegExp(p)}; }', [method, pattern])
 
 
 def shown_revs_never_fall(page: Any) -> None:
@@ -382,6 +455,45 @@ def test_new_project_catches_up_with_events_before_its_answer(server: Server, pa
     assert [t for t in toasts(page) if t.startswith('Analysed')] == ['Analysed “Romeo and Juliet”.']
 
 
+def test_job_that_fails_at_once_is_announced_after_its_queued_toast(server: Server, pages: Any) -> None:
+    """A job can end before the answer that queued it arrives: its end is announced after the queued toast, and
+    the error stays on screen."""
+    pid, (sid,) = stored_project(server, 'Fast failure test')
+    page = pages.open(url(server))
+    show(page, pid)
+    gate(page, 'POST', r'/api/jobs$')
+    page.evaluate('sid => { window.__sent = sendJob("analyse", sid, {eng: "ollama", model: "missing-model"}); }', sid)
+    page.wait_for_function('() => window.__waiting === 1 && window.__ended.length === 1')    # it failed first
+    page.evaluate('() => { __open(); return window.__sent; }')
+    page.wait_for_function('() => __toasts.some(t => t.startsWith("Could not analyse"))')
+    got = [t for t in toasts(page) if t.startswith(('Analysis of', 'Could not analyse'))]
+    assert len(got) == 2 and got[0] == 'Analysis of “Fic 1” queued with Ollama · missing-model.'
+    assert got[1].startswith('Could not analyse “Fic 1”: That model is not installed in Ollama.')
+    page.wait_for_timeout(1000)
+    assert page.evaluate('() => [$("#toast").hidden, $("#toast").className, $("#toast").textContent]') == \
+        [False, 'toast err', got[1]]
+
+
+def test_end_of_another_tabs_job_waits_for_a_request_under_way(server: Server, pages: Any) -> None:
+    """While a request of this tab is under way, the end of a job of the open project that this tab did not queue
+    waits (that request might be the one that queued it), and is announced once the request is answered."""
+    pid, (sid,) = stored_project(server, 'Held end test')
+    page = pages.open(url(server))
+    show(page, pid)
+    gate(page, 'POST', r'/ops/rename$')
+    page.evaluate('() => { window.__sent = op("rename", {name: "Held end test renamed"}); }')
+    page.wait_for_function('() => window.__waiting === 1')
+    server.ok('POST', '/api/jobs', {'client': new_client(), 'kind': 'analyse', 'pid': pid, 'sid': sid,
+                                    'eng': 'ollama', 'model': 'missing-model'})
+    page.wait_for_function('() => window.__ended.length === 1')
+    page.wait_for_timeout(100)
+    assert not [t for t in toasts(page) if t.startswith('Could not analyse')]
+    page.evaluate('() => { __open(); return window.__sent; }')
+    page.wait_for_function('() => __toasts.some(t => t.startsWith("Could not analyse"))')
+    page.wait_for_timeout(200)
+    assert len([t for t in toasts(page) if t.startswith('Could not analyse')]) == 1
+
+
 # ---------------------------------------------------------------- exports
 
 def test_export_files(server: Server, pages: Any) -> None:
@@ -422,19 +534,37 @@ def test_preferences_move_to_the_program(make_server: Callable[[], Server], page
     assert server.ok('GET', '/api/jobs')['paused'] is False
 
 
-def test_browser_version_projects_import(make_server: Callable[[], Server], pages: Any) -> None:
-    server = make_server()
-    pid, _ = stored_project(server, 'From the old version')
-    record = json.loads(server.get(f'/api/projects/{pid}/export/json?client={new_client()}').body)['project']
-    server.request('DELETE', f'/api/projects/{pid}?client={new_client()}')
-    page = pages.open(url(server))
-    page.evaluate("""rec => new Promise((res, rej) => {
+def old_projects(server: Server, *names: str) -> list[dict]:
+    """Records as the browser version kept them: projects made in the program, exported and deleted again."""
+    records = []
+    for name in names:
+        pid, _ = stored_project(server, name)
+        records.append(json.loads(server.get(f'/api/projects/{pid}/export/json?client={new_client()}').body)['project'])
+        server.request('DELETE', f'/api/projects/{pid}?client={new_client()}')
+    return records
+
+
+def seed_old_projects(page: Any, records: list[dict]) -> None:
+    """Puts the records in the browser version's database of the page's browser context."""
+    page.evaluate("""recs => new Promise((res, rej) => {
       const q = indexedDB.open('canon-beat-mapper', 1);
       q.onupgradeneeded = () => q.result.createObjectStore('projects', { keyPath: 'id' });
       q.onsuccess = () => { const tx = q.result.transaction('projects', 'readwrite');
-        tx.objectStore('projects').put(rec); tx.oncomplete = () => { q.result.close(); res(); }; tx.onerror = rej; };
+        for (const rec of recs) tx.objectStore('projects').put(rec);
+        tx.oncomplete = () => { q.result.close(); res(); }; tx.onerror = rej; };
       q.onerror = rej;
-    })""", record)
+    })""", records)
+
+
+def project_names(server: Server) -> list[str]:
+    return sorted(p['name'] for p in server.ok('GET', '/api/projects')['projects'])
+
+
+def test_browser_version_projects_import(make_server: Callable[[], Server], pages: Any) -> None:
+    server = make_server()
+    records = old_projects(server, 'From the old version')
+    page = pages.open(url(server))
+    seed_old_projects(page, records)
     pages.reload(page)
     page.wait_for_function('() => !$("#migBanner").hidden')
     assert page.inner_text('#migText') == '1 project from the browser version is stored in this browser.'
@@ -446,3 +576,60 @@ def test_browser_version_projects_import(make_server: Callable[[], Server], page
     pages.reload(page)
     page.wait_for_timeout(300)
     assert page.is_hidden('#migBanner')
+
+
+def test_import_in_one_tab_ends_the_offer_in_the_others(make_server: Callable[[], Server], pages: Any) -> None:
+    server = make_server()
+    records = old_projects(server, 'Old project 1', 'Old project 2')
+    ctx = pages.context()
+    a = pages.open(url(server), ctx=ctx)
+    seed_old_projects(a, records)
+    pages.reload(a)
+    b, c = pages.open(url(server), ctx=ctx), pages.open(url(server), ctx=ctx)
+    for page in (a, b, c):
+        page.wait_for_function('() => !$("#migBanner").hidden')
+    # Import is clicked in two tabs before either has finished
+    gate(a, 'POST', r'/api/import\?')
+    a.click('#migGo')
+    a.wait_for_function('() => window.__waiting === 1')
+    b.click('#migGo')
+    b.wait_for_timeout(200)
+    a.evaluate('() => __open()')
+    wait_toast(a, 'Imported 2 projects.')
+    for page in (a, b, c):
+        page.wait_for_function('() => $("#migBanner").hidden')
+    b.wait_for_function('() => !$("#migGo").disabled')
+    assert project_names(server) == ['Old project 1', 'Old project 2']
+    # a tab whose banner is still up imports nothing once another tab has
+    c.evaluate('() => { $("#migBanner").hidden = false; return runMigration(); }')
+    assert c.is_hidden('#migBanner')
+    assert project_names(server) == ['Old project 1', 'Old project 2']
+    assert not [t for p in (b, c) for t in toasts(p) if t.startswith('Imported')]
+
+
+def test_import_again_after_an_interruption_skips_what_arrived(make_server: Callable[[], Server],
+                                                              pages: Any) -> None:
+    server = make_server()
+    records = old_projects(server, 'Old project 1', 'Old project 2', 'Old project 3')
+    page = pages.open(url(server))
+    seed_old_projects(page, records)
+    pages.reload(page)
+    page.wait_for_function('() => !$("#migBanner").hidden')
+    calls = []
+
+    def second_fails(route: Any) -> None:
+        calls.append(1)
+        if len(calls) == 2:
+            route.abort('connectionreset')
+        else:
+            route.continue_()
+    page.route('**/api/import?*', second_fails)
+    page.click('#migGo')
+    wait_toast(page, 'Canon Beat Mapper is not answering, so that change was not saved.')
+    assert page.is_visible('#migBanner')
+    assert len(project_names(server)) == 1
+    page.unroute('**/api/import?*')
+    page.click('#migGo')
+    wait_toast(page, 'Imported 3 projects.')
+    assert page.is_hidden('#migBanner')
+    assert project_names(server) == ['Old project 1', 'Old project 2', 'Old project 3']

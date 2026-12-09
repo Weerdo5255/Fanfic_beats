@@ -16,7 +16,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from ..errors import LlmError
-from ..jscompat import u16slice
+from ..jscompat import lone_to_fffd, u16slice
 from ..model import EFFORTS
 from . import Output, retry_after_ms
 from .semaphore import cancelled
@@ -34,6 +34,7 @@ FALLBACK_MODELS = re.compile(r'claude-(fable-5-[12]|mythos-5-[12]|opus-5(-5)?|so
 FALLBACK_BETA = 'server-side-fallback-2026-07-01'
 MAX_RETRIES = 4
 TIMEOUT_S = 30 * 60
+CONNECT_TIMEOUT_S = 10      # how long Node's fetch waits for a connection
 
 _lock = threading.Lock()                    # a leaf: guards the three caches below
 _clients: dict[str, Any] = {}               # apiKey + '\0' + baseUrl -> client
@@ -55,7 +56,7 @@ def client_for(a: dict) -> Any:
         client = _clients.get(key)
     if client is None:
         import anthropic
-        opts: dict[str, Any] = {'max_retries': 0, 'timeout': TIMEOUT_S}
+        opts: dict[str, Any] = {'max_retries': 0, 'timeout': anthropic.Timeout(TIMEOUT_S, connect=CONNECT_TIMEOUT_S)}
         if a['apiKey']:
             opts['api_key'] = a['apiKey']   # otherwise the SDK looks for an `ant auth login` profile
         if a['baseUrl']:
@@ -146,6 +147,9 @@ def map_error(e: BaseException, a: dict, model: str | None = None) -> LlmError:
     if isinstance(e, TypeError):
         log.error('Claude API call failed', exc_info=e)
         return LlmError('error', str(e))
+    if isinstance(e, UnicodeEncodeError):
+        # the SDK writes the body as UTF-8 before anything is sent: sending it again cannot help
+        return LlmError('bad_request', f'The request could not be sent: {detail}')
     if isinstance(e, sdk.AuthenticationError):
         if not a['apiKey']:
             clear_clients()   # let a fresh `ant auth login` be picked up next time
@@ -168,14 +172,17 @@ def map_error(e: BaseException, a: dict, model: str | None = None) -> LlmError:
         return LlmError('bad_request', f'The Claude API rejected the request: {detail}')
     if isinstance(e, sdk.ContentTooLargeError):
         return LlmError('bad_request', 'The text is too large for the Claude API (HTTP 413). Shorten it and try again.')
-    if isinstance(e, sdk.APITimeoutError):
+    if isinstance(e, sdk.APITimeoutError) and type(e.__cause__).__name__ != 'ConnectTimeout':
         return LlmError('timeout', 'The Claude API did not answer in time. Try again.')
-    if isinstance(e, sdk.APIConnectionError):
+    if isinstance(e, sdk.APIConnectionError):   # a connect that timed out too, as Node's fetch reports it
         return LlmError('unreachable', f"Can't reach the Claude API at {a['baseUrl']}. Check ANTHROPIC_BASE_URL and "
                                        'your connection.' if a['baseUrl'] else
                         "Can't reach the Claude API. Check your internet connection.")
     if isinstance(e, sdk.PaymentRequiredError):
         return LlmError('api_error', f'The Claude API reports a billing problem (HTTP 402): {detail}', 402)
+    if isinstance(e, sdk.APIStatusError) and status < 400:
+        # an error event inside a stream whose answer was HTTP 200: no status, as in the JS SDK, so a job retries it
+        return LlmError('api_error', f'The Claude API returned an error: {detail}')
     if isinstance(e, sdk.APIError):
         return LlmError('api_error', f'The Claude API returned an error{f" (HTTP {status})" if status else ""}: '
                                      f'{detail}', status)
@@ -272,10 +279,11 @@ def run(job: dict, cfg: dict, out: Output) -> dict:
     want = bump_effort(a['effort']) if job['deep'] else a['effort']
     effort = fit_effort(want, effort_caps_for(client, model, out.cancel)) if want else want
     # No temperature/top_p/top_k (current models reject them) and no thinking parameter (adaptive by default).
+    # The SDK writes UTF-8, which cannot hold a lone surrogate (the JS escapes it): send U+FFFD, as Ollama reads it.
     params: dict[str, Any] = {'model': model, 'max_tokens': a['maxTokens'],
-                              'messages': [{'role': 'user', 'content': job['prompt']}]}
+                              'messages': [{'role': 'user', 'content': lone_to_fffd(job['prompt'])}]}
     if job['system']:
-        params['system'] = job['system']
+        params['system'] = lone_to_fffd(job['system'])
     oc: dict[str, Any] = {}
     if effort:
         oc['effort'] = effort
@@ -286,6 +294,7 @@ def run(job: dict, cfg: dict, out: Output) -> dict:
 
     out.start('anthropic', model)
     stream, unregister = _open(client, params, a, out)
+    stopped = False
     try:
         for ev in stream:
             if ev.type == 'content_block_start':
@@ -296,7 +305,9 @@ def run(job: dict, cfg: dict, out: Output) -> dict:
                     out.progress('writing')
             elif ev.type == 'text':
                 out.add_chars(ev.text, 'writing')
-        msg = stream.get_final_message()
+            elif ev.type == 'message_stop':
+                stopped = True
+        msg = stream.get_final_message() if stopped else None
     except Exception as e:
         if out.cancel.is_set():
             raise cancelled() from e
@@ -306,6 +317,10 @@ def run(job: dict, cfg: dict, out: Output) -> dict:
         stream.close()
     if out.cancel.is_set():
         raise cancelled()
+    if msg is None:
+        # the body ended before message_stop (the JS SDK throws this): a dropped connection, so a job retries it
+        raise LlmError('api_error', 'The Claude API call failed: stream ended without producing a Message with '
+                                    'role=assistant')
 
     # Check stop_reason before reading content.
     if msg.stop_reason == 'refusal':

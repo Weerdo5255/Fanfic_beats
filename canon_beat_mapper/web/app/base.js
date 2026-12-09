@@ -47,6 +47,7 @@ let seenRev = 0;             // the highest rev the event stream announced for t
 let exAlias = null;          // the project this page's edits made from the example, while the example is what it opened
 const myJobs = new Set();    // ids of jobs this page queued (their end is announced even in another project)
 const unclaimedEnds = new Map();   // job id -> jobEnded event of a job not known as this page's (yet: the answer that queued it may come later)
+const heldEnds = new Set();  // ids in unclaimedEnds of open-project jobs that ended while a request of this page was under way
 let pendingSel = { clear: false };   // what project events asked of the selection, applied with the next view
 let clockOffset = 0;         // the program's clock minus this one
 const srvNow = () => Date.now() + clockOffset;

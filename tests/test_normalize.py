@@ -226,6 +226,21 @@ def test_malformed_events_are_dropped_and_kept_ones_repaired():
     _assert_clean(p)
 
 
+def test_numbers_beyond_the_double_range_are_repaired():
+    # JSON.parse reads these literals as infinities, which hydrate turns into null
+    raw = _project()
+    raw['stories']['f']['an']['events'][2]['pos'] = 'BIG'
+    raw['stories']['f']['al']['beats']['e1']['sim'] = 'BIG'
+    raw['stories']['f']['al']['chars'][0]['traitSim'] = 'BIG'
+    text = js_json(_file(raw)).replace('"BIG"', '-1' + '0' * 400, 1).replace('"BIG"', '1' + '0' * 5000)
+    p, n = normalize_import(read_project_file(text))
+    f = p['stories']['f']
+    assert [e['id'] for e in f['an']['events']] == ['e1', 'e2']
+    assert f['al']['beats']['e1']['sim'] == 0 and f['al']['chars'][0]['traitSim'] == 0
+    assert n == 3
+    _assert_clean(p)
+
+
 def test_analysis_and_character_coercions():
     raw = _project()
     an = raw['stories']['o']['an']

@@ -5,18 +5,22 @@ resume, restart recovery, the P18 note, and the failures a job can end with."""
 from __future__ import annotations
 
 import errno
+import os
 import threading
 from collections.abc import Callable
 from typing import Any
 
 import pytest
 
-from canon_beat_mapper import providers
+from canon_beat_mapper import jobrun, providers
 from canon_beat_mapper import store as store_mod
 from canon_beat_mapper.errors import LlmError
 from canon_beat_mapper.jscompat import js_json, u16len
+from canon_beat_mapper.providers import anthropic as claude
 from canon_beat_mapper.providers import cancelled
 from tests.mocks.fake_llm import fake_reply
+from tests.mocks.mock_anthropic import start_mock_anthropic
+from tests.test_providers import needs_sdk, settings_for
 from tests.test_queue import C1, example, job, make_env, plain, status, stored, wait_for
 
 O1 = 'TITLE: Romeo and Juliet\nSTORY TEXT:'
@@ -82,6 +86,22 @@ def env(tmp_data, provider):
     e.q.stop(timeout=5)
 
 
+@pytest.fixture
+def claude_env(tmp_data, tmp_path, monkeypatch):
+    """The queue with the real Claude API provider, against the mock Claude API (env.mock)."""
+    for k in [k for k in os.environ if k.startswith('ANTHROPIC_')]:
+        monkeypatch.delenv(k)
+    mock = start_mock_anthropic()
+    e = make_env(tmp_data, start=False)
+    e.q.settings = settings_for(tmp_path, cm=mock)
+    e.q.start()
+    e.mock = mock
+    yield e
+    e.q.stop(timeout=5)
+    mock.close()
+    claude.clear_clients()
+
+
 def enqueue(env, kind: str, sid: str, pid: str = 'pex', **kw: Any) -> str:
     return env.q.enqueue(C1, pid, kind, sid, **kw)['job']['id']
 
@@ -127,7 +147,7 @@ def test_quick_analysis_of_a_fanfic_compares_it_in_the_same_job(env):
     evs = job_events(env, jid)
     assert [(e['jobKind'], e['changed']) for e in evs] == [('analyse', ['fa']), ('compare', ['fa'])]
     assert 'by' not in evs[0]
-    assert stored(env)[0]['status'] == 'done'
+    wait_for(lambda: stored(env)[0]['status'] == 'done')   # jobs.json is written after the lock is released
 
 
 def test_quick_comparison_job(env):
@@ -220,6 +240,59 @@ def test_fanfic_analysis_compares_after_the_originals_job(env, provider):
     with env.q.lock:
         rest = [k['id'] for k in env.q.jobs if k['kind'] == 'compare' and k['id'] != c['id']]
     done(env, *rest)
+
+
+def test_analyse_all_with_the_quick_engine_compares_every_fanfic(env):
+    # the original's and the fanfics' quick jobs run at the same time, so their writes land in any order
+    texts = [s['text'] for s in example(env)['stories'].values()]
+    fids = ['f1', 'f2', 'f3', 'f4']
+    for r in range(20):
+        pid = f'all{r}'
+        stories = {sid: {'id': sid, 'role': 'original' if sid == 'o' else 'fanfic', 'title': sid, 'author': '',
+                         'text': texts[i % len(texts)], 'engine': None, 'analyzedAt': None, 'an': None, 'al': None}
+                   for i, sid in enumerate(['o', *fids])}
+        env.store.create({'id': pid, 'name': pid, 'created': '2026-01-01T00:00:00.000Z', 'originalId': 'o',
+                          'ficIds': fids, 'hidden': [], 'stories': stories})
+        assert env.q.bulk(C1, pid, 'unanalysed', eng='quick')['n'] == 5
+        wait_for(lambda: not env.q.live_jobs(pid), 10)
+        p = env.store.get(pid)
+        with env.q.lock:
+            notes = [(j['sid'], j['kind'], j['note']) for j in env.q.jobs if j['pid'] == pid]
+        assert all(p['stories'][f]['al'] for f in fids), (r, notes)
+        assert sum(1 for _, kind, _ in notes if kind == 'compare') <= len(fids)
+
+
+@pytest.mark.parametrize('order', ['original job ends first', 'original lands before the fanfic job ends'])
+def test_fanfic_stored_before_the_original_is_compared_once(env, monkeypatch, order):
+    # the fanfic's beats are stored first, so it sees no original; the original's job then sees a live fanfic job
+    plain(env)
+    env.q.set_queue(True, None)
+    o, f = enqueue(env, 'analyse', 'o', pid='pplain'), enqueue(env, 'analyse', 'f', pid='pplain')
+    store_analysis, persist = jobrun._store_analysis, env.q.persist
+    fic_stored, held = threading.Event(), []
+
+    def hooked_store(q, j, an, read_at):
+        if j['id'] == o:
+            assert fic_stored.wait(5)
+        info = store_analysis(q, j, an, read_at)
+        if j['id'] == f:
+            fic_stored.set()
+            if order == 'original job ends first':
+                wait_for(lambda: status(env, o) == 'done')
+        return info
+
+    def hooked_persist():
+        if order != 'original job ends first' and threading.current_thread().name == f'job-{f}' and not held:
+            held.append(True)
+            wait_for(lambda: status(env, o) == 'done')
+        persist()
+    monkeypatch.setattr(jobrun, '_store_analysis', hooked_store)
+    monkeypatch.setattr(env.q, 'persist', hooked_persist)
+    env.q.set_queue(False, None)
+    done(env, o, f)
+    wait_for(lambda: not env.q.live_jobs('pplain'))
+    assert story(env, 'f', 'pplain')['al']
+    assert [e['changed'] for e in env.events if e.get('jobKind') == 'compare'] == [['f']]
 
 
 def test_second_analysis_goes_before_the_waiting_comparison(env, provider):
@@ -355,6 +428,25 @@ def test_empty_part_becomes_a_note(env, provider):
     done(env, *rest)
 
 
+def test_gap_of_an_earlier_read_in_parts_is_not_noted(env, provider):
+    # a read in parts with an empty part is stopped; with num_ctx raised the retry reads the text in one request
+    plain(env, f=long_text())
+    provider.answer = lambda prompt, n: {'summary': '', 'events': []} if 'PART 2 of 3' in prompt else fake_reply(prompt)
+    gate = provider.hold(part(3))
+    jid = enqueue(env, 'analyse', 'f', pid='pplain', eng='ollama')
+    wait_for(lambda: provider.count(part(3)))
+    assert job(env, jid)['cp']['gaps'] == [2]
+    env.q.command(jid, 'cancel')
+    wait_for(lambda: status(env, jid) == 'cancelled')
+    gate.set()
+    env.settings.cfg['ollama']['numCtx'] = 65536
+    before = len(provider.prompts)
+    env.q.command(jid, 'retry')
+    done(env, jid)
+    assert len(provider.prompts) == before + 1 and 'PART' not in provider.prompts[-1]
+    assert job(env, jid)['note'] == 'analyse the original to compare it'
+
+
 # ---------------------------------------------------------------- failures
 
 def test_deleted_project_fails_gone_and_stays_deleted(env, provider):
@@ -416,6 +508,26 @@ def test_no_beats_fails_empty(env):
     jid = enqueue(env, 'analyse', 'f', pid='pplain')
     wait_for(lambda: status(env, jid) == 'failed')
     assert (job(env, jid)['errCode'], job(env, jid)['error']) == ('empty', 'No beats were found in that text.')
+
+
+@needs_sdk
+@pytest.mark.parametrize('how, message', [
+    ('overloaded_error', 'The Claude API returned an error: Overloaded'),
+    ('cut', 'The Claude API call failed: stream ended without producing a Message with role=assistant')])
+def test_claude_stream_broken_midway_waits_to_retry(claude_env, how, message):
+    # an error event after HTTP 200, or a body that ends before message_stop: retried later, as in the JS version
+    env = claude_env
+    example(env)
+    env.mock.break_next(how)
+    jid = enqueue(env, 'analyse', 'fa', eng='api')
+    wait_for(lambda: status(env, jid) != 'running' and job(env, jid)['attempts'] == 1, 10)
+    j = job(env, jid)
+    assert (j['status'], j['errCode'], j['attempts']) == ('waiting', 'api_error', 1)
+    assert j['error'] == 'The Claude API returned an error. ' + message
+    assert env.mock.requests() == 1
+    env.q.command(jid, 'now')
+    done(env, jid)
+    assert story(env, 'fa')['engine'] == 'api' and env.mock.requests() == 3      # analysis, then comparison
 
 
 def test_comparison_needs_both_analyses_at_run_time(env):

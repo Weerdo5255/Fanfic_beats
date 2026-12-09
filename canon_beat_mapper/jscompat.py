@@ -155,6 +155,10 @@ def js_log(x: float) -> float:
     return dk * _LN2_HI - ((s * (f - r) - dk * _LN2_LO) - f)
 
 
+# Integers below this in magnitude are exact as doubles; JavaScript writes larger ones with the double's digits.
+_SAFE_INT = 2 ** 53
+
+
 def _int_float(v: int) -> float:
     """float(v), with an infinity where the integer is beyond the double range (as a JavaScript number would be)."""
     try:
@@ -164,11 +168,12 @@ def _int_float(v: int) -> float:
 
 
 def js_num(v: float) -> str:
-    """Number.prototype.toString: '4', '0.1', '1e+21', '1e-7', 'NaN', 'Infinity'; -0 gives '0'."""
+    """Number.prototype.toString: '4', '0.1', '1e+21', '1e-7', 'NaN', 'Infinity'; -0 gives '0'. An int of 2**53 or
+    more is written as the double JavaScript would hold for it."""
     if isinstance(v, bool):
         return 'true' if v else 'false'
     if isinstance(v, int):
-        if -10 ** 21 < v < 10 ** 21:
+        if -_SAFE_INT < v < _SAFE_INT:
             return str(v)
         v = _int_float(v)
     if v != v:
@@ -414,10 +419,19 @@ def _reject_constant(name: str) -> None:
     raise ValueError(f'Unexpected token {name} in JSON')
 
 
+def _parse_int(s: str) -> int | float:
+    """An integer literal as JSON.parse reads it: the nearest double, an infinity beyond the double range. It stays
+    an int while that is exact (below 2**53 in magnitude)."""
+    if len(s) < 16:
+        return int(s)
+    f = float(s)
+    return int(f) if -_SAFE_INT < f < _SAFE_INT else f
+
+
 def parse_json(text: str) -> Any:
-    """JSON.parse: json.loads without the NaN and Infinity literals; escaped lone surrogates stay lone surrogates.
-    Raises ValueError on invalid JSON."""
-    return json.loads(text, parse_constant=_reject_constant)
+    """JSON.parse: json.loads without the NaN and Infinity literals; integers read as doubles (see _parse_int);
+    escaped lone surrogates stay lone surrogates. Raises ValueError on invalid JSON."""
+    return json.loads(text, parse_constant=_reject_constant, parse_int=_parse_int)
 
 
 def _lone_escape(m: re.Match) -> str:
@@ -442,7 +456,7 @@ def _json_value(v: Any, gap: str, ind: str, out: list[str]) -> None:
     elif isinstance(v, str):
         out.append(_json_str(v))
     elif isinstance(v, (int, float)):
-        if isinstance(v, int) and not -10 ** 21 < v < 10 ** 21:
+        if isinstance(v, int) and not -_SAFE_INT < v < _SAFE_INT:
             v = _int_float(v)
         out.append(js_num(v) if math.isfinite(v) else 'null')
     elif isinstance(v, dict):

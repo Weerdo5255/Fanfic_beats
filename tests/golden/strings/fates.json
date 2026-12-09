@@ -1,6 +1,6 @@
 {
  "source": "DESIGN.md sections 10.1 and 10.2 (rows in order), plus EXTRA rows from other sections",
- "sectionSha256": "bc9bd2207f64153993a7660d192134b03a475af64bfb77103c4001594c62fdce",
+ "sectionSha256": "228a314c0023a691a09f4721791f55c2b6240b036206eed147d9c713d95da451",
  "placeholder": "<…>",
  "rows": [
   {
@@ -465,7 +465,7 @@
    "table": "10.1",
    "where": "start message (new, D14)",
    "old": [],
-   "new": "`Canon Beat Mapper runs as a small program on your computer, and this page needs it. To start it, open a terminal in the Canon Beat Mapper folder and run: python -m canon_beat_mapper — then open the address it prints (normally http://127.0.0.1:8787/).` + button `Try again`",
+   "new": "`Canon Beat Mapper runs as a small program on your computer, and this page needs it. To start it, open a terminal in the Canon Beat Mapper folder, activate its environment if you made one (. .venv/bin/activate, Windows .venv\\Scripts\\activate), and run: python -m canon_beat_mapper — then open the address it prints (normally http://127.0.0.1:8787/).` + button `Try again`",
    "fate": "new",
    "literals": []
   },
@@ -1039,7 +1039,7 @@
    "table": "10.2",
    "where": "CLI (new, 9.4)",
    "old": [],
-   "new": "the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not \"<val>\".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called \"<name>\": <ids>. Use the id.`; `No project \"<PROJECT>\" in <data>.`; `--format is required: svg, html, md, csv or json.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>`",
+   "new": "the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not \"<val>\".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called \"<name>\": <ids>. Use the id.`; `No project \"<PROJECT>\" in <data>.`; `--format is required: svg, html, md, csv or json.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>`; `Can't use the data folder <data>: <reason>.`; `If you installed it in .venv, start the program with <python> -m canon_beat_mapper, or activate .venv first.`",
    "fate": "new",
    "literals": []
   },
@@ -1048,6 +1048,14 @@
    "where": "cancel of a stalled Claude stream (log only)",
    "old": [],
    "new": "`Cancelling may wait for the next bytes from the Claude API (the SDK hides the socket).` (2.7; logged once)",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "Claude request body that cannot be encoded (new, 2.7)",
+   "old": [],
+   "new": "`The request could not be sent: <detail>` (`bad_request`, not retried)",
    "fate": "new",
    "literals": []
   },

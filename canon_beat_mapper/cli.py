@@ -7,10 +7,10 @@ import re
 import sys
 
 from .api import export_file, zoom_arg
-from .app import App, StartError, wait_for_signal
+from .app import App, StartError, cant_use_data, wait_for_signal
 from .errors import ApiError
 from .example import EXAMPLE_ID, make_sample
-from .jscompat import js_lower
+from .jscompat import js_lower, lone_to_fffd
 from .normalize import NOT_A_FILE, hydrate
 from .ops import Ops
 from .settings import Settings
@@ -91,6 +91,10 @@ class Usage(Exception):
     """A command-line mistake: the message, then the Run line, on stderr; exit 2."""
 
 
+class Failed(Exception):
+    """A command that cannot go on: the message alone on stderr; exit 1."""
+
+
 def _parse(command: str, args: list[str]) -> tuple[dict, list[str]] | None:
     """The options (later ones win) and the positional arguments; None when help was asked for."""
     known = {'--env': True, '--data': True, **OPTIONS[command]}
@@ -135,6 +139,19 @@ def _data_path(opts: dict) -> str:
     return _settings(opts).data_dir(opts.get('--data') or None)
 
 
+def _cant_use(path: str, e: OSError) -> Failed:
+    """The one-line error of a data folder that cannot be created, read or written."""
+    return Failed(cant_use_data(path, e))
+
+
+def _open_data(path: str) -> DataDir:
+    """The data folder (projects/ is created if missing); Failed when it cannot be created or read."""
+    try:
+        return DataDir(path)
+    except OSError as e:
+        raise _cant_use(path, e) from None
+
+
 # ---------------------------------------------------------------- commands
 
 def _serve(opts: dict, pos: list[str]) -> int:
@@ -144,7 +161,7 @@ def _serve(opts: dict, pos: list[str]) -> int:
               {'port': port, 'host': opts.get('--host'), 'open': bool(opts.get('--open'))}, opts.get('--data') or None)
     try:
         app.start()
-    except StartError as e:
+    except StartError as e:             # also a data folder that cannot be created or written
         print(e, file=sys.stderr)
         return 1
     sig = wait_for_signal(app)
@@ -159,21 +176,21 @@ def _serve(opts: dict, pos: list[str]) -> int:
 
 def _list(opts: dict, pos: list[str]) -> int:
     path = _data_path(opts)
-    items = ProjectStore(DataDir(path), lambda ev: None).list() if os.path.isdir(path) else []
+    items = ProjectStore(_open_data(path), lambda ev: None).list() if os.path.isdir(path) else []
     if not items:
         print(f'No projects in {path}.')
     for it in items:
-        print(f'{it["id"]}  {it["updated"] or ""}  {it["nf"]} fanfic{"" if it["nf"] == 1 else "s"}  {it["name"]}')
+        name = lone_to_fffd(str(it['name']))       # a lone surrogate cannot be encoded for the terminal
+        print(f'{it["id"]}  {it["updated"] or ""}  {it["nf"]} fanfic{"" if it["nf"] == 1 else "s"}  {name}')
     return 0
 
 
-def _find(store: ProjectStore, name: str, path: str) -> dict:
-    """A project by id, 'example' or name (exact, then ignoring case)."""
-    if name == EXAMPLE_ID:
-        return hydrate(make_sample())
-    if store.exists(name):
+def _find(path: str, name: str) -> dict:
+    """A stored project by id or name (exact, then ignoring case). A data folder that does not exist has none."""
+    store = ProjectStore(_open_data(path), lambda ev: None) if os.path.isdir(path) else None
+    if store and store.exists(name):
         return store.get(name)
-    items = store.list()
+    items = store.list() if store else []
     for match in (lambda it: it['name'] == name, lambda it: js_lower(str(it['name'])) == js_lower(name)):
         found = [it['id'] for it in items if match(it)]
         if len(found) > 1:
@@ -189,10 +206,8 @@ def _export(opts: dict, pos: list[str]) -> int:
     kind = opts.get('--format')
     if kind not in KINDS:
         raise Usage('--format is required: svg, html, md, csv or json.')
-    path = _data_path(opts)
     try:
-        store = ProjectStore(DataDir(path), lambda ev: None)
-        p = _find(store, pos[0], path)
+        p = hydrate(make_sample()) if pos[0] == EXAMPLE_ID else _find(_data_path(opts), pos[0])
         data, _, name, _ = export_file(p, kind, zoom=zoom_arg(opts.get('--zoom')))
     except ApiError as e:
         print(e.message, file=sys.stderr)
@@ -215,13 +230,15 @@ def _export(opts: dict, pos: list[str]) -> int:
 def _import(opts: dict, pos: list[str]) -> int:
     if not pos:
         raise Usage('Name at least one project file to import.')
-    data = DataDir(_data_path(opts))
+    data = _open_data(_data_path(opts))
     try:
         data.lock(f'pid={os.getpid()} import')
     except DataDirBusy:
         print(f'The server is running on {data.path}. Stop the server first, or import from the page.',
               file=sys.stderr)
         return 1
+    except OSError as e:
+        raise _cant_use(data.path, e) from None
     ops = Ops(ProjectStore(data, lambda ev: None), UndoStore(), None, None)
     failed = False
     try:
@@ -234,7 +251,7 @@ def _import(opts: dict, pos: list[str]) -> int:
                 except UnicodeDecodeError:
                     raise ApiError(400, 'invalid', NOT_A_FILE) from None
                 r = ops.import_file(None, text)
-                print(f'Imported “{r["result"]["name"]}” as {r["pid"]}.')
+                print(f'Imported “{lone_to_fffd(r["result"]["name"])}” as {r["pid"]}.')
             except ApiError as e:
                 failed = True
                 print(f'{file}: {e.message}', file=sys.stderr)
@@ -266,3 +283,6 @@ def main(argv: list[str] | None = None) -> int:
     except Usage as e:
         print(f'{e}\nRun: {CMD} {command} --help', file=sys.stderr)
         return 2
+    except Failed as e:
+        print(e, file=sys.stderr)
+        return 1

@@ -231,6 +231,20 @@ class Update(NamedTuple):
     project: dict
 
 
+def _shape_ok(project: dict) -> bool:
+    """Whether a parsed project has the shape the program writes, as far as reading it relies on: every story an
+    object keyed by its id, its texts strings, its analysis and comparison objects, and the id lists lists."""
+    for key, s in project['stories'].items():
+        if not (isinstance(s, dict) and s.get('id') == key):
+            return False
+        if any(s.get(k) is not None and not isinstance(s[k], str) for k in ('title', 'author', 'text')):
+            return False
+        if any(s.get(k) is not None and not isinstance(s[k], dict) for k in ('an', 'al')):
+            return False
+    return (all(project.get(k) is None or isinstance(project[k], list) for k in ('ficIds', 'hidden'))
+            and (project.get('originalId') is None or isinstance(project['originalId'], str)))
+
+
 def _parse_file(data: bytes, pid: str) -> tuple[dict, int]:
     """(project, rev) of a stored project file; _BadFile or _NewerFile when it cannot be used."""
     try:
@@ -249,6 +263,8 @@ def _parse_file(data: bytes, pid: str) -> tuple[dict, int]:
         raise _BadFile('it is not a Canon Beat Mapper project file')
     if project.get('id') != pid:
         raise _BadFile(f'the project inside it is not {pid}')
+    if not _shape_ok(project):
+        raise _BadFile('its project data is not in the expected shape')
     rev = obj.get('rev')
     return project, rev if isinstance(rev, int) and not isinstance(rev, bool) else 0
 

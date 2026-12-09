@@ -35,8 +35,11 @@ _WITH_DETAIL = frozenset({'bad_request', 'api_error', 'unreachable', 'refused', 
 
 def retryable(code: str, status: int | None) -> bool:
     """Whether a job that failed with this code is tried again: transient codes, except an api_error whose
-    provider status is a client error other than 408 and 409."""
-    return code in TRANSIENT and not (code == 'api_error' and status and status < 500 and status not in (408, 409))
+    provider status is a client error (4xx) other than 408 and 409. A status below 400 never makes it final: the
+    JavaScript rule is `status < 500`, but there no such error carries a status below 400 (an error event inside a
+    stream that began with HTTP 200 has none)."""
+    return code in TRANSIENT and not (code == 'api_error' and status is not None and 400 <= status < 500
+                                      and status not in (408, 409))
 
 
 def _text(code: str | None, eng: str) -> str | None:

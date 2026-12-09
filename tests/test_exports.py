@@ -151,6 +151,15 @@ def test_text_is_written_as_utf8_with_lone_surrogates_replaced():
     assert b'"name": "Name \\ud83c end"' in body                     # JSON.stringify escapes it instead
 
 
+def test_big_positions_are_written_as_javascript_writes_them():
+    p = make_sample()
+    p['stories']['o1']['an']['events'][0]['pos'] = parse_json('12345678901234567890')
+    for kind in ('csv', 'md', 'json'):
+        body = _export(p, kind)[0].decode('utf-8')
+        assert '12345678901234567000' in body, kind                   # as fix3 writes Math.round(pos) and pos
+        assert '12345678901234567890' not in body and '12345678901234567168' not in body, kind
+
+
 def test_mime_and_suffixes():
     assert tuple(exports.MIME) == KINDS == tuple(exports.SUFFIX)
     p = {'name': '  Caf\u00e9 -- \u00dcn\u00efcode!! '}

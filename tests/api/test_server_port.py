@@ -5,8 +5,11 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import re
 import socket
+import struct
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -442,6 +445,25 @@ def test_a_malformed_request_gets_a_json_400(server):
             data += chunk
     head, _, body = data.partition(b'\r\n\r\n')
     assert head.startswith(b'HTTP/1.1 400 ') and json.loads(body)['error']['code'] == 'invalid'
+
+
+def test_a_kept_alive_connection_reset_by_the_client_prints_no_traceback(server):
+    """A browser can reset an idle kept-alive connection (a tab closed or reloaded); the program says nothing."""
+    seen = len(server.output())
+    for _ in range(2):
+        s = socket.create_connection(('127.0.0.1', server.port), timeout=10)
+        s.sendall(f'GET /api/config HTTP/1.1\r\nHost: 127.0.0.1:{server.port}\r\nx-cbm: 1\r\n\r\n'.encode())
+        data = b''
+        while b'\r\n\r\n' not in data or len(data.partition(b'\r\n\r\n')[2]) < int(
+                re.search(rb'(?i)\r\ncontent-length: *(\d+)', data)[1]):
+            data += s.recv(65536)         # the whole answer: the handler then waits for the next request
+        assert data.startswith(b'HTTP/1.1 200 ')
+        time.sleep(0.1)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))
+        s.close()                    # an RST while the handler waits for the next request line
+    assert server.get('/api/config').status == 200
+    time.sleep(0.5)                  # the handler threads see the resets at once; give them time to print
+    assert 'Traceback' not in server.output()[seen:] and 'ConnectionResetError' not in server.output()[seen:]
 
 
 def test_no_credentials_in_production_form(mocks, make_server):

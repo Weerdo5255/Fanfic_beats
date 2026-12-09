@@ -112,7 +112,7 @@ def test_api_error_fields():
 def test_retryable():
     assert TRANSIENT == {'rate_limited', 'overloaded', 'timeout', 'unreachable', 'api_error'}
     assert not retryable('api_error', 400) and not retryable('api_error', 404) and not retryable('api_error', 499)
-    for status in (408, 409, 500, 503, None):
+    for status in (408, 409, 500, 503, None, 0, 200):
         assert retryable('api_error', status), status
     assert retryable('rate_limited', 429) and retryable('overloaded', 529) and retryable('timeout', None)
     assert retryable('unreachable', None)

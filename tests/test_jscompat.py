@@ -133,6 +133,17 @@ def test_js_round():
     assert math.isnan(js_round(math.nan)) and js_round(math.inf) == math.inf
 
 
+def test_big_integers_are_written_as_the_doubles_they_stand_for():
+    # String(Math.round(x)) in Node; an int of 2**53 or more is written as the double JavaScript would hold
+    cases = {5.327337733681531e18: '5327337733681531000', 2.0 ** 53 + 2: '9007199254740994',
+             -(2.0 ** 53 + 2): '-9007199254740994', 2.0 ** 63: '9223372036854776000',
+             -(2.0 ** 60) + 128: '-1152921504606846800', 9.999999999999999e20: '999999999999999900000',
+             123456789012345680.0: '123456789012345680', 4500000000000000.5: '4500000000000001'}
+    for x, text in cases.items():
+        assert js_num(js_round(x)) == text and js_json([js_round(x)]) == f'[{text}]', x
+    assert js_num(12345678901234567890) == js_json(12345678901234567890) == '12345678901234567000'
+
+
 def test_min_max_clamp_nan():
     assert math.isnan(js_min(1, math.nan)) and math.isnan(js_max(math.nan, 1))
     assert js_min() == math.inf and js_max() == -math.inf
@@ -257,6 +268,14 @@ def test_parse_json():
     for bad in ('NaN', '[Infinity]', '{"a":-Infinity}', '{', '\ufeff{}', "{'a':1}"):
         with pytest.raises(ValueError):
             parse_json(bad)
+
+
+def test_parse_json_reads_integers_as_doubles():
+    v = parse_json('[0, -7, 9007199254740991, 9007199254740993, -9007199254740993, 12345678901234567890, 1'
+                   + '0' * 400 + ', -1' + '1' * 5000 + ']')
+    assert v[:3] == [0, -7, 2 ** 53 - 1] and all(type(x) is int for x in v[:3])
+    assert v[3:] == [2.0 ** 53, -2.0 ** 53, 12345678901234567890.0, math.inf, -math.inf]     # as JSON.parse gives
+    assert js_json(v) == '[0,-7,9007199254740991,9007199254740992,-9007199254740992,12345678901234567000,null,null]'
 
 
 def test_js_key_order():

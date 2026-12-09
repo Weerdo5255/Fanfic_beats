@@ -55,6 +55,7 @@ function send(fn) {
     if (--sendN) return;
     if (statusState === 'saving') restStatus();
     for (const r of idleWaiters.splice(0)) r();
+    if (heldEnds.size) setTimeout(announceHeld, 0);      // after the callers' own toasts
   });
 }
 // resolves once no request of the queue is under way
@@ -91,11 +92,12 @@ function jobFollow(d) {
   if (d.job) jobToast(d.job, false);
   else if (d.jobError && d.jobError.code !== 'gone') toast(d.jobError.message, true);
 }
-// a job this page queued: its end is announced even when another project is open, and now if it came first
+// a job this page queued: its end is announced even when another project is open. An end that came first is announced
+// on a timer, after the toasts the caller shows for the answer that names the job (its queued toast).
 function claimJob(id) {
   myJobs.add(id);
   const d = unclaimedEnds.get(id);
-  if (d) { unclaimedEnds.delete(id); onJobEnded(d); }
+  if (d) { unclaimedEnds.delete(id); heldEnds.delete(id); setTimeout(() => onJobEnded(d), 0); }
 }
 const noteJob = a => { if (a && a.job) claimJob(a.job.id); };
 
@@ -391,7 +393,7 @@ function onEvent(d) {
 function onHello(d) {
   clockOffset = d.now - Date.now();
   SRV.on = true; JQ.seq = -1; streamLost = false; evDelay = 1000;
-  if (!sendN) restStatus();
+  if (sendN) setStatus('saving'); else restStatus();     // send() puts the status back once the last one is answered
   resync();
 }
 // after (re)connecting: the snapshots follow hello; only the open project is fetched
@@ -448,16 +450,28 @@ function onProgress(d) {
   for (const k of ['status', 'step', 'sub', 'prog', 'chars', 'modelUsed', 'usage']) if (k in d) j[k] = d[k];
   scheduleJobsUi(false);
 }
-// a job ended: say so if it belongs to the open project or this page queued it
+// a job ended: say so if it belongs to the open project or this page queued it. The end of a job not known as this
+// page's waits while a request of this page is under way: that request may be the one that queued it, and a job can
+// end before the answer that queued it arrives (that answer's queued toast comes first).
 function onJobEnded(d) {
   const j = d.job; if (!j || !P) return;
-  if (j.pid !== P.id && !myJobs.has(j.id)) {
+  if (!myJobs.has(j.id) && (j.pid !== P.id || sendN)) {
     unclaimedEnds.set(j.id, d);
+    if (j.pid === P.id) heldEnds.add(j.id);
     if (unclaimedEnds.size > 50) unclaimedEnds.delete(unclaimedEnds.keys().next().value);
     return;
   }
   if (d.outcome === 'done') toast(`${j.kind === 'analyse' ? 'Analysed' : 'Compared'} “${trunc(j.stitle, 36)}”${j.note ? `; ${j.note}` : ''}.`);
   else if (d.outcome === 'failed') toast(`Could not ${j.kind === 'analyse' ? 'analyse' : 'compare'} “${trunc(j.stitle, 30)}”: ${j.error}`, true);
+}
+// once no request is under way: announce the held ends that no answer claimed (jobs another tab queued)
+function announceHeld() {
+  if (sendN) return;
+  for (const id of [...heldEnds]) {
+    heldEnds.delete(id);
+    const d = unclaimedEnds.get(id);
+    if (d) { unclaimedEnds.delete(id); onJobEnded(d); }
+  }
 }
 
 /* ================= the browser version's data ================= */
@@ -506,27 +520,39 @@ async function checkMigration() {
   $('#migText').textContent = n === 1 ? '1 project from the browser version is stored in this browser.' : `${n} projects from the browser version are stored in this browser.`;
   $('#migBanner').hidden = false;
 }
+// one tab at a time imports (where the browser has Web Locks); a tab that waited finds the import done
 async function runMigration() {
   $('#migGo').disabled = true; $('#migNo').disabled = true;
-  try {
-    const list = await readOldProjects(false) || [];
-    let ok = 0, offline = false;
-    for (const rec of list) {
-      const body = JSON.stringify({ format: 'canon-beat-mapper', version: 1, exported: new Date().toISOString(), project: rec });
-      const r = await send(() => api('POST', '/api/import?client=' + CLIENT, body, { timeout: 120000 }));
-      if (r.ok) ok++; else if (r.code === 'offline') { offline = true; break; }
-    }
-    if (offline) { offlineToast(); setStatus('offline'); return; }   // the banner stays, to try again
-    lsSet('cbm:migrated', '1'); $('#migBanner').hidden = true;
-    undoAvail = false; updUndo();      // importing drops this page's undo history
-    const n = list.length;
-    toast(ok === n ? (n === 1 ? 'Imported 1 project.' : `Imported ${n} projects.`) : `Imported ${ok} of ${n} projects. The others could not be read.`, ok !== n);
-  } finally { $('#migGo').disabled = false; $('#migNo').disabled = false; }
+  try { await (navigator.locks ? navigator.locks.request('cbm:migration', importOld) : importOld()); }
+  finally { $('#migGo').disabled = false; $('#migNo').disabled = false; }
 }
-function dismissMigration() { lsSet('cbm:migrated', '1'); $('#migBanner').hidden = true; }
+// the ids of the records the program has accepted so far (cbm:imported), so that trying again sends only the others
+function importedIds() {
+  try { const v = JSON.parse(lsGet('cbm:imported') || '[]'); return new Set(Array.isArray(v) ? v : []); } catch (e) { return new Set(); }
+}
+async function importOld() {
+  if (lsGet('cbm:migrated')) { $('#migBanner').hidden = true; return; }     // imported or dismissed in another tab
+  const list = await readOldProjects(false) || [], done = importedIds();
+  let ok = 0, offline = false;
+  for (const rec of list) {
+    if (done.has(rec.id)) { ok++; continue; }
+    const body = JSON.stringify({ format: 'canon-beat-mapper', version: 1, exported: new Date().toISOString(), project: rec });
+    const r = await send(() => api('POST', '/api/import?client=' + CLIENT, body, { timeout: 120000 }));
+    if (r.ok) { ok++; done.add(rec.id); lsSet('cbm:imported', JSON.stringify([...done])); }
+    else if (r.code === 'offline') { offline = true; break; }
+  }
+  if (offline) { offlineToast(); setStatus('offline'); return; }   // the banner stays, to try again
+  endMigration();
+  undoAvail = false; updUndo();      // importing drops this page's undo history
+  const n = list.length;
+  toast(ok === n ? (n === 1 ? 'Imported 1 project.' : `Imported ${n} projects.`) : `Imported ${ok} of ${n} projects. The others could not be read.`, ok !== n);
+}
+// imported or dismissed: not offered again, in this tab or another (main.js hides the others' banners)
+function endMigration() { lsSet('cbm:migrated', '1'); lsDel('cbm:imported'); $('#migBanner').hidden = true; }
 
-// the program is not running (or the page was opened from a file): say how to start it
+// the program is not running (or the page was opened from a file): say how to start it, the page behind it inert
 function showStartMsg(retry) {
+  for (const n of document.body.children) if (n.id !== 'startMsg') n.inert = true;
   $('#startMsg').hidden = false; $('#startRetry').hidden = !retry;
   if (retry) $('#startRetry').focus();
 }

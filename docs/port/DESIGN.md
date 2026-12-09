@@ -53,7 +53,7 @@ Every file, its contents, and its owner (work package, section 12).
 |---|---|---|
 | `pyproject.toml` | name `canon-beat-mapper`, version `2.0.0`, `requires-python >=3.10`, no required dependencies, optional `api = ["anthropic>=2.18,<3"]`, `test = ["pytest>=8"]`, `browser = ["playwright>=1.45"]`; package data `web/**`, `data/*`; console script `canon-beat-mapper = canon_beat_mapper.cli:main`; pytest config (`testpaths = ["tests"]`, `pythonpath = ["."]`, marker `browser`); `tests` is not a package of the distribution | WP1 |
 | `requirements.txt` | `anthropic>=2.18,<3` (the one runtime dependency, optional at runtime) and `pytest>=8` | WP1 |
-| `.gitignore` | `.env`, `data/`, `__pycache__/`, `*.egg-info/`, `.pytest_cache/`, `*.tmp` | WP1 |
+| `.gitignore` | `.env`, `/data/`, `/.venv/`, `/venv/` (the README's environment), `/build/`, `/dist/` (left by `pip install .` and builds), `/node_modules/` (left by the Node version in a checkout upgraded in place), `__pycache__/`, `*.egg-info/`, `.pytest_cache/`, `*.tmp` | WP1 |
 | `README.md` | install, start, settings, engines, data folder, CLI, migration from the browser version, the claude.ai artifact note (D14), tests | WP6 |
 | `.env.example` | settings template (server.md 17.2 plus `CBM_DATA_DIR`); byte-identical to `canon_beat_mapper/data/env.example` | WP3 |
 | `canon_beat_mapper/__init__.py` | `__version__ = "2.0.0"`, `APP = "canon-beat-mapper"` | WP1 |
@@ -177,11 +177,16 @@ def esc(s) -> str                               # & < > " ' -> &amp; &lt; &gt; &
 
 # JSON
 def parse_json(text: str):                      # json.loads; NaN/Infinity literals rejected (JSON.parse does);
-                                                # \ud800-style escapes of lone surrogates kept as lone surrogates
+                                                # \ud800-style escapes of lone surrogates kept as lone surrogates;
+                                                # integer literals read as JSON.parse reads them: a Python int while
+                                                # |n| < 2**53, otherwise the nearest float, ±inf past the double range
+                                                # (so hydrate and the import repairs drop or zero them)
 def js_json(v, indent: int | None = None) -> str
     # JSON.stringify(v, null, indent): own writer (not json.dumps), so that
     # - key order is kept; dict keys are str;
-    # - bool -> 'true'/'false' (checked before int); int -> str(int) when abs(v) < 10**21, else js_num(float(v));
+    # - bool -> 'true'/'false' (checked before int); int -> str(int) when abs(v) < 2**53, else as the double it
+    #   stands for (js_num(float(v)), ±inf -> 'null' past the double range), so Math.round results and stored
+    #   numbers of 2**53 or more print with JavaScript's digits (js_num follows the same int rule);
     #   float: NaN/±inf -> 'null', every other float
     #   -> js_num(v) (integral floats too: 3.0 -> '3', 1e21 -> '1e+21', 1e-5 -> '0.00001', never str(int(v)));
     # - str escapes exactly as JSON.stringify: \" \\ \b \f \n \r \t, other U+0000-U+001F as \u00XX (lowercase hex),
@@ -257,7 +262,10 @@ class LlmError(Exception):                      # provider, pipeline and job err
     def __init__(self, code: str, message: str = '', status: int | None = None)
 TRANSIENT = frozenset({'rate_limited', 'overloaded', 'timeout', 'unreachable', 'api_error'})
 def retryable(code: str, status: int | None) -> bool
-    # code in TRANSIENT and not (code == 'api_error' and status and status < 500 and status not in (408, 409))
+    # code in TRANSIENT and not (code == 'api_error' and status is not None and 400 <= status < 500
+    #                            and status not in (408, 409));
+    # the JS rule is `status && status < 500`: the same for every status the JS sees (map_error never gives a
+    # status below 400; an SSE error event after HTTP 200 has none), and a stray 2xx/3xx can never make it final
 def err_msg(e: LlmError, eng: str) -> str
     # errMsg verbatim (index.html 2298-2329) without the claude.ai-only codes not_granted, not_available,
     # sampling_disabled, session_expired; 'unreachable' for eng 'api' reads 'Could not reach the Claude API.' (D23).
@@ -444,7 +452,12 @@ P18, in `llm_extract` (replaces the throw at fix3 index.html 1444, `No beats cam
 twice and still has no events and the part is real, do not raise; append its 1-based number to `cp['gaps']`
 (`cp['gaps'] = [*cp.get('gaps', []), i + 1]`), store the empty part as today (`cp['parts'][i] = an; ctx.save()`), and
 continue. The existing check after merging (no events at all -> `LlmError('empty')`) stays. `run_analyse` turns the gaps
-into a job note (section 4.9).
+into a job note (section 4.9). The single-request path (the text fits in one request) sets `ctx.cp = None` before it
+reads, so a checkpoint left by an earlier read in parts (for example before `num_ctx` was raised and the job retried)
+does not bring its gaps into the note: the note reports only the gaps of the read that produced the map. The new `cp`
+is not saved there, so a failed single read leaves the job's stored checkpoint as it was. (The patched JS copy the
+`llm/golden.json` cases come from, `p18.diff` of `tests/golden/SOURCE.md`, keeps the old checkpoint here; no golden
+case covers it.)
 
 The `ctx` interface `llm.py` uses is `JobCtx` (2.10): `eng, model, deep, cp, num_ctx(), step(), sub(), prog(),
 chars(), started(), usage(), save(), check_cancel()`.
@@ -511,7 +524,8 @@ class FifoSemaphore:
 def sdk_available() -> bool                      # importlib.util.find_spec('anthropic') is not None, cached
 NO_SDK = 'Install the anthropic package (pip install anthropic)'
 def client_for(a) -> 'anthropic.Anthropic'       # a = cfg['anthropic']; cached per apiKey + '\0' + baseUrl;
-                                                 # max_retries=0, timeout=1800
+                                                 # max_retries=0, timeout=anthropic.Timeout(1800, connect=10)
+                                                 # (TIMEOUT_S, CONNECT_TIMEOUT_S: Node fetch's connect limit)
 def retry1(client) -> 'anthropic.Anthropic'      # client.with_options(max_retries=1), cached per base client (a dict
                                                  # keyed by id(client), dropped with the base client)
 def run(job: dict, cfg, out: Output) -> dict
@@ -578,7 +592,25 @@ Gaps before a closer exists (every stage between the last `check_cancel()` and t
 4. Retry waits: `sink.cancel.wait(...)`.
 
 Everything else in server.md 10.3-10.6 (parameters, effort, stream events to `progress`, stop reasons, error table,
-`NO_KEY`) is unchanged. SDK 2.18 calls take no per-call `max_retries` (the review found `TypeError: ... unexpected
+`NO_KEY`) is unchanged, with four additions that give what the JS SDK and Node give where the Python SDK differs:
+
+1. An `APIStatusError` whose status is below 400 (an SSE `error` event after the HTTP 200 header, e.g.
+   `overloaded_error` mid-stream) becomes `LlmError('api_error', 'The Claude API returned an error: <detail>')` with
+   no status (the JS SDK gives it none), so a job waits and retries it (30 s, 2 min, 5 min). It is not mapped to
+   `overloaded`, whose text says the retries ran out.
+2. A stream that ends before `message_stop` (the body closed cleanly mid-reply): `get_final_message()` is called only
+   after a `message_stop` event; otherwise, after the cancel check, `LlmError('api_error', 'The Claude API call failed:
+   stream ended without producing a Message with role=assistant')` with no status (the JS SDK's error and the JS
+   mapping), so a job retries it and the consolidation re-ask rethrows it as transient instead of using a partial
+   reply.
+3. The prompt and system text are sent through `lone_to_fffd` (valid pairs kept, lone surrogates as U+FFFD, which is
+   also what Ollama decodes from the escaped JSON the Ollama path sends): the SDK writes the body as UTF-8, which
+   cannot hold a lone surrogate. A `UnicodeEncodeError` while the SDK encodes the body (e.g. a lone surrogate in a
+   schema sent to `/api/llm`) becomes `LlmError('bad_request', 'The request could not be sent: <detail>')`, which is
+   not retried; nothing is sent.
+4. The client timeout is `anthropic.Timeout(30 min, connect=10 s)`; an `APITimeoutError` whose cause is the
+   transport's `ConnectTimeout` maps to `unreachable` (`Can't reach the Claude API …`), as Node's fetch reports a
+   connect that gets no answer. A read timeout still maps to `timeout`. SDK 2.18 calls take no per-call `max_retries` (the review found `TypeError: ... unexpected
 keyword argument 'max_retries'` for both `Models.retrieve()` and `Models.list()`): the effort lookup and the model list
 use `retry1(client)` as written above, never a `max_retries=` argument. Python names: `anthropic.APIConnectionError`,
 `APITimeoutError`, `APIStatusError`, `AuthenticationError`, `PermissionDeniedError`, `NotFoundError`,
@@ -596,8 +628,14 @@ Any other `TypeError` is a programming error: it is logged with its traceback an
 `anthropic.AnthropicError` as such is never mapped to `no_key` (it is the base class of every SDK error).
 
 Ollama transport: `http.client.HTTPConnection`/`HTTPSConnection` built from the normalised host, not `urllib`
-(section 13, E2). `sock.settimeout(idle_timeout_s or None)` gives the idle timeout for connect, headers and every read.
-The provider calls `conn.connect()` itself, registers the closer (`sock.shutdown(socket.SHUT_RDWR)`, then
+(section 13, E2). When `OLLAMA_HOST` has no port, the scheme's default port (80/443) is passed explicitly, so an IPv6
+literal such as `http://[::1]` is not read as host:port. Connecting waits at most `min(idle timeout,
+CONNECT_TIMEOUT_S)` (`CONNECT_TIMEOUT_S = 10`, Node fetch's connect limit; 10 s when the idle timeout is off). A
+failed connect (any `OSError`) is `unreachable` (`Can't reach Ollama at <host>. …`), except when the idle timeout was
+the shorter limit and ran out, which is the idle `timeout`. After the connect, `sock.settimeout(idle_timeout_s or
+None)` gives the idle timeout for the headers and every read. Only a socket timeout (`TimeoutError` with `errno`
+None) counts as the idle timeout; a kernel `ETIMEDOUT` does not (it is `unreachable`, or the dropped-connection text
+once output came). The provider calls `conn.connect()` itself, registers the closer (`sock.shutdown(socket.SHUT_RDWR)`, then
 `conn.close()`, which stops Ollama generating) right after the socket exists, re-checks `sink.cancel.is_set()`, and
 only then sends the request. Request body, retries (429/503, 2 s then 5 s, honouring `retry-after` up to 60 s; waits
 through `sink.cancel.wait`), NDJSON reading, `<think>` phase and the result and error rules are server.md 11.2-11.5
@@ -861,6 +899,7 @@ class JobQueue:
                  hub: 'EventHub')
     lock: threading.RLock
     seq: int                                        # +1 under the lock for every jobs/progress payload built (6.2)
+    before_orig: set[str]                           # running fanfic analyses stored before the original (4.9)
     def start(self) -> None                         # load jobs.json, startup recovery, start the wake thread, pump
     def stop(self, timeout: float = 2.0) -> None    # shutdown rules of section 4.12
     def snapshot(self) -> dict                      # {now, seq, paused, conc, jobs: [JobView]}
@@ -933,6 +972,9 @@ class Server(ThreadingHTTPServer):                  # protocol HTTP/1.1, dual-st
     def __init__(self, app: 'App', host: str, port: int)   # binds and listens in __init__ (port errors raise here)
     def server_bind(self)                           # socketserver.TCPServer.server_bind only: no socket.getfqdn()
                                                     # (it can take seconds for '::'); server_name = host, server_port set
+    def handle_error(self, request, client_address) # silent for ConnectionError/TimeoutError (a client that resets a
+                                                    # kept-alive connection between requests: Node prints nothing);
+                                                    # socketserver's traceback report for anything else
 class Handler(BaseHTTPRequestHandler):              # do_GET/HEAD/POST/PUT/PATCH/DELETE/OPTIONS -> handle()
     body_state: str                                 # per request: 'none' (no body), 'unread', 'read' (5.1)
 def norm_path(target: str) -> tuple[str, dict]      # server.md 6.1 step 4 (WHATWG path rules), query dict
@@ -953,8 +995,14 @@ class App:
     def __init__(self, env_path: str, cli: dict, data_dir: str | None, *, shell_env=os.environ)
     settings: Settings; data: DataDir; store: ProjectStore; prefs: Prefs; engines: Engines
     undo: UndoStore; sched: Scheduler; hub: EventHub; queue: JobQueue; ops: Ops; server: Server | None
+    signal: str | None                              # the name of the first SIGINT/SIGTERM
     def start(self) -> None                         # the startup order below
     def stop(self) -> None                          # the shutdown order below; runs on the main thread
+class StartError(Exception)                         # the program cannot start: cli prints it, exit 1
+def cant_use_data(path: str, e: OSError) -> str     # "Can't use the data folder <path>: <strerror>." (9.4)
+def venv_hint() -> str | None                       # the .venv line after the no-SDK line (9.4)
+def install_signal_handlers(app: App) -> None       # SIGINT/SIGTERM handlers (signals, below)
+def wait_for_signal(app: App) -> str                # waits for the first signal; returns its name
 
 # cli.py
 def main(argv: list[str] | None = None) -> int      # section 9.4
@@ -964,14 +1012,22 @@ Threads. Every thread the program starts is created with `daemon=True`: request 
 (`daemon_threads`), job workers, the queue's wake thread, the scheduler, probe threads, the `/api/llm` EOF watchers and
 the thread that runs `serve_forever()`. The main thread runs no requests.
 
-Startup order (`serve`, `App.start`): (1) settings; (2) data-dir lock (3.7; refusal exits 1); (3) stores, prefs,
+Startup order (`serve`, `App.start`): (0) on the main thread, the signal handlers (below); (1) settings; (2) data
+folder and its lock (3.7): `App.start` raises `StartError` (printed by `cli`, exit 1) when another server holds the
+lock, and with `Can't use the data folder <data>: <reason>.` (9.4) when `DataDir(...)` or the lock raises `OSError`
+(a folder that cannot be created or written); (3) stores, prefs,
 undo, scheduler, hub, engines, ops, queue objects (nothing started); (4) `Server(...)`: bind and listen (a port error
 prints the hint of server.md 3.2 and exits 1 before any job has started or been marked running); (5) `queue.start()`
 (recovery, wake thread, first pump); (6) scheduler timers (janitor, probe refresh) and the first probes; (7)
 `serve_forever()` on a daemon thread; (8) the startup lines, `--open`. The main thread then waits on `stop_event`.
 
-Signals: handlers for SIGINT and SIGTERM (SIGTERM where the platform has it) are installed in the main thread. The first
-signal only sets `stop_event`; the main thread wakes and runs `App.stop()`: `server.shutdown()` (legal here: it is
+Signals: handlers for SIGINT and SIGTERM (SIGTERM where the platform has it) are installed in the main thread by
+`app.install_signal_handlers(app)`, which `App.start()` calls first, before startup step 1, so a signal during startup
+is a clean shutdown too. The first signal stores its name in `App.signal` and sets `stop_event`. While the startup
+lines wait for the first probes (`concurrent.futures.wait(probes, 0.1)` in a loop), they stop waiting once
+`stop_event` is set and skip the probe status lines and `--open`; `wait_for_signal(app)` (which installs the handlers
+again, harmlessly) then returns at once with `App.signal`. The main thread wakes and runs `App.stop()`:
+`server.shutdown()` (legal here: it is
 called from a thread other than the one running `serve_forever`) and `server.server_close()`; `queue.stop()` (4.12);
 `hub.close_all()` (every stream gets `dead = True`); `sched.stop()`; wait up to 2 s in total for workers and stream
 threads (`join` with the remaining time); flush stdout/stderr; `os._exit(0)` if any non-finished thread remains, else
@@ -1030,9 +1086,12 @@ The project file format of the export (storage.md 3.1) with `rev` added, written
 - Reading (`ProjectStore.get`): parse; `format` must be `canon-beat-mapper`, `version` must be 1 (a higher version is
   refused: the file is skipped in the list with a log line, and `get` answers 500 `read_failed` `That project was saved
   by a newer version of Canon Beat Mapper.`); `rev` missing or not an int means 0; then `hydrate(project)`.
-  A file that does not parse, or whose id differs from its name, is skipped in the list with one log line per change
-  of its stat key, and `get` answers 500 `read_failed` `Could not read <path>: <reason>.` These files are never deleted
-  or overwritten automatically.
+  A file that does not parse, whose id differs from its name, or whose project is not in the shape the program writes
+  (every `stories` value an object whose `id` is its key, with `title`, `author` and `text` strings and `an`, `al`
+  objects where present; `ficIds` and `hidden` lists and `originalId` a string where present; reason `its project data
+  is not in the expected shape`), is skipped in the list with one log line per change of its stat key, and `get`
+  answers 500 `read_failed` `Could not read <path>: <reason>.` These files are never deleted or overwritten
+  automatically.
 - Files written by the browser version reach the data folder only through import (API, page migration or CLI), which
   normalises them (2.9) and writes the current format.
 
@@ -1276,6 +1335,17 @@ After `phase = 'align'` set `note = gap_note`. Every later note assignment in `r
 with it next`, `analyse the original to compare it`, `it will be compared when the original is done`, `the
 comparison queued for it uses the new beats`) becomes
 `'; '.join(x for x in (gap_note, text) if x)`. The comparison note of 4.8 replaces the note as today.
+
+A fanfic stored before the original (the quick engine, or conc 2+, can store a fanfic's beats while the original's
+job is still analysing; whichever write lands first, the fanfic must be compared exactly once). When `origReady` is
+false, the fanfic job's lock block (above) also adds the job's id to `queue.before_orig`; `JobQueue._finish` removes
+it. The original's `_compare_fics` does not skip a fanfic whose only live job is such a marked analysis: it queues that
+fanfic's comparison and removes the mark. After its lock block and persist, the fanfic job (`origReady` false) calls
+`_orig_came_meanwhile`: it re-reads the project; if the original's analysis has landed and the mark is still set (so the
+original's job has already passed this fanfic by), it removes the mark and takes the comparison through `_compare_step`
+(now, or queued after a live original job). If the original is not analysed yet, nothing changes and the note stays
+`analyse the original to compare it`. The marks change only under the queue lock, so the original's job and the
+fanfic's job never both queue a comparison; the path without a race is unchanged (the original's job queues it).
 
 `run_compare` is queue.md 10.7: quick engine `ctx.step('Matching beats by shared words and ideas…')`,
 `quick_align(O.an, F.an)`; else `llm_align(O, F, ctx)`; then the write of 4.8.
@@ -1978,8 +2048,9 @@ failures other than `offline` and `gone` show fix3's `Could not delete it.`
 `type`. A watchdog aborts the fetch when no line (pings included) arrived for 40 s. On end or error: status `offline`,
 reconnect after 1 s, doubling to 10 s at most (1, 2, 4, 8, 10, 10, ...); the delay resets after a `hello`.
 
-On `hello`: `clockOffset = now - Date.now()`; `SRV.on = true`; `JQ.seq = -1`; status back to `saved`/`sample`; then
-resync: if `P` is a stored project, `GET /api/projects/{pid}?client=` and `applyView(r, {force: true})` (a 410 runs
+On `hello`: `clockOffset = now - Date.now()`; `SRV.on = true`; `JQ.seq = -1`; status back to `saved`/`sample`, or
+`Saving…` while a request of this page is under way (`sendN > 0`; `send()` puts the resting status back once the last
+one is answered, and a request that itself fails offline still sets `offline`); then resync: if `P` is a stored project, `GET /api/projects/{pid}?client=` and `applyView(r, {force: true})` (a 410 runs
 `projectGone`). `config`, `projects` and `jobs` arrive as the next lines. When the stream ends: `SRV.on = false`.
 
 `applyView(r, {force})` (GET answers): with `force` (explicit open, resync after `hello`, the open after
@@ -2020,7 +2091,12 @@ Handlers:
   (done) or error toast ``Could not {analyse|compare} “{trunc(stitle, 30)}”: {error}`` (failed) (queue.md 10.5).
   `myJobs` holds the ids of jobs this page queued (from enqueue, bulk, op and new-project answers). Any other end is
   kept in `unclaimedEnds` (the last 50): a job can end before the answer that queued it arrives (a new project's quick
-  analysis), and `claimJob` announces such an end when the answer names the job.
+  analysis), and `claimJob` announces such an end when the answer names the job. While a request of this page is
+  under way (`sendN > 0`), the end of an open-project job not in `myJobs` is held too (`unclaimedEnds` plus
+  `heldEnds`): that request may be the one that queued it. When the request queue goes idle, `send()` schedules
+  `announceHeld()`, which announces the held ends that no answer claimed (jobs queued by another tab). `claimJob`
+  announces a held end on a timer (`setTimeout(…, 0)`), so the caller's queued toast (`sendJob`'s `jobToast`, or
+  `jobFollow` after an op or a new project) always comes first, also for a job that fails at once.
 
 Hidden tabs: when the page has been hidden (`visibilitychange`) for 2 minutes it closes its stream; when it becomes
 visible it reopens it and resyncs (section 13, E7).
@@ -2086,8 +2162,12 @@ a later load never overrides a choice made in the new version. A failed request 
 `cbm:local:*` (browser-version storage lists) are left alone; `cbm:last` and `cbm:zoom` stay page state (D8).
 
 `#startMsg` text: `Canon Beat Mapper runs as a small program on your computer, and this page needs it. To start it,
-open a terminal in the Canon Beat Mapper folder and run: python -m canon_beat_mapper — then open the address it
-prints (normally http://127.0.0.1:8787/).` The command and address are in `<code>`.
+open a terminal in the Canon Beat Mapper folder, activate its environment if you made one (. .venv/bin/activate,
+Windows .venv\Scripts\activate), and run: python -m canon_beat_mapper — then open the address it prints (normally
+http://127.0.0.1:8787/).` The two activate commands, the command and the address are in `<code>`. (A Python without
+the environment would start the program without the `anthropic` package, as the README says.) `showStartMsg` sets
+`inert` on every other child of `body` before it shows `#startMsg`, so the page behind it cannot be focused or used
+(Tab reaches only `Try again`).
 
 Migration: if `localStorage['cbm:migrated']` is not set and `indexedDB` exists, open database `canon-beat-mapper`
 without a version. If `onupgradeneeded` fires, the database did not exist: abort that transaction (nothing is created)
@@ -2098,6 +2178,14 @@ browser.`). `Import them`: for each record, `POST /api/import?client=` with body
 by the server), one at a time through `send`; then set `cbm:migrated = '1'`, hide the banner and toast `Imported N
 projects.` (or `Imported K of N projects. The others could not be read.`). `Dismiss`: set the flag and hide. Jobs are not
 migrated. The banner is shown again on the next load only if the flag is unset.
+
+Several tabs and an interrupted import (`runMigration`, `importOld`, `endMigration`): `Import them` runs `importOld`
+one tab at a time through `navigator.locks.request('cbm:migration', …)` where Web Locks exist (directly otherwise). If
+`cbm:migrated` is set by then (another tab imported or dismissed), it hides the banner and imports nothing. After each
+accepted record its id is added to `localStorage['cbm:imported']` (a JSON list); a later try skips records whose id is
+there and counts them as imported, so `Import them` again after an offline stop does not duplicate projects. On
+completion `endMigration()` sets `cbm:migrated`, removes `cbm:imported` and hides the banner; `Dismiss` is
+`endMigration()` too. A `storage` event that sets `cbm:migrated` hides the banner in the other open tabs (`main.js`).
 
 ### 8.8 JS functions by name and their fate
 
@@ -2120,7 +2208,7 @@ Fates: **keep** (moved unchanged into the named file), **edit** (kept, changed a
 | `elapsed` 2656 | edit: uses `srvNow()` |
 | `UNFIN` 2333, `jobLive` 2334, `jobById` 2335, `jobCmp` 2336, `pendingJob` 2338, `lastFailed` 2340 | edit: read `JQ.jobs` |
 | `blockedBy` 2361 | edit: `j => j.blockedBy ? jobById(j.blockedBy) : null` |
-| `CLIENT`, `JQ`, `VD`, `undoAvail`, `seenRev`, `exAlias`, `myJobs`, `unclaimedEnds`, `pendingSel`, `clockOffset`, `srvNow` | new |
+| `CLIENT`, `JQ`, `VD`, `undoAvail`, `seenRev`, `exAlias`, `myJobs`, `unclaimedEnds`, `heldEnds`, `pendingSel`, `clockOffset`, `srvNow` | new |
 | `rid` 464, `nowIso` 468, `hashStr` 471, `slug` 472, `sp` 476 | remove (py: `jscompat`, `model`) |
 | `CH` 496, `EV` 497, `DT` 498, `byPos` 499, `AL` 500, `makeSample` 508 | remove (py: `example.py`; the page fetches the example) |
 | `AI` 791, `aiState` 791, `DL` 792, `TAB` 795, `bc` 796, `bcPost` 797, `CHUNK` 803 | remove (dropped; `aiState === 'checking'` in `tabSources` becomes `!SRV.cfg`, W3) |
@@ -2142,7 +2230,7 @@ Fates: **keep** (moved unchanged into the named file), **edit** (kept, changed a
 | `enqueue` 2377 | edit: `sendJob(kind, sid, o)` -> `POST /api/jobs` for `pidFor(pid0)` (`pid0` captured at the action, replacing `p0 = P`, 8.3); toasts from the answer (4.6); the job id goes into `myJobs` |
 | `jobCmd` 2573 | edit: job command and queue requests; `cancelwhere` removed (server does it) |
 | `externalProjectChange` 2635 | edit: becomes the `project` event handler (8.4) |
-| `api`, `send`, `idle`, `pidFor`, `op`, `applyAnswer`, `applyView`, `openEvents`, `onEvent`, `resync`, `checkMigration`, `runMigration`, `showStartMsg` | new |
+| `api`, `send`, `idle`, `pidFor`, `op`, `applyAnswer`, `applyView`, `openEvents`, `onEvent`, `resync`, `announceHeld`, `checkMigration`, `runMigration`, `importOld`, `importedIds`, `endMigration` (Import them's end and Dismiss), `showStartMsg` | new |
 | `store` 806, `kindOf` 807, `setLocal` 808, `storyBody` 810, `serialize` 815, `hydrate` 818, `accountDocs` 824, `sigOf` 836, `saveAccount` 837, `loadAccount` 849, `idbOpen` 866, `idbReqIn` 874, `idbReq` 875, `idbAll` 876, `idbGet` 877, `idbPut` 878, `idbDel` 879, `pbase` 885, `pgen` 886, `dropped` 887, `PKEYS` 888, `SKEYS` 889, `hv` 890, `canon` 891, `mkBase` 893, `setBase` 898, `rebaseUndo` 900, `rebaseLive` 915, `idbSaveLive` 942, `idbUpdate` 962, `readLive` 981, `syncLive` 989, `initStore` 1023, `listProjects` 1046, `loadProject` 1060, `removeProject` 1066, `fetchStory` 1086, `saveTimer` 1091, `saveChain` 1091, `pendingSave` 1091, `queueSave` 1092, `flushSave` 1101, `saveAcct` 1110, `lastSaveErr` 1126, `saveNow` 1128, `saveErr` 1153, `savedList` 1155, `snapshot` 1177, `pushUndo` 1180, `materialize` 1181 | remove (py: `store.py`, `normalize.py`, `ops.py`, `undo.py`; the migration reader is new and minimal) |
 | `otherFics` 1071 | edit: `GET /api/fanfics?exclude=` |
 | `Q` 2331, `qLoaded` 2332, `sortJobs` 2337, `jobStore` 2346, `saveJob` 2347, `dropJobs` 2348, `jobsBcT` 2350, `jobsChanged` 2351, `saveTimers` 2352, `touch` 2354, `setOrder` 2363, `addJob` 2369, `pumpT` 2405, `pump` 2406, `jobCtx` 2420, `runJob` 2433, `getProject` 2460, `pLocks` 2467, `lockProject` 2468, `withProject` 2475, `snap` 2508, `jobAnalyse` 2509, `jobCompare` 2556, `alignJob` 2557, `reloadJobs` 2597, `lateCmds` 2604, `initQueue` 2605 | remove (py: `queue.py`, `jobrun.py`) |
@@ -2327,7 +2415,9 @@ Route 14 (5.2). The page waits for its request queue to be idle first, so its la
 that starts with `-`, means `serve`. Options use `--name value` or `--name=value`; later occurrences win; `-h`/`--help`
 prints the help of that command and exits 0. Unknown option: stderr `Unknown option: <arg>` and
 `Run: python -m canon_beat_mapper <command> --help`, exit 2. Missing value: `<flag> needs a value.` plus the Run line,
-exit 2. Common options: `--env PATH`, `--data DIR` (3.1).
+exit 2. Common options: `--env PATH`, `--data DIR` (3.1). A data folder that cannot be created, read or written
+(including its `.lock`): `Can't use the data folder <data>: <reason>.` (the system's text, e.g. `Read-only file
+system`), exit 1, from every command that opens it.
 
 Main help text:
 
@@ -2355,15 +2445,21 @@ Settings (shell environment > .env > defaults): see .env.example.
 browser (`webbrowser.open`) once listening. Startup: settings, data-dir lock (3.7), stores, queue start, listen, the
 running line and status lines of server.md 3.2 (with `python -m canon_beat_mapper --port <p+1>` in the port-in-use
 hint and `--port 8787` in the permission hint), then `Data folder: <path>` and the line
-`Claude API: not available. Install the anthropic package (pip install anthropic)` when the SDK is missing.
+`Claude API: not available. Install the anthropic package (pip install anthropic)` when the SDK is missing. After it,
+when this Python is not a virtual environment (`sys.prefix == sys.base_prefix`) and the folder that holds the
+`canon_beat_mapper` package has a `.venv` folder (the README's environment, started with the wrong Python), one more
+line: `If you installed it in .venv, start the program with .venv/bin/python -m canon_beat_mapper, or activate .venv
+first.` (`.venv\Scripts\python` on Windows; `app.venv_hint()`).
 
 `list [--env] [--data]`: one line per project, newest first: `<id>  <updated>  <nf> fanfic(s)  <name>` (two spaces
-between columns; `fanfic` when nf is 1); no projects: `No projects in <data>.` Exit 0.
+between columns; `fanfic` when nf is 1); no projects: `No projects in <data>.` Exit 0. A data folder that does not
+exist is not created: it has no projects.
 
 `export PROJECT --format svg|html|md|csv|json [--zoom Z] [-o FILE] [--env] [--data]`: `PROJECT` is a project id,
 `example`, or a project name (exact, then case-insensitive; more than one match: `More than one project is called
 "<name>": <ids>. Use the id.` exit 1; none: `No project "<PROJECT>" in <data>.` exit 1). `--format` required (else
-`--format is required: svg, html, md, csv or json.` exit 2). `--zoom` a number (clamped as the route). The date text is
+`--format is required: svg, html, md, csv or json.` exit 2). `example` never opens the data folder; a data folder
+that does not exist is not created (it has no projects). `--zoom` a number (clamped as the route). The date text is
 `local_date_text()` (`8 December 2026`). `-o FILE` writes there; `-o -` writes to stdout; default: the export's file
 name in the current folder. Not analysed: `Analyse the original first.` exit 1. Success: `Wrote <path>.` on stderr
 (nothing when writing to stdout).
@@ -2412,7 +2508,7 @@ Rows marked "unchanged" are listed because their source or trigger changes.
 | Engines dialog save failed | `Not saved: the local server did not answer.` | `Not saved: Canon Beat Mapper is not answering.` |
 | Engines dialog test failed | `✗ The local server did not answer.` | `✗ Canon Beat Mapper is not answering.` |
 | Engines dialog, Claude API without SDK (new) | | status line shows `Install the anthropic package (pip install anthropic)` |
-| start message (new, D14) | | `Canon Beat Mapper runs as a small program on your computer, and this page needs it. To start it, open a terminal in the Canon Beat Mapper folder and run: python -m canon_beat_mapper — then open the address it prints (normally http://127.0.0.1:8787/).` + button `Try again` |
+| start message (new, D14) | | `Canon Beat Mapper runs as a small program on your computer, and this page needs it. To start it, open a terminal in the Canon Beat Mapper folder, activate its environment if you made one (. .venv/bin/activate, Windows .venv\Scripts\activate), and run: python -m canon_beat_mapper — then open the address it prints (normally http://127.0.0.1:8787/).` + button `Try again` |
 | migration banner (new, D13) | | `N projects from the browser version are stored in this browser.` (`1 project … is stored …` for N = 1) + `Import them` / `Dismiss`; toasts `Imported N projects.` / `Imported K of N projects. The others could not be read.` |
 | `#doNote` (export copy dialog) | `Downloads aren't available in this view` | unchanged (fallback only) |
 | story dialog checks | `Give it a title.`, `Paste or load the text to analyse.` | unchanged: still checked in the page before any request; Python sends the same texts as `title_required`/`text_required` (8.3) |
@@ -2457,8 +2553,9 @@ Strings that change against server.mjs and the JS `errMsg`, and new ones:
 | import of a project without a usable name (new) | | `Untitled project` (and ` (imported)` appended on a re-id, as fix3) |
 | new route errors (new, r2) | | `Unknown operation.`, `Unknown job command.` |
 | P17 sub-status (new) | | `Beat matches came back for only some events; asking again…` |
-| CLI (new, 9.4) | | the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not "<val>".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called "<name>": <ids>. Use the id.`; `No project "<PROJECT>" in <data>.`; `--format is required: svg, html, md, csv or json.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>` |
+| CLI (new, 9.4) | | the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not "<val>".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called "<name>": <ids>. Use the id.`; `No project "<PROJECT>" in <data>.`; `--format is required: svg, html, md, csv or json.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>`; `Can't use the data folder <data>: <reason>.`; `If you installed it in .venv, start the program with <python> -m canon_beat_mapper, or activate .venv first.` |
 | cancel of a stalled Claude stream (log only) | | `Cancelling may wait for the next bytes from the Claude API (the SDK hides the socket).` (2.7; logged once) |
+| Claude request body that cannot be encoded (new, 2.7) | | `The request could not be sent: <detail>` (`bad_request`, not retried) |
 
 ### 10.3 How completeness is checked (D23)
 
@@ -2923,3 +3020,16 @@ note), 5.4 rule 3 (the match note is single-line), 5.5 (undo puts a removed stor
 (the page's `announced` revs; the preference migration runs on the first `jobs` event), 10.1-10.3 (rows for texts that
 had none; the module and sink lists the string check uses), 11.5 (`rename`), 12 WP7 (the globals as built), 13.3
 (P17 is in fix3). `strings/fates.json` was made again from 10.1-10.2.
+
+Review fixes (2026-12-09, after the adversarial review of the port): the fixes are written into the sections they
+change: 2.1 (`parse_json` reads integer literals as doubles; `js_json`/`js_num` write ints of 2**53 or more as the
+double they stand for), 2.3 (`retryable` makes only a 4xx `api_error` final), 2.6 (the single-request read drops a
+leftover checkpoint), 2.7 (Claude: an error event after HTTP 200, a stream without `message_stop`, lone surrogates, the
+10 s connect limit; Ollama: the connect limit, socket-timeout-only idle timeout, the default port of an IPv6 host),
+2.10 and 4.9 (`before_orig`: a fanfic stored before the original is compared exactly once), 2.11 (signal handlers
+first in `App.start`; a data folder that cannot be used is a `StartError`; `Server.handle_error` is silent for a client
+that resets a kept-alive connection), 3.2 (the shape check of project files), 8.4 (held job ends, status after
+`hello` with a request under way), 8.7 (migration one tab at a time and resumable; the start message names the
+environment and makes the page behind it inert), 8.8 (the new page names), 9.4 and 10.2 (the data-folder line, the
+`.venv` hint, `The request could not be sent: …`), 10.1 (start message), 1.2 (`.gitignore`). `strings/fates.json` was
+made again from 10.1-10.2.

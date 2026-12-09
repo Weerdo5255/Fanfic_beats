@@ -1,6 +1,7 @@
 """The command line (design 9.4, 11.2): help texts, list, export, import, start refusals and exit codes."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import socket
@@ -43,6 +44,14 @@ def run(capsys: pytest.CaptureFixture, *args: str) -> tuple[int, str, str]:
 def project_file(p: dict) -> str:
     return json.dumps({'format': 'canon-beat-mapper', 'version': 1, 'exported': '2026-12-09T00:00:00.000Z',
                        'project': p})
+
+
+def serve(tmp_path: Path, *args: str) -> subprocess.CompletedProcess:
+    """`serve` as a subprocess without the caller's engine settings, for starts that must be refused."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('ANTHROPIC_', 'OLLAMA_', 'CBM_'))}
+    env.update(HOME=str(tmp_path), ANTHROPIC_CONFIG_DIR=str(tmp_path))
+    return subprocess.run([sys.executable, '-m', 'canon_beat_mapper', 'serve', '--env', str(tmp_path / '.env'),
+                           *args], cwd=REPO, env=env, capture_output=True, text=True, timeout=60, check=False)
 
 
 @pytest.fixture(scope='module')
@@ -190,14 +199,31 @@ def test_import(capsys, tmp_path):
     assert run(capsys, 'import', '--data', str(data))[0] == 2
 
 
-def test_serve_refuses_a_folder_in_use_and_a_port_in_use(served, tmp_path):
-    env = {k: v for k, v in os.environ.items() if not k.startswith(('ANTHROPIC_', 'OLLAMA_', 'CBM_'))}
-    env.update(HOME=str(tmp_path), ANTHROPIC_CONFIG_DIR=str(tmp_path))
+def test_list_and_import_write_lone_surrogates_in_names_as_fffd(tmp_path):
+    """A name with a lone surrogate (JSON allows one) is printed with U+FFFD in its place. A subprocess, because
+    capsys would accept the surrogate that the real standard output cannot encode."""
+    data = tmp_path / 'data'
+    files = []
+    for pid, name in (('plone1', 'Name \ud83c end'), ('pgood1', 'Good one')):
+        p = make_sample()
+        p.update(id=pid, name=name)
+        files.append(tmp_path / f'{pid}.json')
+        files[-1].write_text(project_file(p), 'utf-8')
+    env = {**os.environ, 'PYTHONIOENCODING': 'utf-8'}
 
-    def serve(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run([sys.executable, '-m', 'canon_beat_mapper', 'serve', '--env', str(tmp_path / '.env'),
-                               *args], cwd=REPO, env=env, capture_output=True, text=True, timeout=60, check=False)
-    r = serve('--port', '0', '--data', str(served.data))
+    def cli_run(*args: str) -> tuple[int, str, str]:
+        r = subprocess.run([sys.executable, '-m', 'canon_beat_mapper', *args, '--env', str(tmp_path / '.env'),
+                            '--data', str(data)], cwd=REPO, env=env, capture_output=True, timeout=60, check=False)
+        return r.returncode, r.stdout.decode('utf-8'), r.stderr.decode('utf-8')
+
+    assert cli_run('import', *map(str, files)) == \
+        (0, 'Imported “Name � end” as plone1.\nImported “Good one” as pgood1.\n', '')
+    code, out, err = cli_run('list')
+    assert (code, err) == (0, '') and 'Name � end' in out and len(out.splitlines()) == 2
+
+
+def test_serve_refuses_a_folder_in_use_and_a_port_in_use(served, tmp_path):
+    r = serve(tmp_path, '--port', '0', '--data', str(served.data))
     assert r.returncode == 1 and r.stdout == ''
     assert r.stderr.startswith(f'Another Canon Beat Mapper server is using {served.data} (pid=')
     assert r.stderr.endswith('). Stop it first, or use --data to pick another folder.\n')
@@ -205,11 +231,63 @@ def test_serve_refuses_a_folder_in_use_and_a_port_in_use(served, tmp_path):
         s.bind(('127.0.0.1', 0))
         s.listen()
         port = s.getsockname()[1]
-        r = serve('--port', str(port), '--data', str(tmp_path / 'data'))
+        r = serve(tmp_path, '--port', str(port), '--data', str(tmp_path / 'data'))
     assert r.returncode == 1
     assert r.stderr == (f'Port {port} is already in use on 127.0.0.1. Stop the other program, or pick another port, '
                         f'e.g.: python -m canon_beat_mapper --port {port + 1} (or set PORT in .env)\n')
     assert Path(tmp_path / 'data' / '.lock').exists()
-    r = serve('--port', '0', '--host', 'no-such-host.invalid', '--data', str(tmp_path / 'data'))
+    r = serve(tmp_path, '--port', '0', '--host', 'no-such-host.invalid', '--data', str(tmp_path / 'data'))
     assert (r.returncode, r.stderr) == (1, ("Can't listen on HOST=no-such-host.invalid: this machine has no such "
                                             'address. Use 127.0.0.1.\n'))
+
+
+def test_a_data_folder_that_cannot_be_made_is_one_line_and_exit_1(capsys, tmp_path):
+    """A file where the data folder should be: serve and import name the folder and the system's reason (no
+    traceback); list and export find no projects there."""
+    file = tmp_path / 'a-file'
+    file.write_text('', 'utf-8')
+    line = f"Can't use the data folder {file}: {os.strerror(errno.ENOTDIR)}.\n"
+    r = serve(tmp_path, '--port', '0', '--data', str(file))
+    assert (r.returncode, r.stdout, r.stderr) == (1, '', line)
+    f = tmp_path / 'p.json'
+    f.write_text(project_file(make_sample()), 'utf-8')
+    assert run(capsys, 'import', str(f), '--data', str(file)) == (1, '', line)
+    assert run(capsys, 'list', '--data', str(file)) == (0, f'No projects in {file}.\n', '')
+    assert run(capsys, 'export', 'Romeo', '--format', 'md', '--data', str(file)) == \
+        (1, '', f'No project "Romeo" in {file}.\n')
+
+
+@pytest.mark.skipif(not os.path.isdir('/proc/self'), reason='needs /proc')
+def test_a_data_folder_that_cannot_be_written_is_one_line_and_exit_1(capsys, tmp_path):
+    """A folder that exists but where projects/ cannot be made (/proc refuses every mkdir), and one that does not
+    exist and cannot be made."""
+    for data in ('/proc/self', '/proc/cbm-data'):
+        line = f"Can't use the data folder {data}: {os.strerror(errno.ENOENT)}.\n"
+        r = serve(tmp_path, '--port', '0', '--data', data)
+        assert (r.returncode, r.stdout, r.stderr) == (1, '', line)
+        assert run(capsys, 'import', str(tmp_path / 'p.json'), '--data', data) == (1, '', line)
+    line = f"Can't use the data folder /proc/self: {os.strerror(errno.ENOENT)}.\n"
+    assert run(capsys, 'list', '--data', '/proc/self') == (1, '', line)
+    assert run(capsys, 'export', 'Romeo', '--format', 'md', '--data', '/proc/self') == (1, '', line)
+
+
+def test_export_of_the_example_leaves_the_data_folder_alone(capsysbinary, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    file = tmp_path / 'a-file'
+    file.write_text('', 'utf-8')
+    for data in ((), ('--data', str(tmp_path / 'new')), ('--data', str(file))):
+        code = cli.main(['export', 'example', '--format', 'md', '-o', '-', *data])
+        out, err = capsysbinary.readouterr()
+        assert (code, err) == (0, b'') and out.startswith(b'# ')
+    assert sorted(os.listdir(tmp_path)) == ['a-file']
+
+
+def test_export_of_a_project_file_of_the_wrong_shape_is_one_line(capsys, tmp_path):
+    data = tmp_path / 'data'
+    (data / 'projects').mkdir(parents=True)
+    path = data / 'projects' / 'pshape2.json'
+    path.write_text(project_file({'id': 'pshape2', 'originalId': 's1', 'ficIds': ['s1'],
+                                  'stories': {'s1': {'role': 'original', 'text': 5, 'an': 'yes'}}}), 'utf-8')
+    code, out, err = run(capsys, 'export', 'pshape2', '--format', 'md', '-o', '-', '--data', str(data))
+    assert (code, out, err.count('\n')) == (1, '', 1) and err.startswith(f'Could not read {path}: ')
+    assert run(capsys, 'list', '--data', str(data)) == (0, f'No projects in {data}.\n', '')
