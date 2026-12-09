@@ -32,11 +32,6 @@ SERVER_MODULES = ['cli.py', 'server.py', 'api.py', 'app.py', 'settings.py', 'eng
 GAP = '.{0,300}?'      # what a placeholder may stand for in a source
 # literals the matching cannot see, with the reason each is in order
 EXCEPTIONS = {
-    ('page', 'Claude reads for story function and motive, on your own Claude account. Long texts are read in parts.'):
-        "design 10.1 row engNoteText('claude') removes the claude.ai texts by description",
-    ('page', '.env.example'): 'design 10.1 row "Engines dialog, server-off branch" removes it by description',
-    ('server', 'The request body is larger than 8 MB.'):
-        'the limit is 64 MB now (design 10.2 lists the new text; the old one has no row yet)',
     ('server', 'Canon Beat Mapper is running at http://<…>:<…>/<…>'):
         'app.py prints it from App.url(); tests/api checks the line',
 }

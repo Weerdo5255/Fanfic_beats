@@ -117,8 +117,9 @@ Use `TableMeasure` from `map_ref.py` with `overpass-metrics.json`:
 1. Treat the string as UTF-16 code units.
 2. For each unit left to right: a valid surrogate pair adds `size * 1.2477` (emoji fallback measured in Chrome/Linux)
    and resets the kerning context; a character in `adv` adds `adv[ch]`, then, if the previous unit was a table
-   character, `kern.get(prev + ch, 0)`; a lone surrogate or other missing character adds `adv['�']`, except
-   East Asian Wide/Fullwidth characters which add `size` (1 em); missing characters reset the kerning context.
+   character, `kern.get(prev + ch, 0)`; a lone surrogate or other missing character adds `probe['\ufffd']` (the
+   Chrome width of U+FFFD stored in the same file: `adv` has no U+FFFD, as Overpass lacks the glyph), except East
+   Asian Wide/Fullwidth characters which add `size` (1 em); missing characters reset the kerning context.
 3. Sum in Python floats in exactly that order (advance first, then the pair adjustment).
 
 Measured accuracy against Chrome: 286 of 288 Latin strings in the fixtures bit-identical, the other two within

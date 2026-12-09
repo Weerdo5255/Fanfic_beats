@@ -10,6 +10,7 @@ import pytest
 
 from canon_beat_mapper import llm, providers
 from canon_beat_mapper.errors import LlmError
+from canon_beat_mapper.example import make_sample
 from canon_beat_mapper.jscompat import js_json, parse_json, u16len
 from canon_beat_mapper.providers import CancelToken, cancelled
 from tests.mocks.fake_llm import fake_reply
@@ -176,6 +177,114 @@ def test_pipeline_matches_javascript(golden, calls):
     _same({'al': llm.llm_align(o, f, ctx), 'log': ctx.log, 'cpKey': ctx.cp['key']}, g['alignWindowed'])
 
     _same(calls, g['calls'])
+
+
+def test_listings_match_javascript(golden):
+    g = golden('llm/listing.json')
+    p = make_sample()
+    ans = {sid: s['an'] for sid, s in p['stories'].items()} | {'edge': g['edgeAn']}
+    for r in g['evListLine']:
+        an = ans[r['story']]
+        assert llm.ev_list_line(an, an['events'][r['i']], r['i'], r['ep'], r['compact']) == r['out'], r
+    for r in g['listing']:
+        assert llm.listing(ans[r['story']], r['ep'], r['cp'], r['compact'], r['from'], r['to']) == r['out'], r
+    for r in g['extractPrompt']:
+        assert llm.extract_prompt(r['title'], r['text'], r['part'], r['deep']) == r['out'], r
+
+
+# ---------------------------------------------------------------- review-fix cases replayed from the golden run
+
+@pytest.fixture
+def replay(monkeypatch):
+    """Runs fn(ctx) answering each request with the next recorded reply of a golden case; returns its record."""
+    queue: list = []
+    seen: list = []
+
+    def fake_provider(provider, job, settings, sink):
+        rec = queue.pop(0)
+        seen.append({'path': '/api/llm', 'len': u16len(job['prompt']),
+                     'schemaKeys': list(job['schema']['properties']) if job['schema'] else None,
+                     'deep': job['deep'], 'model': job['model'] or None, 'provider': provider, 'reply': rec['reply']})
+        sink.queued(1)
+        sink.start(provider, 'mock')
+        sink.progress(u16len(rec['reply']), 'writing')
+        return {'text': rec['reply'], 'usage': {'input': 10, 'output': 5}, 'stopReason': 'end_turn',
+                'model': 'mock-used'}
+
+    monkeypatch.setattr(providers, 'run_provider', fake_provider)
+
+    def run(case: dict, fn, ctx: Ctx | None = None) -> tuple[dict, Ctx]:
+        queue[:] = list(case['calls'])
+        seen.clear()
+        ctx = ctx or Ctx(case['eng'], num_ctx=case['numCtx'])
+        r: dict = {'eng': case['eng'], 'numCtx': case['numCtx']}
+        try:
+            r['result'] = fn(ctx)
+        except LlmError as e:
+            r['error'] = {'code': e.code, 'message': e.message or None}
+        r.update(log=ctx.log, cpKey=ctx.cp['key'] if ctx.cp else None, calls=list(seen))
+        return r, ctx
+
+    return run
+
+
+def _same_keys(got: dict, want: dict) -> None:
+    """The replayed record equals the golden one on every key both have (the golden's other keys are its inputs);
+    both ended the same way, with a result or with an error."""
+    assert ('error' in got, 'result' in got) == ('error' in want, 'result' in want), got.get('error')
+    for k, v in want.items():
+        if k in got:
+            assert js_json(got[k]) == js_json(v), k
+
+
+def test_cjk_matches_javascript(golden, replay):
+    c = golden('llm/golden.json')['cjk']
+    texts = c['texts']
+    for k, t in texts.items():
+        assert llm.chars_per_token(t) == c['charsPerToken'][k], k
+    for row in c['engLimits']:
+        assert llm.eng_limits(row['eng'], texts[row['text']], row['numCtx']) == row['lim'], row
+    st = c['splitText']
+    assert llm.eng_limits('ollama', texts['story'], st['numCtx'])['part'] == st['part']
+    assert [u16len(x) for x in llm.split_text(texts['story'].strip(), st['part'])] == st['lens']
+    r, _ = replay(c['extract'], lambda ctx: llm.llm_extract({'title': c['extract']['title'], 'text': texts['story']},
+                                                            ctx))
+    _same_keys(r, c['extract'])
+    oj = {'title': c['extract']['title'], 'an': c['extract']['result']}
+    full = llm.align_prompt(oj, c['align']['fic'], None)
+    assert u16len(full) == c['align']['fullLen']
+    assert llm.chars_per_token(full) == c['align']['fullCharsPerToken']
+    assert llm.eng_limits('ollama', full, 8192) == c['align']['lim']
+    r, _ = replay(c['align'], lambda ctx: llm.llm_align(oj, c['align']['fic'], ctx))
+    _same_keys(r, c['align'])
+
+
+def test_gaps_match_javascript(golden, replay):
+    g = golden('llm/golden.json')
+    text = _story(110, ['Romeo', 'Juliet', 'Tybalt', 'Mercutio', 'Benvolio'])
+
+    def extract(ctx: Ctx) -> dict:
+        return llm.llm_extract({'title': 'Long', 'text': text}, ctx)
+
+    r, ctx = replay(g['gap'], extract)
+    r['gaps'] = ctx.cp.get('gaps')
+    r['partEvents'] = [len(a['events']) for a in ctx.cp['parts']]
+    _same_keys(r, g['gap'])
+    again, ctx = replay({**g['gap'], 'calls': []}, extract, ctx)          # resume: nothing is asked again
+    assert again['calls'] == [] and ctx.cp['gaps'] == g['gap']['resume']['gaps']
+    assert js_json(again['result']) == js_json(r['result'])
+    r, ctx = replay(g['gapAll'], extract)
+    r['gaps'] = ctx.cp.get('gaps')
+    _same_keys(r, g['gapAll'])
+
+
+@pytest.mark.parametrize('case', ['alignPartialThenFull', 'alignPartialKept', 'alignSingleNoneThenOne',
+                                  'alignSingleEmpty', 'alignWindowEmpty'])
+def test_align_reasks_match_javascript(golden, replay, case):
+    g = golden('llm/golden.json')
+    o, f = g['alignInputs']['o'], g['alignInputs']['f']
+    r, _ = replay(g[case], lambda ctx: llm.llm_align(o, f, ctx))
+    _same_keys(r, g[case])
 
 
 def test_checkpoint_skips_finished_parts(calls):

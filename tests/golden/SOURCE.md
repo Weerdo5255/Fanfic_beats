@@ -89,7 +89,7 @@ fix2 `40d84d2` (sha256 as recorded then).
 | `jscompat/stringify.json` | Node v22.23.5 itself | `jscompat-harness`: `python3 check_cases.py /home/user/cbm_py`, then `node stringify.mjs > <out>/stringify.json` | new | `bda3819e6dab20dd38b06b2dd28dd0e34c9ef69ca4228f28fdffb36fe0f6bb0e` |
 | `constants/shared.json` | fix3 | `constants-harness`: `node shared.mjs > <out>/shared.json` | new | `539707787a83fd1e760446b7d34fd45a53ac5293a244780954d349df426c3dcf` |
 | `strings/fix3-literals.json` | fix3 index.html, server.mjs | `strings-harness`: `node extract.mjs > <out>/fix3-literals.json` | new | `d38cd7d813c07cdf618923c170ae757e629195395142ca5a88fe47cd1938d983` |
-| `strings/fates.json` | `docs/port/DESIGN.md` 10.1-10.2 and `fix3-literals.json` | `python3 fates.py /home/user/cbm_py/docs/port/DESIGN.md <out>/fix3-literals.json > <out>/fates.json` | new | `0646f9e050962bf4c1f06f29752f107899905ab8480da431461052620bb79cd5` |
+| `strings/fates.json` | `docs/port/DESIGN.md` 10.1-10.2 and `fix3-literals.json` | `python3 fates.py /home/user/cbm_py/docs/port/DESIGN.md <out>/fix3-literals.json > <out>/fates.json` | new | `28a24f333825434a8e0716ce054d34ed9269b34549277593371e7fabe72379ef` |
 
 Notes on the table:
 
@@ -146,7 +146,9 @@ Notes on the table:
   `### 10.3`), plus one row marked `2.3` for errMsg's claude.ai-only texts that design 2.3 removes. `old` holds the
   Old column's code spans, `fate` is `removed`, `unchanged`, `new` or `changed`, and `literals` lists
   `{pool, text}` entries of `fix3-literals.json` the row names (rules at the top of `fates.py`). When DESIGN.md 10.1
-  or 10.2 changes, rerun `fates.py`.
+  or 10.2 changes, rerun `fates.py`. Rerun by the integrator on 2026-12-09 after the 10.1/10.2 edits (rows for the
+  413 text, the errMsg claude.ai codes, `no_sdk` and the startup line); the `2.3` row now repeats the 10.2 errMsg
+  row and can be dropped from `fates.py`'s `EXTRA`.
 
 ## Open dependencies (design 13.3), state on 2026-12-09
 

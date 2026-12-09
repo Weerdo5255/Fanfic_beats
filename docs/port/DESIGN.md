@@ -473,10 +473,15 @@ class Sink(Protocol):                           # replaces the NDJSON stream obj
     def start(self, provider: str, model: str) -> None
     def progress(self, chars: int, phase: str) -> None      # phase 'thinking' | 'writing'
     def retry(self, attempt: int, wait_ms: int, message: str) -> None
+def validate_job(body: dict) -> dict
+    # validateJob: ApiError 400 `invalid` with the JS messages, before any stream (route 7 calls it first)
 def run_provider(provider: str, job: dict, settings, sink: Sink) -> dict
-    # job = {provider: 'anthropic'|'ollama', model, prompt, system, schema, deep}; validates like validateJob;
+    # job = {provider: 'anthropic'|'ollama', model, prompt, system, schema, deep}, already checked by validate_job
+    # (call_model validates itself and turns a refusal into LlmError('bad_request', message, 400));
     # Ollama without job.model and OLLAMA_MODEL -> LlmError('model_not_found', 'Choose an Ollama model in Engine settings.');
-    # acquires the provider semaphore (reporting sink.queued), re-reads settings, runs the provider;
+    # acquires the provider semaphore (reporting sink.queued), re-reads settings, runs the provider with an
+    # Output wrapping the sink (openStream's char count, 0.5 s progress throttle, retry notices only before output);
+    # no anthropic package: LlmError('no_sdk', NO_SDK);
     # returns {text, usage: {input, output}, stopReason, model, warning?}
 def call_model(prompt: str, ctx, schema: dict | None) -> str
     # llm.md 8.2 (serverLLM 1298-1336): provider = 'anthropic' if ctx.eng == 'api' else 'ollama';
@@ -505,10 +510,11 @@ class FifoSemaphore:
 # providers/anthropic.py
 def sdk_available() -> bool                      # importlib.util.find_spec('anthropic') is not None, cached
 NO_SDK = 'Install the anthropic package (pip install anthropic)'
-def client_for(cfg) -> 'anthropic.Anthropic'     # cached per apiKey + '\0' + baseUrl; max_retries=0, timeout=1800
+def client_for(a) -> 'anthropic.Anthropic'       # a = cfg['anthropic']; cached per apiKey + '\0' + baseUrl;
+                                                 # max_retries=0, timeout=1800
 def retry1(client) -> 'anthropic.Anthropic'      # client.with_options(max_retries=1), cached per base client (a dict
                                                  # keyed by id(client), dropped with the base client)
-def run(job: dict, cfg, sink: Sink) -> dict
+def run(job: dict, cfg, out: Output) -> dict
 def probe(cfg) -> dict                           # server.md 12.1: client_for(cfg).models.list(limit=1, timeout=10)
                                                  # (the cached client already has max_retries=0)
 def list_models(cfg) -> list[dict]               # server.md 12.3: retry1(client).models.list(limit=100, timeout=15),
@@ -517,11 +523,11 @@ def bump_effort(e: str) -> str; def fit_effort(e: str, caps) -> str
 def effort_caps_for(client, model, cancel) -> dict | None
                                                  # retry1(client).models.retrieve(model, timeout=10); caches
                                                  # capabilities.effort or None (server.md 10.3)
-def map_error(e: BaseException, cfg, model: str | None) -> LlmError   # server.md 10.6 table
+def map_error(e: BaseException, a, model: str | None = None) -> LlmError   # a = cfg['anthropic']; server.md 10.6
 
 # providers/ollama.py
 def normalize_host(raw: str) -> str              # server.md 11.1 table
-def run(job: dict, cfg, sink: Sink) -> dict
+def run(job: dict, cfg, out: Output) -> dict
 def probe(cfg) -> dict; def list_models(cfg) -> list[dict]
 ```
 
@@ -810,7 +816,8 @@ def apply_undo(p: dict, step: 'Step') -> str       # mutates p; returns 'all' | 
 class Ops:
     def __init__(self, store: ProjectStore, undo: UndoStore, queue: 'JobQueue', engines: Engines)
     def client_lock(self, client: str) -> ContextManager
-        # one threading.Lock per client id (created on demand, dropped in forget_client). Held for the whole of every
+        # one threading.Lock per client id (created on demand, dropped when no request holds or waits for it). Held
+        # for the whole of every
         # op, create, import, enqueue and bulk request of that client that names 'example', so two requests of one
         # client can never both materialize (D2 guard b). It is the outermost lock (3.7).
     def resolve(self, pid: str, client: str) -> str | None
@@ -827,9 +834,9 @@ class Ops:
         # materialize(client) and return (new pid, its view).
     def run(self, pid: str, name: str, client: str, args: dict) -> dict   # the op answer of section 5.4
     def create_project(self, client: str, args: dict) -> dict
-    def import_file(self, client: str, text: str, *, keep_lock_free=True) -> dict
+    def import_file(self, client: str | None, text: str) -> dict          # client None: the command line (no undo drop)
     def delete_project(self, pid: str, client: str) -> dict
-    def forget_client(self, client: str) -> None    # drop the example map entry and the client lock (with undo expiry)
+    def forget_client(self, client: str) -> None    # drop the example map entry (with undo expiry, and on open=1)
 ```
 
 `JobQueue` never imports `example.py` and never calls `store.create`: materialization for jobs happens in `api.py`
@@ -1015,9 +1022,10 @@ The project file format of the export (storage.md 3.1) with `rev` added, written
 }
 ```
 
-- `exported` is the time of this write; `rev` starts at 1 and increases by 1 on every write. `project` is exactly
-  `serialize(p)` (key order of storage.md 2.1-2.2, stories in `js_key_order`), so a stored file can be opened by
-  Open file and by `import`.
+- `exported` is the time of this write; `rev` starts at 1 and increases by 1 on every write. `project` is the
+  canonical form `serialize(hydrate(serialize(p)))` (key order of storage.md 2.1-2.2, stories in `js_key_order`; it
+  equals `serialize(p)` for every project that is already canonical, and drops dangling `ficIds`), so a stored file can
+  be opened by Open file and by `import` and equals what `get()` gives.
 - The file name stem must equal `project.id` and match `SAFE_ID`. Python never writes the example (`example`).
 - Reading (`ProjectStore.get`): parse; `format` must be `canon-beat-mapper`, `version` must be 1 (a higher version is
   refused: the file is skipped in the list with a log line, and `get` answers 500 `read_failed` `That project was saved
@@ -1103,7 +1111,8 @@ file.`; otherwise `str(e)`.
 | token lock | leaf, one per `CancelToken` | the event and its closers | `CancelToken` methods |
 
 Order (outer to inner): client lock, then project lock, then leaf locks; or queue lock, then leaf locks; the jobs-file
-lock is taken with no other lock held. Rules:
+lock is taken with no other lock held, except the client lock (4.6 holds it until an enqueue on the example has
+written `jobs.json`). Rules:
 
 1. Never take a project lock while holding the queue lock, and never the queue lock while holding a project lock. Ops
    release the project lock before they call the queue (cancel, enqueue); jobs call `store.update` without the queue
@@ -1172,9 +1181,11 @@ queue.md 5 unchanged: sort key `(ord, id)`; new `ord = now_ms() * 1000 + (seq % 
 
 ### 4.4 Dependencies
 
-`blocked_by(j)` = the first job `k` in sorted order with `k is not j`, `k` live, (`k.status == 'running'` or
-`(k.ord, k.id) < (j.ord, j.id)`), `k.pid == j.pid`, and (`k.sid == j.sid` or (`j.kind == 'compare'` and
-`k.sid == j.oid`)). `pending(pid, sid)` = the first live job with that pid and sid (queue.md 6).
+fix3 3e0c07b (P13). `blocked_by(j)` = the first job `k` in sorted order with `k is not j`, `k` live, `k.pid == j.pid`,
+on the same text (`k.sid == j.sid`, or `j.kind == 'compare'` and `k.sid == j.oid`), and one of: `k.status ==
+'running'`; `j.kind == 'compare'` and `k.kind == 'analyse'`; `(k.ord, k.id) < (j.ord, j.id)` unless `j.kind ==
+'analyse'` and `k.kind == 'compare'` (an analysis does not wait for a comparison of its text that has not started).
+`pending(pid, sid)` = the running job of that pid and sid, else the first live one (fix3).
 
 ### 4.5 Dedup
 
@@ -1262,7 +1273,8 @@ lock in one block (no lock release between the scan and the inserts): `phase = '
 P18 note: right after the analysis is computed (before it is stored), `gaps = (ctx.cp or {}).get('gaps') or []`,
 `gap_note = f"no beats came back for part {', '.join(map(str, gaps))} of the text; check the map" if gaps else ''`.
 After `phase = 'align'` set `note = gap_note`. Every later note assignment in `run_analyse` (`comparing N fanfic(s)
-with it next`, `analyse the original to compare it`, `it will be compared when the original is done`) becomes
+with it next`, `analyse the original to compare it`, `it will be compared when the original is done`, `the
+comparison queued for it uses the new beats`) becomes
 `'; '.join(x for x in (gap_note, text) if x)`. The comparison note of 4.8 replaces the note as today.
 
 `run_compare` is queue.md 10.7: quick engine `ctx.step('Matching beats by shared words and ideas…')`,
@@ -1526,9 +1538,10 @@ Common rules for every op (D1, dialogs.md 5):
    argument says `"<name>" must be <type>.`).
 2. Resolve the project (5.4.1). The op runs under the project lock on the current stored project, through
    `store.update` (2.9) or, after a materialization, on the fresh example in memory followed by `store.create`.
-3. Text normalisation: single-line fields (`name`, `title`, `author`, beat `title`, match `rel`) lose every CR and LF
-   (browsers strip them from `<input>` values) and are `js_trim`med; multi-line fields (`text`, beat `summary`, match
-   `note`) turn CRLF and lone CR into LF (`text` is not trimmed; `summary` and `note` are trimmed).
+3. Text normalisation: single-line fields (`name`, `title`, `author`, beat `title`, match `rel`, match `note`: fix3's
+   `#dbNote` is an `<input>`) lose every CR and LF (browsers strip them from `<input>` values) and are `js_trim`med;
+   multi-line fields (`text`, beat `summary`) turn CRLF and lone CR into LF (`text` is not trimmed; `summary` is
+   trimmed).
 4. If the op changed nothing, nothing is written: the answer has the current `rev`, no `project`, and no undo step.
 5. Otherwise `updated = now_iso()`, `rev + 1`, atomic write, `project` event with `changed` and `by: client`, a
    `projects` event (coalesced), and an undo step for (client, pid) unless the op is `toggle_lane` or `undo` (5.5).
@@ -1638,7 +1651,8 @@ pid.
 1. Field entries: if `p[key] == after` (deep equality), set `p[key] = deepcopy(before)` and count it applied; else
    count it skipped.
 2. Story entries: `cur = p['stories'].get(sid)`; if `cur == after` (both may be `None`), restore `before` (delete the
-   story when `before` is `None`; insert it when `cur` is `None`) and count it applied; else skipped.
+   story when `before` is `None`; insert it when `cur` is `None`, at its old position in the story order, or last when
+   the project now has fewer stories, as fix3's whole-project snapshot did) and count it applied; else skipped.
 3. Story-field entries: when the story exists and `story[key] == after`, set `story[key] = deepcopy(before)`
    (applied); else skipped.
 4. `ficIds` (follows story existence after steps 2-3): remove ids in `added` whose story no longer exists; re-insert
@@ -1967,7 +1981,10 @@ resync: if `P` is a stored project, `GET /api/projects/{pid}?client=` and `apply
 `projectGone`). `config`, `projects` and `jobs` arrive as the next lines. When the stream ends: `SRV.on = false`.
 
 `applyView(r, {force})` (GET answers): with `force` (explicit open, resync after `hello`, the open after
-`projectGone`), install `r.project` whatever its `rev`, set `seenRev = r.rev`, `undoAvail = r.undo.available`. Without
+`projectGone`), install `r.project` whatever its `rev`, set `seenRev = r.rev` (as built: `installView` sets
+`seenRev = max(r.rev, announced[pid])` when the pid changes, where `announced` keeps the newest rev of every pid named
+by a `project` event (a deletion forgets the pid), and calls `fetchOpen()` if that is newer, so the events of a new
+project that arrive before its answer are not lost), `undoAvail = r.undo.available`. Without
 `force`, install only if `r.pid === pidFor(P.id)` and `r.rev > P.rev` (then also take `undoAvail`); otherwise drop it.
 A dropped older view never overwrites a newer one (for example an op answer that arrived first).
 
@@ -1984,7 +2001,8 @@ Handlers:
   non-empty list (fix3's mapping, `probeServer` 1219); `updEngineUi()`; re-render the Sources tab (keeping focus) and
   the engines dialog status when open (`updEngStatus`).
 - `projects`: `projList = data.list`; `renderProjSel()`.
-- `project`: if `data.pid !== pidFor(P.id)` ignore (the list arrives separately). If `data.deleted`: unless `data.by ===
+- `project`: record `announced[data.pid] = data.rev` (or forget the pid when `data.deleted`); then if `data.pid !==
+  pidFor(P.id)` ignore (the list arrives separately). If `data.deleted`: unless `data.by ===
   CLIENT`, run `projectGone()` (toast `This project was deleted in another tab.`, close project dialogs, open the
   first remaining project or the example). Else: `seenRev = max(seenRev, data.rev)`; record the event's effects in
   `pendingSel`: `clear = true` when `data.jobKind === 'analyse'` (fix3 `jobAnalyse` 2529: any analysis stored into the
@@ -2054,7 +2072,8 @@ event: if `P.sample` and the list is not empty, open `cbm:last` when listed, els
 5). (7) After the first `hello`, run the preference migration, then the migration check.
 
 Preference migration (one time, D8): fix3 kept the engine choices and queue settings in localStorage (`cbm:engine`,
-`cbm:model:api`, `cbm:model:ollama`, `cbm:qpaused`, `cbm:qconc`). After the first `hello`, for each of these keys that
+`cbm:model:api`, `cbm:model:ollama`, `cbm:qpaused`, `cbm:qconc`). After the first `hello` (as built: on the first
+`jobs` event of the first stream, so `SRV.cfg.prefs`, `JQ.paused` and `JQ.conc` are the program's values), for each of these keys that
 is present: if Python's value is still the default (`SRV.cfg.prefs.engine === ''`, `SRV.cfg.prefs.models[e] === ''`;
 for the queue, `JQ.paused === false` and `JQ.conc === 1`), send it: one `POST /api/prefs {client, engine?, models?}`
 with only the values to migrate (outside `send`; a stored `claude` engine is not sent), and `POST /api/queue {client,
@@ -2382,10 +2401,10 @@ Rows marked "unchanged" are listed because their source or trigger changes.
 | `howHtml` (W1) | `(Claude, the Claude API or a local Ollama model)` | `(the Claude API or a local Ollama model)` |
 | Sources engine note (W2) | `Only quick offline analysis is available here. To read stories with a model, run the local server for the Claude API or Ollama, or open this page on claude.ai.` | `Only quick offline analysis is available right now. To read stories with a model, add a Claude API key or start Ollama.` (button kept) |
 | `engNoteText('api')` | `The Claude API reads for story function and motive. The local server sends the text with the key from your .env file. Long texts are read in parts.` | `The Claude API reads for story function and motive. Canon Beat Mapper sends the text with the key from your .env file. Long texts are read in parts.` |
-| `engNoteText('claude')`, engine option `Claude on claude.ai` | (claude.ai texts) | removed from the pickers (D14); the `Claude` label stays for stories it analysed |
+| `engNoteText('claude')`, engine option `Claude on claude.ai` | `Claude reads for story function and motive, on your own Claude account. Long texts are read in parts.` | removed from the pickers (D14); the `Claude` label stays for stories it analysed |
 | `engState` why | `only on claude.ai`, `needs the local server` | removed; new `needs the anthropic package` |
 | Engines dialog, claude.ai fieldset | `Claude on claude.ai`, `Available: analyses run on your own Claude account.`, `Checking…`, `Only when this page is open as an artifact on claude.ai.` | removed |
-| Engines dialog, server-off branch | `These run through a small local server…`, `In the project folder run npm install, then npm start.`, `Open http://localhost:8787.`, `Set your Claude API key…`, the `ant auth login` note, `Check again` | removed (the page cannot run without the program) |
+| Engines dialog, server-off branch | `These run through a small local server…`, `In the project folder run npm install, then npm start.`, `Open http://localhost:8787.`, `Set your Claude API key…`, the `ant auth login` note, the `.env.example` hint, `Check again` | removed (the page cannot run without the program) |
 | Engines dialog save failed | `Not saved: the local server did not answer.` | `Not saved: Canon Beat Mapper is not answering.` |
 | Engines dialog test failed | `✗ The local server did not answer.` | `✗ Canon Beat Mapper is not answering.` |
 | Engines dialog, Claude API without SDK (new) | | status line shows `Install the anthropic package (pip install anthropic)` |
@@ -2424,7 +2443,11 @@ Strings that change against server.mjs and the JS `errMsg`, and new ones:
 | Claude probe without SDK (new) | | `Install the anthropic package (pip install anthropic)` |
 | data dir busy (new) | | `Another Canon Beat Mapper server is using <data> (<lock info>). Stop it first, or use --data to pick another folder.` |
 | import while running (new, D18) | | `The server is running on <data>. Stop the server first, or import from the page.` |
-| new route errors (new) | | `That project was deleted.`, `That text is no longer in this project.`, `Could not load that fanfic.`, `The example cannot be deleted.`, `The original cannot be compared with itself.`, `The project name can be at most 90 characters.`, `Unknown export kind.`, `Unknown job kind.`, `No such job.`, `Missing client id.`, `Invalid beat.`, `That project was saved by a newer version of Canon Beat Mapper.`, `Could not read <path>: <reason>.`, `This job was stored in an unknown state.`, `The request body is larger than 64 MB.` |
+| new route errors (new) | | `That project was deleted.`, `That text is no longer in this project.`, `Could not load that fanfic.`, `The example cannot be deleted.`, `The original cannot be compared with itself.`, `The project name can be at most 90 characters.`, `Unknown export kind.`, `Unknown job kind.`, `No such job.`, `Missing client id.`, `Invalid beat.`, `That project was saved by a newer version of Canon Beat Mapper.`, `Could not read <path>: <reason>.`, `This job was stored in an unknown state.` |
+| body too large (413) | `The request body is larger than 8 MB.` | built from the route's limit (5.1): `The request body is larger than 8 MB.` or `The request body is larger than 64 MB.` |
+| `errMsg` codes `not_granted`, `not_available`, `sampling_disabled`, `session_expired` | `Claude was not allowed for this page. Reload and allow it, or choose another engine.`, `Claude is not available in this view.`, `Claude is not available on this account.`, `Sign in to Claude again, then retry.` | removed: `err_msg` has no claude.ai-only codes (2.3, D14) |
+| `err_msg('no_sdk')` (new) | | `Install the anthropic package (pip install anthropic)` (the job's error text when a Claude API job runs without the package) |
+| startup line | `Canon Beat Mapper is running at http://${…}:${port}/${…}` | unchanged (printed from `App.url()`) |
 | P18 job note (new) | | `no beats came back for part <list> of the text; check the map` |
 | README, `.env.example` | npm commands, `node server.mjs` | Python commands (`python -m canon_beat_mapper`, `pip install anthropic`); `.env.example` gains `CBM_DATA_DIR` |
 | import of a project without a usable name (new) | | `Untitled project` (and ` (imported)` appended on a re-id, as fix3) |
@@ -2443,12 +2466,17 @@ that is an argument of `toast(`, `confirmBox(`, `setStatus(` or `say(`, the valu
 text nodes and `title`/`placeholder`/`aria-label` attributes of the static markup (lines 1-456). Template
 placeholders `${…}` become `<…>`. `tests/test_strings.py` (WP7) then checks each entry: it must occur verbatim
 (placeholders as wildcards) in `canon_beat_mapper/web/**` or in a Python module that produces page text
-(`errors.py`, `jobrun.py`, `llm.py`, `providers/__init__.py`), or it must appear in the "Old" column of 10.1 or 10.2 as
+(`errors.py`, `jobrun.py`, `llm.py`, `providers/__init__.py`, `queue.py`, `ops.py`, `api.py`, `normalize.py`,
+`store.py`, `engines.py`), or it must appear in the "Old" column of 10.1 or 10.2 as
 changed or removed (the test reads this table from a copy saved as `tests/golden/strings/fates.json`, which WP1b makes
 from this section and every later edit of this section updates). Any other literal fails the test with its text, so a
 string that disappears without a row here is caught. The same script lists the `server.mjs` literals passed to
-`console.log`/`console.error`, `fail(`, `sendError(` and the help text, checked the same way against `cli.py`,
-`server.py`, `api.py`, `settings.py`, `engines.py`, `providers/*.py` and 10.2.
+`console.log`/`console.error`/`console.warn`, `sendError(`, `bad(`, `die(`, `new LlmError(`/`ApiError(`/`HttpError(`
+(server.mjs has no `fail(`) and the help text, checked the same way against `cli.py`, `server.py`, `api.py`,
+`app.py`, `settings.py`, `engines.py`, `events.py`, `errors.py`, `llm.py`, `providers/*.py` and 10.2. The page list
+also covers all three `confirmBox` arguments, `setAttribute('title' | 'placeholder', …)`, `ctx.sub(…)` and the
+`engNoteText` table (WP1b). A text a script cannot see (built from a value at run time) is listed in
+`test_strings.py`'s `EXCEPTIONS` with its reason.
 
 ---------------------------------------------------------------------------------------------------------------------
 
@@ -2611,7 +2639,7 @@ quick analysis and see its lane; edit a beat; undo; open a second tab and see th
 the start message on a closed port; the P20-P22 cases of 8.9 (P19 is in `test_views.py`); the dialog pid checks of 8.3 (a background job
 finishing while the story dialog is open does not refuse the save; deleting the project in a second tab does, with
 today's toast). Out-of-order answers (8.4 rules): Playwright's `page.route` holds the event-triggered
-`GET /api/projects/{pid}` for 1 s while the tab's own `set_title` op answers at once; after both arrive the title shown
+`GET /api/projects/{pid}` for 1 s while the tab's own `rename` op answers at once; after both arrive the title shown
 is the new one, `P.rev` equals the op answer's `rev`, and the undo button is enabled; the same with the op answer held
 instead of the GET. `test_views.py`: inject the golden-tabs scenarios into the page and compare the tab HTML; the P19 case of 8.9.
 
@@ -2724,10 +2752,14 @@ WP1 owns its files in both stages; the stages only order the work.
   `tests/browser/test_smoke.py`, `tests/test_shared_constants.py`, `tests/test_strings.py`.
 - Inputs: 8 (all), 10 (page strings for its files), 5, 6, 7; fix3 index.html lines 1-456, 458-503, 789-800, 1002-1210,
   2331-2340, 2573-2652, 3236-3414; exports.md 3-4; core.md 7-8.
-- Interfaces provided to WP8 (globals): state of 8.2; `api`, `send`, `idle`, `op(name, args, {busy})`,
-  `sendJob(kind, sid, {eng, model, deep, remember, quiet})`, `jobCmd(cmd, id)`, `setQueue({paused, conc})`,
-  `applyAnswer`, `openProject`, `deleteProject`, `importProject`, `exportFile(kind) -> Promise<{blob, name}>`,
-  `setStatus`. Uses from WP8: `render`, `renderProjSel`, `scheduleJobsUi`, `toast`, `confirmBox`, `updEngineUi`,
+- Interfaces provided to WP8 (globals): state of 8.2; `api`, `send`, `idle`, `op(name, args, {busy, pid})`,
+  `sendJob(kind, sid, {eng, model, deep, remember, quiet, pid})`, `jobCmd(cmd, id)`, `setQueue({paused, conc})`,
+  `applyAnswer`, `openProject`, `deleteProject`, `importProject`, `exportFile(kind) -> Promise<{blob, name, w, h}>`
+  (`w`/`h` from `X-CBM-Width`/`X-CBM-Height`; `'png'` fetches the svg kind under the PNG's name; rejects with the
+  `api()` error object), `setStatus`; as built also `createProject(args, {busy})`, `sendBulk(which, {pid})`,
+  `jobFollow`, `jobToast`, `setCfg`, `restStatus`, `probeServer`, `pidFor`, `lsDel`, `TAB_NAMES`. `op`, `sendJob`,
+  `sendBulk` and `createProject` apply the answer and show the 8.3 error toasts themselves (`sendFailed`) and resolve
+  `{ok, data}` or `{ok: false, code, message}`. Uses from WP8: `render`, `renderProjSel`, `scheduleJobsUi`, `toast`, `confirmBox`, `updEngineUi`,
   `updEngStatus`, `openStoryDlg`, `openBeatDlg`, `openRunDlg`, `openEngDlg`, `openJobs`, `zoomTo`, `zoomStep`,
   `revealSel`.
 - Review fixes: P20, P21, P22 (8.9); the pid checks of 8.3 for `submitStory`, `copyFromOther`, `deleteProject` and
@@ -2762,7 +2794,7 @@ WP1 owns its files in both stages; the stages only order the work.
 | E7 | D4 (codes) | Extra codes: `title_required`, `text_required`, `notext`/`noorig`/`nofic` (409), `method_not_allowed`, `internal`, `write_failed`, `read_failed`. HTTP 400 validation errors use `invalid` everywhere, also in the ported settings tests that expected `bad_request`. | Dialog focus needs the two field codes; the enqueue refusals keep their queue codes; the rest come from server.mjs. | none needed ("plus"). |
 | E8 | D13 (banner text) | Singular form for one project: `1 project from the browser version is stored in this browser.` | Grammar. | none. |
 | E9 | queue.md 11 within D17 | Progress-only job changes are not written to `jobs.json` on their own. | One file holds every checkpoint; a running job restarts from its checkpoint anyway. | none (D17 does not set write points). |
-| E10 | D2 (`make_sample` identical to the JS) | `make_sample()` returns the serialized form (`core_example_serialized.json`: every `storyBody` key, `model: null`, `textEdited: null`, `al: null` on the original, no `sample` key), not the raw `makeSample()` object (2.3). | The raw form exists in fix3 only in memory; fix3 itself stores the serialized form when the example is materialized, and no display rule tells `undefined` from `null` for these keys. One canonical form means one code path for the example and stored projects. `test_example.py` proves the two fixtures are the same project. | D2: "identical to the JS example after `serialize`". |
+| E10 | D2 (`make_sample` identical to the JS) | `make_sample()` returns the serialized form (`core_example_serialized.json`: every `storyBody` key, `model: null`, `textEdited: null`, `al: null` on the original, no `sample` key), not the raw `makeSample()` object (2.4). | The raw form exists in fix3 only in memory; fix3 itself stores the serialized form when the example is materialized, and no display rule tells `undefined` from `null` for these keys. One canonical form means one code path for the example and stored projects. `test_example.py` proves the two fixtures are the same project. | D2: "identical to the JS example after `serialize`". |
 | E11 | dialogs.md (spec classification, not a D rule) | `readFile` and `loadIntoText` (file picker and drop decoding in the story dialog) stay in the page; only the decoded text is sent. | The browser owns the `File` object; sending raw bytes to Python would need a new upload route and the same decoding rules on both sides for no user gain. D1 (Python does the work) covers analysis, storage and exports, not reading a file the user picked in the browser. | none (D1 read as "the work on project data"). |
 | E12 | D8 (prefs in Python) and D6 (routes) | Route 6 `POST /api/prefs` takes `{client, engine?, model?, models?}`: `models` (a map) is added so the one-time localStorage migration of 8.7 can send both stored model names in one request. Undo stacks are dropped on open/create/import (`open=1`, 5.5). | The migration needs to send what fix3 kept in `cbm:engine`/`cbm:model:*`; dropping undo on open keeps fix3's behaviour (it clears its stack on every switch). | none needed (both read D6/D11 as "at least"). |
 
@@ -2805,7 +2837,7 @@ No decision was found unworkable.
     different origins. The README tells users to open the address they used before, and to use Save file / Open file
     otherwise.
 
-### 13.3 Open dependencies on fix3 (state on 2026-12-09: none of these is in fix3)
+### 13.3 Open dependencies on fix3 (state on 2026-12-09: fix3 3e0c07b has P17; the others are not in fix3)
 
 | Fix | Specified in | Until fix3 has it | Test that proves the port has it |
 |---|---|---|---|
@@ -2877,3 +2909,13 @@ working tree); new line references are marked "r2". Every problem below is resol
 
 Not resolved: none. Decisions D1-D26 were all followed; the three new exception rows (E10-E12) are clarifications that
 need no change to a decision beyond the wording given in their last column.
+
+Integration (2026-12-09, after all packages were written): the deviations the packages recorded were brought into
+the body where they change a shared interface or a stated rule: 2.7 (`validate_job`, the providers' `Output`, the
+`anthropic` section passed to `client_for`/`map_error`, code `no_sdk`), 2.9 (`import_file` has no `keep_lock_free`; the
+client lock is dropped when unused), 3.2 (the file holds the canonical form), 3.7 (the jobs-file lock may be taken
+under a client lock, 4.6), 4.4 (fix3 3e0c07b's blockedBy rule and running-first `pending`, P13), 4.9 (the fourth later
+note), 5.4 rule 3 (the match note is single-line), 5.5 (undo puts a removed story back at its old position), 8.4/8.7
+(the page's `announced` revs; the preference migration runs on the first `jobs` event), 10.1-10.3 (rows for texts that
+had none; the module and sink lists the string check uses), 11.5 (`rename`), 12 WP7 (the globals as built), 13.3
+(P17 is in fix3). `strings/fates.json` was made again from 10.1-10.2.

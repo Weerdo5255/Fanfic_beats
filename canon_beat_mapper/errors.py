@@ -52,6 +52,7 @@ def _text(code: str | None, eng: str) -> str | None:
         'empty_completion': f'{who} returned nothing.',
         'empty': 'No beats were found in that text.',
         'no_key': 'No Claude API key is set. Add one in Engines.',
+        'no_sdk': 'Install the anthropic package (pip install anthropic)',
         'auth': 'The Claude API key was rejected. Check it in Engines.',
         'context_full': 'The text did not fit in Ollama’s context, so Ollama cut part of it. Raise the context size (num_ctx) in Engines, or use a shorter text.',
         'truncated': 'The reply was cut off. Raise the context size (num_ctx) in Engines, or use a shorter text.' if ollama else 'The reply was cut off before it finished. Try a shorter text.',

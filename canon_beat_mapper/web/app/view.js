@@ -8,7 +8,7 @@ function render() {
   if (!validSel(ui.sel)) ui.sel = pickDefault();
   renderHero(); renderLegend(); renderLaneChips(); drawMap(); renderDetail(); renderTab();
   $('#bUndo').disabled = !undoAvail;
-  if (P.sample) setStatus('sample'); else if (statusState === 'sample') setStatus('saved');
+  if (statusState === 'sample' || statusState === 'saved') restStatus();   // keeps Not connected, Saving…, Save failed
 }
 function renderProjSel() {
   if (!P) return;

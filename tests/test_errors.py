@@ -80,6 +80,9 @@ def test_err_msg_unknown_codes():
     assert err_msg(LlmError('weird'), 'api') == 'Analysis failed (weird).'
     assert err_msg(LlmError(None, 'detail'), 'api') == 'Analysis failed. detail'
     assert err_msg(LlmError('error', 'boom'), 'quick') == 'Analysis failed (error). boom'
+    # a Claude API job without the anthropic package: the install hint, not "Analysis failed"
+    no_sdk = 'Install the anthropic package (pip install anthropic)'
+    assert err_msg(LlmError('no_sdk', no_sdk), 'api') == no_sdk
     # the claude.ai-only codes are gone with that engine (D14)
     for code in ('not_granted', 'not_available', 'sampling_disabled', 'session_expired'):
         assert err_msg(LlmError(code), 'api') == f'Analysis failed ({code}).'

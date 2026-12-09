@@ -1,6 +1,6 @@
 {
  "source": "DESIGN.md sections 10.1 and 10.2 (rows in order), plus EXTRA rows from other sections",
- "sectionSha256": "406458a5a5917ac665ee8e5bdf61587ca5a13cd96e8d76c05940a6b33b4c53c5",
+ "sectionSha256": "bc9bd2207f64153993a7660d192134b03a475af64bfb77103c4001594c62fdce",
  "placeholder": "<…>",
  "rows": [
   {
@@ -305,10 +305,17 @@
   {
    "table": "10.1",
    "where": "`engNoteText('claude')`, engine option `Claude on claude.ai`",
-   "old": [],
+   "old": [
+    "Claude reads for story function and motive, on your own Claude account. Long texts are read in parts."
+   ],
    "new": "removed from the pickers (D14); the `Claude` label stays for stories it analysed",
    "fate": "removed",
-   "literals": []
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Claude reads for story function and motive, on your own Claude account. Long texts are read in parts."
+    }
+   ]
   },
   {
    "table": "10.1",
@@ -352,6 +359,7 @@
     "Open http://localhost:8787.",
     "Set your Claude API key…",
     "ant auth login",
+    ".env.example",
     "Check again"
    ],
    "new": "removed (the page cannot run without the program)",
@@ -368,6 +376,10 @@
     {
      "pool": "page",
      "text": "ant auth login"
+    },
+    {
+     "pool": "page",
+     "text": ".env.example"
     },
     {
      "pool": "page",
@@ -909,9 +921,77 @@
    "table": "10.2",
    "where": "new route errors (new)",
    "old": [],
-   "new": "`That project was deleted.`, `That text is no longer in this project.`, `Could not load that fanfic.`, `The example cannot be deleted.`, `The original cannot be compared with itself.`, `The project name can be at most 90 characters.`, `Unknown export kind.`, `Unknown job kind.`, `No such job.`, `Missing client id.`, `Invalid beat.`, `That project was saved by a newer version of Canon Beat Mapper.`, `Could not read <path>: <reason>.`, `This job was stored in an unknown state.`, `The request body is larger than 64 MB.`",
+   "new": "`That project was deleted.`, `That text is no longer in this project.`, `Could not load that fanfic.`, `The example cannot be deleted.`, `The original cannot be compared with itself.`, `The project name can be at most 90 characters.`, `Unknown export kind.`, `Unknown job kind.`, `No such job.`, `Missing client id.`, `Invalid beat.`, `That project was saved by a newer version of Canon Beat Mapper.`, `Could not read <path>: <reason>.`, `This job was stored in an unknown state.`",
    "fate": "new",
    "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "body too large (413)",
+   "old": [
+    "The request body is larger than 8 MB."
+   ],
+   "new": "built from the route's limit (5.1): `The request body is larger than 8 MB.` or `The request body is larger than 64 MB.`",
+   "fate": "changed",
+   "literals": [
+    {
+     "pool": "server",
+     "text": "The request body is larger than 8 MB."
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "`errMsg` codes `not_granted`, `not_available`, `sampling_disabled`, `session_expired`",
+   "old": [
+    "Claude was not allowed for this page. Reload and allow it, or choose another engine.",
+    "Claude is not available in this view.",
+    "Claude is not available on this account.",
+    "Sign in to Claude again, then retry."
+   ],
+   "new": "removed: `err_msg` has no claude.ai-only codes (2.3, D14)",
+   "fate": "removed",
+   "literals": [
+    {
+     "pool": "page",
+     "text": "Claude was not allowed for this page. Reload and allow it, or choose another engine."
+    },
+    {
+     "pool": "page",
+     "text": "Claude is not available in this view."
+    },
+    {
+     "pool": "page",
+     "text": "Claude is not available on this account."
+    },
+    {
+     "pool": "page",
+     "text": "Sign in to Claude again, then retry."
+    }
+   ]
+  },
+  {
+   "table": "10.2",
+   "where": "`err_msg('no_sdk')` (new)",
+   "old": [],
+   "new": "`Install the anthropic package (pip install anthropic)` (the job's error text when a Claude API job runs without the package)",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "startup line",
+   "old": [
+    "Canon Beat Mapper is running at http://${…}:${port}/${…}"
+   ],
+   "new": "unchanged (printed from `App.url()`)",
+   "fate": "unchanged",
+   "literals": [
+    {
+     "pool": "server",
+     "text": "Canon Beat Mapper is running at http://<…>:<…>/<…>"
+    }
+   ]
   },
   {
    "table": "10.2",

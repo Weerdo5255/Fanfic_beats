@@ -11,5 +11,6 @@ program that keeps the web page as its display.
 Paths in these documents that start with `/tmp/` or `/home/user/` point at the working folders the port was planned
 in; the JavaScript source they refer to is `index.html` and `server.mjs` at commit 3e0c07b.
 
-Done so far: work package WP1a in part (`canon_beat_mapper/jscompat.py`, `model.py`, `errors.py`, `example.py`, and
-their tests, with provisional golden outputs from the JavaScript in `tests/golden/`). Next: finish WP1a, then WP2-WP8.
+State: all eight work packages are written (WP1-WP8, with the frozen goldens of WP1b); integration is under way
+(cross-package requests settled in `DESIGN.md`, the whole test suite green, the HTTP API exercised end to end).
+The JavaScript files at the repository root are removed at the end of the integration.
