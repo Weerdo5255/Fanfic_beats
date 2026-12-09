@@ -19,16 +19,7 @@ and the freeze scripts under `py/spec/freeze/` can make the others again.
 
 ## State
 
-On `claude/python-port`:
-
-- Done and tested: the foundation, storage and edits with undo, the quick
-  engine, scoring, exports, settings, the Claude API and Ollama providers, the
-  analysis pipeline, the job queue, and the frozen goldens (WP1a, WP1b, WP2,
-  WP3, WP4, WP5).
-- Unfinished: the HTTP server and event hub (WP6; `server.py` and `events.py`
-  are partial). WP7 and WP8 (the page) and the two integration steps have not
-  started.
-
-To continue, copy `py/`, `e2e/` and `review/` back into a scratch folder, fix
-the paths at the top of `workflow/implement-python-port.js`, remove the
-finished stages from it, and run it.
+The port is built, integrated and pushed on `claude/python-port`; the Node
+version is removed there. `py/e2e/` holds the browser walkthrough scripts the
+integrator used (start the program with `py/e2e/lab.py`), and
+`py/impl-notes/INTEGRATION.md` records every integration change.
