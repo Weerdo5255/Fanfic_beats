@@ -90,10 +90,24 @@ class Conn:
 
     def __init__(self, client: str) -> None:
         self.client = client
-        self.q: queue.Queue[str] = queue.Queue(QUEUE_LINES)
+        self.q: queue.Queue[str | None] = queue.Queue(QUEUE_LINES)    # None only wakes the reader (kill)
         self.dead = False
         self.prelude: list[str] | None = []
-        self.thread = threading.current_thread()
+
+    def next_line(self, timeout_s: float) -> str | None:
+        """The next line to write, waiting up to timeout_s; None when there is none yet."""
+        try:
+            return self.q.get(timeout=timeout_s)
+        except queue.Empty:
+            return None
+
+    def kill(self) -> None:
+        """Marks the stream dead and wakes its thread (waiting in next_line), which ends it."""
+        self.dead = True
+        try:
+            self.q.put_nowait(None)
+        except queue.Full:
+            pass
 
     def _put(self, line: str) -> None:
         """Queues a line (caller holds the hub lock). A full queue only marks the stream dead: its own thread
@@ -112,7 +126,7 @@ class Conn:
 
 
 class _Client:
-    __slots__ = ('conn', 'closed_at', 'last_seen')
+    __slots__ = ('closed_at', 'conn', 'last_seen')
 
     def __init__(self, now: float) -> None:
         self.conn: Conn | None = None
@@ -139,7 +153,7 @@ class EventHub:
             if c is None:
                 c = self._clients[client] = _Client(time.monotonic())
             if c.conn is not None:
-                c.conn.dead = True
+                c.conn.kill()
             c.conn, c.closed_at = conn, None
         return conn
 
@@ -220,11 +234,11 @@ class EventHub:
                     log.exception('Could not forget client %s', client)
 
     def close_all(self) -> None:
-        """Marks every stream dead (shutdown); their threads end them within a second."""
+        """Ends every stream (shutdown)."""
         with self._lock:
             for c in self._clients.values():
                 if c.conn is not None:
-                    c.conn.dead = True
+                    c.conn.kill()
 
 
 def _line(type_: str, payload: dict) -> str:

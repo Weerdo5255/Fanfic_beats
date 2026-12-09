@@ -6,7 +6,7 @@ import errno
 import logging
 import os
 import re
-import select
+import selectors
 import socket
 import socketserver
 import threading
@@ -59,6 +59,7 @@ class Server(ThreadingHTTPServer):
     """The program's HTTP server: HTTP/1.1, one daemon thread per connection, dual-stack when bound to '::'."""
     daemon_threads = True
     allow_reuse_address = os.name != 'nt'   # on Windows SO_REUSEADDR would let a second server bind a used port
+    allow_reuse_port = False                # SO_REUSEPORT would let a second server share the port
     request_queue_size = 64
 
     def __init__(self, app: App, host: str, port: int) -> None:
@@ -68,7 +69,7 @@ class Server(ThreadingHTTPServer):
         family, _, _, _, addr = socket.getaddrinfo(host or None, port, type=socket.SOCK_STREAM,
                                                    flags=socket.AI_PASSIVE)[0]
         self.address_family = family
-        super().__init__(addr[:2], Handler)
+        super().__init__(addr, Handler)
 
     def server_bind(self) -> None:
         if self.address_family == socket.AF_INET6 and self.host == '::':
@@ -86,7 +87,7 @@ def norm_path(target: str) -> tuple[str, dict]:
     target = target.split('#', 1)[0]
     raw_path, _, query = target.partition('?')
     url = parse_url('http://localhost' + (raw_path if raw_path.startswith('/') else '/' + raw_path))
-    path = url.pathname if url is not None else '/'
+    path = url.pathname if url is not None else ''      # '' matches nothing: 404
     params: dict[str, str] = {}
     for k, v in parse_qsl(query, keep_blank_values=True):
         params.setdefault(k, v)
@@ -342,9 +343,11 @@ class NdjsonStream:
         """Whether the client closed its side (readable, and a peek reads nothing)."""
         sock = self.handler.connection
         try:
-            readable, _, _ = select.select([sock], [], [], 0)
-            if not readable:
-                return False
+            # a selector, not select.select(), which fails for descriptors above 1023
+            with selectors.DefaultSelector() as sel:
+                sel.register(sock, selectors.EVENT_READ)
+                if not sel.select(0):
+                    return False
             return sock.recv(1, socket.MSG_PEEK) == b''
         except (OSError, ValueError):
             return True
@@ -369,12 +372,14 @@ class NdjsonStream:
 class Handler(BaseHTTPRequestHandler):
     """One connection; every request goes through handle_request()."""
     protocol_version = 'HTTP/1.1'
+    default_request_version = 'HTTP/1.0'    # so even an answer to a garbled request line has a status line
     server_version = f'CanonBeatMapper/{__version__}'
     sys_version = ''
     timeout = IDLE_TIMEOUT_S
     server: Server
     body_state = 'none'
     body: _Body | None = None
+    body_limit = 0
     streaming = False
 
     def __getattr__(self, name: str) -> Any:
@@ -387,13 +392,30 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         log.debug('%s %s', self.address_string(), format % args)
 
+    def version_string(self) -> str:
+        return self.server_version
+
+    def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
+        # http.server's own refusals (a malformed request line or headers, bad body framing) get the JSON envelope
+        # instead of its HTML page; the request cannot be trusted, so the connection closes.
+        self.body_state = 'none'
+        try:
+            send_json(self, code, {'error': {'code': 'invalid', 'message': message or 'Bad request.'}},
+                      {'Connection': 'close'})
+        except OSError:
+            self.close_connection = True
+
     def handle_request(self) -> None:
         self.body_state, self.body, self.streaming = 'none', None, False
+        if self.server.app.stopping:            # the program is shutting down: no new work on open connections
+            self.close_connection = True
+            return
         try:
             if not self._frame_body():
                 return
             self._route()
-        except _Abandon:
+        except (_Abandon, BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError):
+            # the client left or stalled: nothing to answer
             self.close_connection = True
         except ApiError as e:
             self._answer_error(e)
