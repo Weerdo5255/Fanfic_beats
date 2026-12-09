@@ -20,6 +20,7 @@ class Diff:
     fic_ids: tuple | None = None                     # (before list, after list) when ficIds changed
     stories: dict = field(default_factory=dict)      # sid -> (before record | None, after record | None), in the
                                                      # project-after order, then removed stories
+    before_sids: list = field(default_factory=list)  # the story ids of the project before, in order
 
     def empty(self) -> bool:
         """True when the write changed nothing."""
@@ -32,7 +33,7 @@ class Diff:
 
 def diff_project(before: dict, after: dict) -> Diff:
     """Compares two projects field by field (PFIELDS, ficIds, and SFIELDS of every story)."""
-    d = Diff()
+    d = Diff(before_sids=list(before['stories']))
     for k in PFIELDS:
         if before.get(k) != after.get(k):
             d.fields[k] = (before.get(k), after.get(k))
@@ -59,8 +60,11 @@ def step_from_diff(diff: Diff) -> Step:
     """The undo step of one write."""
     entries: list[dict] = [{'kind': 'field', 'key': k, 'before': b, 'after': a} for k, (b, a) in diff.fields.items()]
     for sid, (b, a) in diff.stories.items():
-        if b is None or a is None:
-            entries.append({'kind': 'story', 'sid': sid, 'before': b, 'after': a})
+        if b is None:
+            entries.append({'kind': 'story', 'sid': sid, 'before': None, 'after': a})
+        elif a is None:
+            entries.append({'kind': 'story', 'sid': sid, 'before': b, 'after': None,
+                            'index': diff.before_sids.index(sid)})
         else:
             entries.extend({'kind': 'sfield', 'sid': sid, 'key': k, 'before': b.get(k), 'after': a.get(k)}
                            for k in SFIELDS if b.get(k) != a.get(k))
@@ -70,6 +74,14 @@ def step_from_diff(diff: Diff) -> Step:
                         'removed': [{'id': i, 'index': n} for n, i in enumerate(old) if i not in new],
                         'added': [i for i in new if i not in old]})
     return Step(entries)
+
+
+def _insert(d: dict, index: int, key: str, value: dict) -> None:
+    """Puts key back into d at its old position (or last, when d has fewer keys now), in place."""
+    items = list(d.items())
+    items.insert(min(index, len(items)), (key, value))
+    d.clear()
+    d.update(items)
 
 
 def apply_undo(p: dict, step: Step) -> str:
@@ -91,7 +103,7 @@ def apply_undo(p: dict, step: Step) -> str:
                 if e['before'] is None:
                     del stories[e['sid']]
                 else:
-                    stories[e['sid']] = copy.deepcopy(e['before'])
+                    _insert(stories, e['index'], e['sid'], copy.deepcopy(e['before']))
                 applied += 1
         else:
             s = stories.get(e['sid'])

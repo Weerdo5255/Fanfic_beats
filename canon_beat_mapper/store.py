@@ -237,6 +237,8 @@ def _parse_file(data: bytes, pid: str) -> tuple[dict, int]:
         obj = parse_json(data.decode('utf-8'))
     except ValueError as e:              # also UnicodeDecodeError
         raise _BadFile(str(e)) from None
+    except RecursionError:
+        raise _BadFile('it is nested too deeply') from None
     if not (isinstance(obj, dict) and obj.get('format') == FORMAT and isinstance(obj.get('project'), dict)):
         raise _BadFile('it is not a Canon Beat Mapper project file')
     version = obj.get('version')
@@ -381,9 +383,8 @@ class ProjectStore:
             if os.path.exists(self._path(pid)):
                 raise IdTaken(pid)
             now = now_iso()
-            stored = serialize({**p, 'updated': now})
-            self._write(pid, stored, 1, now)
-            project = hydrate(stored)
+            project = hydrate(serialize({**p, 'updated': now}))
+            self._write(pid, serialize(project), 1, now)
             project['rev'] = 1
             self._notify(self._event(pid, 1, now, list(project['stories']), by=by))
             return project
@@ -400,13 +401,12 @@ class ProjectStore:
             result = fn(p)
             now = now_iso()
             p['updated'] = now
-            stored = serialize(p)
-            after = hydrate(stored)
+            after = hydrate(serialize(p))           # the canonical form: what is written is what get() returns
             diff = diff_project(before, after)
             if diff.empty():
                 return Update(result, diff, before['rev'], before)
             rev = before['rev'] + 1
-            self._write(pid, stored, rev, now)
+            self._write(pid, serialize(after), rev, now)
             after['rev'] = rev
             self._notify(self._event(pid, rev, now, diff.changed_sids(), by=by, job=job, jobKind=job_kind))
             return Update(result, diff, rev, after)
@@ -444,7 +444,7 @@ def _norm_prefs(d: Any) -> dict:
     queue = d.get('queue') if isinstance(d.get('queue'), dict) else {}
     conc = queue.get('conc')
     if isinstance(conc, (int, float)) and not isinstance(conc, bool) and conc == conc:
-        conc = min(3, max(1, int(conc)))
+        conc = int(min(3, max(1, conc)))          # clamped first, so an infinite value gives 3 (or 1)
     else:
         conc = 1
     paused = queue.get('paused')
@@ -469,7 +469,7 @@ class Prefs:
                 raw = parse_json(f.read())
         except FileNotFoundError:
             pass
-        except (OSError, ValueError) as e:
+        except (OSError, ValueError, RecursionError) as e:
             log.warning('Could not read %s (%s); using the default preferences.', self.path, e)
         self._value = _norm_prefs(raw)
 

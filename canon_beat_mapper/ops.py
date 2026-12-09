@@ -21,7 +21,7 @@ from .errors import ApiError
 from .example import EXAMPLE_ID, make_sample
 from .jscompat import js_trim, js_trim_end, js_truthy, now_iso, u16len, u16slice
 from .model import CLIENT_ID, NAME_MAX, SAFE_ID, WEIGHTS, al_fp, an_fp, new_beat_id, new_id, orig
-from .normalize import hydrate, normalize_import, read_project_file, serialize
+from .normalize import NOT_A_FILE, hydrate, normalize_import, read_project_file, serialize
 from .payload import answer, project_view
 from .store import Gone, IdTaken, ProjectStore
 from .undo import UndoStore, apply_undo, diff_project
@@ -176,10 +176,12 @@ def _match(v: Any) -> dict | None:
 @dataclass
 class _Plan:
     """One validated op: `apply(p)` changes the project in place and returns the op's result; `follow(pid, p,
-    result)` runs after the project lock is released and returns extra answer keys (job, jobError)."""
+    result)` runs after the project lock is released and returns extra answer keys (job, jobError).
+    `materialize_unchanged` False: on the example, an op that changes nothing does not store it."""
     apply: Callable[[dict], Any]
     follow: Callable[[str, dict, Any], dict] | None = None
     undoable: bool = True
+    materialize_unchanged: bool = True
 
 
 @dataclass
@@ -235,27 +237,30 @@ class Ops:
         return mapped if mapped and self.store.exists(mapped) else None
 
     def _create(self, p: dict, client: str) -> dict:
+        """store.create, with a new id while the one p has is taken."""
         while True:
             try:
                 return self.store.create(p, by=client)
             except IdTaken:
                 p['id'] = self.store.new_pid()
 
-    def _materialize(self, client: str, prepare: Callable[[dict], Any] | None) -> tuple[dict, Any]:
-        p = hydrate(make_sample())
+    def _store_example(self, client: str, p: dict) -> dict:
+        """Stores p, a copy of the example that an op may have changed, as a new project (new id, created now) and
+        maps the client to it. Returns the stored project."""
         p['id'] = self.store.new_pid()
         p['created'] = now_iso()
-        result = prepare(p) if prepare else None
         project = self._create(p, client)
         with self._map_lock:
             self._map[client] = project['id']
-        return project, result
+        return project
 
     def materialize(self, client: str, prepare: Callable[[dict], Any] | None = None) -> tuple[str, dict, Any]:
         """Stores a fresh copy of the example as a new project, after prepare(p) changed it (an error there stores
         nothing), and maps the client to it. The caller holds client_lock(client). Returns (pid, view, result of
         prepare)."""
-        project, result = self._materialize(client, prepare)
+        p = hydrate(make_sample())
+        result = prepare(p) if prepare else None
+        project = self._store_example(client, p)
         return project['id'], project_view(project), result
 
     def resolve_or_materialize(self, pid: str, client: str,
@@ -314,17 +319,21 @@ class Ops:
         return self._finish(pid, up.project, plan, client, up.result, not up.diff.empty())
 
     def _run_example(self, plan: _Plan, client: str) -> dict:
-        def prepare(p: dict) -> tuple[Any, Any]:
-            before = copy.deepcopy(p)
-            result = plan.apply(p)
-            return result, diff_project(before, hydrate(serialize(p)))
-
-        project, (result, diff) = self._materialize(client, prepare)
+        """Applies the op to a fresh copy of the example and stores the result as this client's project; the undo
+        step is the op's change to the example. An op error stores nothing."""
+        p = hydrate(make_sample())
+        result = plan.apply(p)
+        diff = diff_project(hydrate(make_sample()), hydrate(serialize(p)))
+        if diff.empty() and not plan.materialize_unchanged:
+            return answer(p, client, self.undo, result=result, project=False)
+        project = self._store_example(client, p)
         if plan.undoable and not diff.empty():
             self.undo.push(client, project['id'], diff)
         return self._finish(project['id'], project, plan, client, result, True)
 
     def _undo(self, pid: str, client: str) -> dict:
+        """The op 'undo': takes the client's newest step back on the stored project (design 5.5). The step is used
+        up whatever the outcome, unless the write fails."""
         popped = []
 
         def fn(p: dict) -> str:
@@ -366,7 +375,8 @@ class Ops:
             if name and name != p.get('name'):
                 p['name'] = name
             return {'name': p.get('name')}
-        return _Plan(apply)
+        # the page's name field ignores a blank or unchanged name before anything else, the example included
+        return _Plan(apply, materialize_unchanged=False)
 
     def _toggle_lane(self, client: str, a: dict) -> _Plan:
         sid = _req_str(a, 'sid')
@@ -493,8 +503,8 @@ class Ops:
 
         def apply(p: dict) -> dict:
             s = _beat_story(p, sid, eid, base)
-            if match and match['o'] and not _has_event(orig(p), match['o']):
-                raise _stale()
+            if base['alFp'] != '' and match['o'] and not _has_event(orig(p), match['o']):
+                raise _stale()          # rule 5: the chosen canon beat was deleted (only a shown match box counts)
             if not title:
                 raise _title_required()
             events = s['an']['events']
@@ -591,7 +601,10 @@ class Ops:
         command line; otherwise that client's undo stacks are dropped."""
         if client is not None:
             _check_client(client)
-        p, fixed = normalize_import(read_project_file(text))
+        try:
+            p, fixed = normalize_import(read_project_file(text))
+        except RecursionError:          # parsed, but nested too deeply to repair: no project file is like that
+            raise _invalid(NOT_A_FILE) from None
         name = p.get('name')
         name = name if isinstance(name, str) and js_trim(name) else UNTITLED
         pid = p.get('id')

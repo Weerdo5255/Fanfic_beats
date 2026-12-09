@@ -6,6 +6,7 @@ import pytest
 
 from canon_beat_mapper.errors import ApiError
 from canon_beat_mapper.example import make_sample
+from canon_beat_mapper.exports import build_export
 from canon_beat_mapper.jscompat import js_json
 from canon_beat_mapper.model import CST, SAFE_ID
 from canon_beat_mapper.normalize import (NOT_A_FILE, NOT_A_PROJECT, STORY_KEYS, check_project_file, hydrate,
@@ -139,8 +140,8 @@ def test_check_project_file_refusals(data, message):
 def test_read_project_file():
     text = js_json(_file(_project()))
     assert read_project_file(text)['id'] == 'pclean'
-    assert read_project_file('﻿' + text)['id'] == 'pclean'
-    for bad in ('', '{', 'NaN', '{"a": Infinity}'):
+    assert read_project_file('\ufeff' + text)['id'] == 'pclean'
+    for bad in ('', '{', 'NaN', '{"a": Infinity}', '[' * 100_000):
         with pytest.raises(ApiError) as e:
             read_project_file(bad)
         assert e.value.message == NOT_A_FILE
@@ -366,3 +367,6 @@ def test_the_design_fixture_cases_together():
     _assert_clean(p)
     view = project_view(p)
     assert js_json(view)                          # renders as JSON
+    for kind in ('csv', 'md', 'html', 'svg', 'json'):
+        body, _, _ = build_export(p, kind, date_text='9 December 2026', now_iso='2026-12-09T00:00:00.000Z')
+        assert body

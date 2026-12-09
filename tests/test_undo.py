@@ -57,7 +57,7 @@ def test_step_entries():
         {'kind': 'sfield', 'sid': 'a', 'key': 'title', 'before': 'A', 'after': 'A2'},
         {'kind': 'sfield', 'sid': 'a', 'key': 'textEdited', 'before': None, 'after': 'now'},
         {'kind': 'story', 'sid': 'd', 'before': None, 'after': _story('d')},
-        {'kind': 'story', 'sid': 'b', 'before': _story('b'), 'after': None},
+        {'kind': 'story', 'sid': 'b', 'before': _story('b'), 'after': None, 'index': 2},
         {'kind': 'ficIds', 'removed': [{'id': 'b', 'index': 1}], 'added': ['d']}]
 
 
@@ -74,7 +74,7 @@ def test_undo_all():
     step, p = _step(before, change)
     assert apply_undo(p, step) == 'all'
     assert p == before
-    assert list(p['stories']) != list(before['stories'])          # b comes back at the end of the dict
+    assert list(p['stories']) == list(before['stories'])          # b comes back where it was
     assert p['ficIds'] == ['a', 'b', 'c']
 
 
@@ -112,7 +112,7 @@ def test_undo_of_a_removal_reinserts_at_the_old_index_keeping_other_changes():
     p['ficIds'].remove('c')
     assert apply_undo(p, step) == 'all'
     assert p['ficIds'] == ['e', 'b', 'a']           # min(index 1, len) in the list as it is now
-    assert set(p['stories']) == {'o', 'a', 'b', 'e'}
+    assert list(p['stories']) == ['o', 'a', 'b', 'e']
 
 
 def test_undo_of_an_add_drops_the_id_only_when_its_story_goes():

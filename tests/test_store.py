@@ -171,6 +171,16 @@ def test_update_writes_a_new_rev_and_sends_the_changed_stories(store, events, da
                        'by': 'clientaaaa', 'job': 'j1', 'jobKind': 'analyse'}]
 
 
+def test_the_file_holds_the_canonical_form_that_get_returns(store, data):
+    store.create(_project())
+    up = store.update('pone', lambda p: (p['ficIds'].append('ghost'), p['stories']['f'].update(author=None)))
+    assert up.diff.empty()                       # a ficIds entry without a story is not kept, a null author is ''
+    up = store.update('pone', lambda p: (p['ficIds'].append('ghost'), p.update(name='Two')))
+    body = parse_json(open(os.path.join(data.projects, 'pone.json'), encoding='utf-8').read())
+    assert body['project']['ficIds'] == ['f'] and js_json(body['project']) == js_json(serialize(up.project))
+    assert store.get('pone') == up.project
+
+
 def test_an_update_that_changes_nothing_writes_nothing(store, events, data):
     store.create(_project())
     path = os.path.join(data.projects, 'pone.json')
@@ -315,6 +325,9 @@ def test_prefs_defaults_and_normalising(data):
                 ' "extra": true}')
     assert Prefs(data).get() == {'engine': '', 'models': {'api': '', 'ollama': 'llama3'},
                                  'queue': {'paused': False, 'conc': 3}}
+    with open(os.path.join(data.path, 'prefs.json'), 'w', encoding='utf-8') as f:
+        f.write('{"queue": {"conc": 1e999}}')      # parses as infinity
+    assert Prefs(data).get()['queue']['conc'] == 3
     with open(os.path.join(data.path, 'prefs.json'), 'w', encoding='utf-8') as f:
         f.write('not json')
     assert Prefs(data).get()['engine'] == ''

@@ -96,8 +96,8 @@ def read_project_file(text: str) -> dict:
     """Parses a project file's text (a leading byte-order mark is ignored, as the browser's file reader does) and
     returns its `project` after check_project_file."""
     try:
-        data = parse_json(text[1:] if text.startswith('﻿') else text)
-    except ValueError:
+        data = parse_json(text[1:] if text.startswith('\ufeff') else text)
+    except (ValueError, RecursionError):            # RecursionError: nested deeper than any project file
         raise ApiError(400, 'invalid', NOT_A_FILE) from None
     return check_project_file(data)
 

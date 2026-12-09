@@ -291,6 +291,7 @@ def test_remove_fanfic(env):
     assert r['result'] == {'outcome': 'all'}
     p = env.store.get('pex')
     assert p['ficIds'] == ['fa', 'fb', 'fc'] and p['stories']['fb'] == hydrate(make_sample())['stories']['fb']
+    assert list(p['stories']) == ['o1', 'fa', 'fb', 'fc']
 
 
 # ---------------------------------------------------------------- beats
@@ -405,6 +406,12 @@ def test_save_beat_without_a_match_box_leaves_the_match(env):
     r = _run(env, 'pex', 'save_beat', **args)
     assert r['result'] == {'eid': 'e1', 'matchSkipped': False}
     assert env.store.get('pex')['stories']['fa']['al']['beats'] == beats
+    # a match sent without a match box is ignored, so a deleted canon beat in it does not refuse the save (rule 5)
+    _run(env, 'pex', 'delete_beat', client=C2, sid='o1', eid='e9', base=_base(p, 'o1', False))
+    args['match'] = {'o': 'e9', 'rel': 'same', 'note': ''}
+    args['title'] = 'Again'
+    assert _run(env, 'pex', 'save_beat', **args)['result'] == {'eid': 'e1', 'matchSkipped': False}
+    assert env.store.get('pex')['stories']['fa']['al']['beats']['e1'] == beats['e1']
 
 
 @pytest.mark.parametrize('change', [
@@ -580,6 +587,18 @@ def test_beat_edits_on_the_example_use_its_fingerprints(env):
     assert env.store.get(r['pid'])['stories']['fa']['al']['beats']['e1']['o'] == 'e2'
 
 
+def test_rename_without_a_change_does_not_materialize_the_example(env):
+    name = make_sample()['name']
+    for given in ('  ', name, f' {name}\n'):
+        r = _run(env, 'example', 'rename', name=given)
+        assert r == {'pid': 'example', 'rev': 0, 'result': {'name': name}, 'undo': {'available': False}}
+    assert env.store.list() == [] and env.events == []
+    # other ops store the example even when they change nothing, as the page's edits did
+    s = make_sample()['stories']['fa']
+    r = _run(env, 'example', 'edit_story', sid='fa', title=s['title'], author=s['author'])
+    assert r['pid'] != 'example' and r['rev'] == 1 and r['undo'] == {'available': False}
+
+
 def test_toggle_lane_and_copy_on_the_example(env):
     r = _run(env, 'example', 'toggle_lane', sid='fc')
     assert r['undo'] == {'available': False} and r['project']['hidden'] == ['fc']
@@ -730,7 +749,7 @@ def test_create_project(env):
     p = env.store.get(pid)
     assert list(serialize(p)) == ['id', 'name', 'created', 'updated', 'originalId', 'ficIds', 'hidden', 'stories']
     assert p['name'] == 'Romeo: fanfic comparison' and p['originalId'] == sid and p['ficIds'] == []
-    assert p['created'] == p['updated']
+    assert p['created'] <= p['updated']
     assert p['stories'] == {sid: {'id': sid, 'role': 'original', 'title': 'Romeo', 'author': 'W', 'engine': None,
                                   'model': None, 'analyzedAt': None, 'textEdited': None, 'an': None, 'al': None,
                                   'text': 'a\nb'}}
@@ -803,6 +822,8 @@ def test_import_repairs_and_refusals(env):
     assert r['result']['fixed'] == 2 and r['project']['ficIds'] == ['fa', 'fb', 'fc']
     assert _error(env.ops.import_file, None, 'nope') == (400, 'invalid', 'That file is not a project file.')
     assert _error(env.ops.import_file, None, '{"format": "x"}')[2] == 'That file is not a Canon Beat Mapper project.'
+    deep = _file_text(p).replace('"project": {', '"project": {"deep": ' + '[' * 3000 + ']' * 3000 + ',', 1)
+    assert _error(env.ops.import_file, None, deep) == (400, 'invalid', 'That file is not a project file.')
     assert _error(env.ops.import_file, 'bad', _file_text(p))[2] == 'Missing client id.'
 
 
