@@ -312,6 +312,7 @@ function plainDownload(filename, blob) {
 }
 async function saveFile(filename, blob, kind) {
   try { plainDownload(filename, blob); toast('Saved ' + filename); return; } catch (e) { }
+  if (kind === 'reportzip') { toast("Downloads aren't available in this view. Export the comparison report instead.", true); return; }   // a ZIP cannot be shown as text
   showOut(filename, kind === 'png' ? blob : await blob.text(), kind);
 }
 function showOut(filename, data, kind) {

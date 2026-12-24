@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import errno
+import io
 import json
 import os
 import socket
 import subprocess
 import sys
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -14,6 +16,8 @@ import pytest
 
 from canon_beat_mapper import cli
 from canon_beat_mapper.example import make_sample
+from canon_beat_mapper.exports import build_export, local_date_text
+from canon_beat_mapper.normalize import hydrate
 from tests.api.conftest import REPO, STORY, Server
 
 MAIN_HELP = '''Canon Beat Mapper
@@ -96,8 +100,9 @@ def test_python_m_runs_the_cli():
     (('list', '--data'), '--data needs a value.', 'list'),
     (('--port', '70000'), '--port must be a number from 0 to 65535, not "70000".', 'serve'),
     (('--port=8a',), '--port must be a number from 0 to 65535, not "8a".', 'serve'),
-    (('export', 'example'), '--format is required: svg, html, md, csv or json.', 'export'),
-    (('export', 'example', '--format', 'pdf'), '--format is required: svg, html, md, csv or json.', 'export'),
+    (('export', 'example'), '--format is required: svg, html, md, csv, json, report or reportzip.', 'export'),
+    (('export', 'example', '--format', 'pdf'), '--format is required: svg, html, md, csv, json, report or reportzip.',
+     'export'),
     (('export', 'a', 'b', '--format', 'md'), 'Unknown option: b', 'export'),
 ])
 def test_usage_errors_exit_2(capsys, args, message, command):
@@ -126,7 +131,7 @@ def test_list_reads_the_data_folder_from_the_env_file(capsys, tmp_path):
     assert (code, out) == (0, f'No projects in {tmp_path / "elsewhere"}.\n')
 
 
-@pytest.mark.parametrize('kind', ['svg', 'html', 'md', 'csv', 'json'])
+@pytest.mark.parametrize('kind', ['svg', 'html', 'md', 'csv', 'json', 'report', 'reportzip'])
 def test_export_writes_the_routes_bytes(capsys, tmp_path, served, kind):
     out_file = tmp_path / f'out.{kind}'
     code, out, err = run(capsys, 'export', 'pcli1', '--format', kind, '--zoom', '2', '-o', str(out_file),
@@ -151,6 +156,58 @@ def test_export_by_name_to_stdout_and_to_the_default_file(capsysbinary, tmp_path
     name = served.get('/api/projects/example/export/md').headers['content-disposition'].split('"')[1]
     assert (code, out, err) == (0, b'', f'Wrote {name}.\n'.encode())
     assert (tmp_path / name).read_bytes() == served.get('/api/projects/example/export/md').body
+
+
+EXAMPLE_REPORT = 'romeo-and-juliet-three-fics-compared-comparison-report'
+
+
+def test_export_help_names_the_report_kinds(capsys):
+    code, out, _ = run(capsys, 'export', '--help')
+    assert code == 0
+    usage = 'Usage: python -m canon_beat_mapper export PROJECT --format svg|html|md|csv|json|report|reportzip [options]'
+    assert usage + '\n' in out
+    assert ('  --format <kind>  svg, html, md, csv or json; report (the comparison report, HTML) or reportzip (the '
+            'report\n                   bundle, ZIP) (required)\n') in out
+    assert '  --zoom <z>       Zoom of the map in svg and html exports, 0.5 to 12 (default 1)\n' in out
+
+
+@pytest.mark.parametrize('kind, ext', [('report', 'html'), ('reportzip', 'zip')])
+def test_export_of_the_example_report(capsysbinary, tmp_path, monkeypatch, kind, ext):
+    """The example's comparison report to a file, to the default file name and to standard output: the bytes of
+    build_export with the CLI's date text."""
+    p = hydrate(make_sample())
+    out_file = tmp_path / f'out.{ext}'
+    assert cli.main(['export', 'example', '--format', kind, '-o', str(out_file)]) == 0
+    assert capsysbinary.readouterr() == (b'', f'Wrote {out_file}.\n'.encode())
+    want, _, name = build_export(p, kind, date_text=local_date_text(), now_iso='x')
+    if out_file.read_bytes() != want:       # midnight passed between the two: the date text changed
+        want = build_export(p, kind, date_text=local_date_text(), now_iso='x')[0]
+    assert out_file.read_bytes() == want and name == f'{EXAMPLE_REPORT}.{ext}'
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(['export', 'example', f'--format={kind}', '--zoom', '3']) == 0      # --zoom is ignored
+    assert capsysbinary.readouterr() == (b'', f'Wrote {name}.\n'.encode())
+    assert (tmp_path / name).read_bytes() == out_file.read_bytes()
+    assert cli.main(['export', 'example', '--format', kind, '-o', '-']) == 0
+    out, err = capsysbinary.readouterr()
+    assert (out, err) == (out_file.read_bytes(), b'')
+    if kind == 'reportzip':                  # the ZIP bytes go to standard output untouched
+        with zipfile.ZipFile(io.BytesIO(out)) as z:
+            assert z.testzip() is None
+            assert z.namelist()[:3] == [f'{EXAMPLE_REPORT}/{n}' for n in ('README.txt', 'report.html', 'summary.md')]
+    else:
+        assert out.startswith(b'<!DOCTYPE html>')
+
+
+def test_export_of_a_stored_report_by_name(capsysbinary, tmp_path, served, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for kind, name in (('report', 'shared-comparison-report.html'), ('reportzip', 'shared-comparison-report.zip')):
+        assert cli.main(['export', 'Shared', '--format', kind, '--data', str(served.data)]) == 0
+        assert capsysbinary.readouterr() == (b'', f'Wrote {name}.\n'.encode())
+        r = served.get(f'/api/projects/pcli1/export/{kind}')
+        assert r.headers['content-disposition'] == f'attachment; filename="{name}"'
+        assert (tmp_path / name).read_bytes() == r.body
+    assert cli.main(['export', 'Bare', '--format', 'reportzip', '-o', '-', '--data', str(served.data)]) == 1
+    assert capsysbinary.readouterr() == (b'', b'Analyse the original first.\n')
 
 
 def test_export_name_rules_and_failures(capsys, served):

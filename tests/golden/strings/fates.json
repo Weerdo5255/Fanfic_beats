@@ -1,6 +1,6 @@
 {
  "source": "DESIGN.md sections 10.1 and 10.2 (rows in order), plus EXTRA rows from other sections",
- "sectionSha256": "4d34f93469dda043e4e241d8a504ac7f9937d1f3cdca3829caa617879e65b061",
+ "sectionSha256": "b566bb27e2a18b4ed026c88d943bb69fe5e9850fe51cb5ef981fde0d615d4673",
  "placeholder": "<…>",
  "rows": [
   {
@@ -778,6 +778,22 @@
    "literals": []
   },
   {
+   "table": "10.1",
+   "where": "export dialog buttons (new, REPORT.md)",
+   "old": [],
+   "new": "`Comparison report`, `HTML with graphs and summaries of every difference; prints to PDF`, `Report bundle`, `ZIP with the comparison report, each graph as SVG and the numbers as CSV`",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.1",
+   "where": "toast, report bundle without downloads (new, REPORT.md)",
+   "old": [],
+   "new": "`Downloads aren't available in this view. Export the comparison report instead.`",
+   "fate": "new",
+   "literals": []
+  },
+  {
    "table": "10.2",
    "where": "`err_msg('unreachable', 'api')`",
    "old": [
@@ -1039,7 +1055,7 @@
    "table": "10.2",
    "where": "CLI (new, 9.4)",
    "old": [],
-   "new": "the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not \"<val>\".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called \"<name>\": <ids>. Use the id.`; `No project \"<PROJECT>\" in <data>.`; `--format is required: svg, html, md, csv or json.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>`; `Can't use the data folder <data>: <reason>.`; `If you installed it in .venv, start the program with <python> -m canon_beat_mapper, or activate .venv first.`",
+   "new": "the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not \"<val>\".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called \"<name>\": <ids>. Use the id.`; `No project \"<PROJECT>\" in <data>.`; `--format is required: svg, html, md, csv, json, report or reportzip.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>`; `Can't use the data folder <data>: <reason>.`; `If you installed it in .venv, start the program with <python> -m canon_beat_mapper, or activate .venv first.`",
    "fate": "new",
    "literals": []
   },
@@ -1056,6 +1072,14 @@
    "where": "Claude request body that cannot be encoded (new, 2.7)",
    "old": [],
    "new": "`The request could not be sent: <detail>` (`bad_request`, not retried)",
+   "fate": "new",
+   "literals": []
+  },
+  {
+   "table": "10.2",
+   "where": "comparison report (new, REPORT.md)",
+   "old": [],
+   "new": "every text of REPORT.md 2, 3 and 4 (graph titles, legends, tooltips, empty states, sentences, README.txt, method)",
    "fate": "new",
    "literals": []
   },

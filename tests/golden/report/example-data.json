@@ -1,0 +1,2668 @@
+{
+ "M": 12,
+ "N": 24,
+ "additions": [
+  [
+   "fa",
+   "e14"
+  ],
+  [
+   "fb",
+   "e16"
+  ],
+  [
+   "fb",
+   "e1"
+  ],
+  [
+   "fc",
+   "e15"
+  ]
+ ],
+ "canon": [
+  {
+   "fn": "setup",
+   "id": "e1",
+   "major": false,
+   "num": 1,
+   "pos": 3,
+   "summary": "Montague and Capulet servants brawl; the Prince decrees death for anyone who breaks the peace again.",
+   "title": "Street brawl",
+   "w": 1,
+   "weight": "minor",
+   "x": 3
+  },
+  {
+   "fn": "setup",
+   "id": "e2",
+   "major": false,
+   "num": 2,
+   "pos": 8,
+   "summary": "Lovesick over Rosaline, Romeo is talked into slipping into the Capulet feast.",
+   "title": "Romeo pines for Rosaline",
+   "w": 1,
+   "weight": "minor",
+   "x": 8
+  },
+  {
+   "fn": "setup",
+   "id": "e3",
+   "major": false,
+   "num": 3,
+   "pos": 12,
+   "summary": "Paris asks Lord Capulet for Juliet's hand and is told to win her at the feast.",
+   "title": "Paris asks for Juliet",
+   "w": 1,
+   "weight": "minor",
+   "x": 12
+  },
+  {
+   "fn": "inciting incident",
+   "id": "e4",
+   "major": true,
+   "num": 4,
+   "pos": 18,
+   "summary": "Romeo and Juliet meet at the masked feast and fall in love before learning they are enemies; Tybalt recognises Romeo.",
+   "title": "Meeting at the feast",
+   "w": 2,
+   "weight": "major",
+   "x": 18
+  },
+  {
+   "fn": "rising action",
+   "id": "d1",
+   "major": false,
+   "num": 5,
+   "pos": 20,
+   "summary": "Tybalt knows Romeo's voice at the feast; Capulet stops him fighting, and he swears Romeo will pay.",
+   "title": "Tybalt swears revenge",
+   "w": 0.5,
+   "weight": "detail",
+   "x": 20
+  },
+  {
+   "fn": "rising action",
+   "id": "e5",
+   "major": true,
+   "num": 6,
+   "pos": 24,
+   "summary": "In the Capulet orchard Romeo overhears Juliet confess her love; they vow to marry.",
+   "title": "Balcony vows",
+   "w": 2,
+   "weight": "major",
+   "x": 24
+  },
+  {
+   "fn": "subplot",
+   "id": "d2",
+   "major": false,
+   "num": 7,
+   "pos": 28,
+   "summary": "The Nurse carries messages between Juliet and Romeo and brings back the plan for the wedding.",
+   "title": "The Nurse as go-between",
+   "w": 0.5,
+   "weight": "detail",
+   "x": 28
+  },
+  {
+   "fn": "rising action",
+   "id": "e6",
+   "major": true,
+   "num": 8,
+   "pos": 32,
+   "summary": "With the Nurse carrying messages, Friar Laurence marries them in secret.",
+   "title": "Secret wedding",
+   "w": 2,
+   "weight": "major",
+   "x": 32
+  },
+  {
+   "fn": "rising action",
+   "id": "d3",
+   "major": false,
+   "num": 9,
+   "pos": 39,
+   "summary": "Secretly Tybalt's kinsman now, Romeo refuses his challenge and speaks of love for the Capulet name.",
+   "title": "Romeo refuses to fight",
+   "w": 0.5,
+   "weight": "detail",
+   "x": 39
+  },
+  {
+   "fn": "turning point",
+   "id": "e7",
+   "major": true,
+   "num": 10,
+   "pos": 42,
+   "summary": "Romeo refuses Tybalt's challenge; Mercutio fights instead and is killed when Romeo intervenes.",
+   "title": "Mercutio killed",
+   "w": 2,
+   "weight": "major",
+   "x": 42
+  },
+  {
+   "fn": "turning point",
+   "id": "e8",
+   "major": true,
+   "num": 11,
+   "pos": 45,
+   "summary": "Enraged by Mercutio's death, Romeo kills Tybalt.",
+   "title": "Romeo kills Tybalt",
+   "w": 2,
+   "weight": "major",
+   "x": 45
+  },
+  {
+   "fn": "rising action",
+   "id": "e9",
+   "major": true,
+   "num": 12,
+   "pos": 49,
+   "summary": "The Prince banishes Romeo to Mantua instead of executing him.",
+   "title": "Romeo banished",
+   "w": 2,
+   "weight": "major",
+   "x": 49
+  },
+  {
+   "fn": "rising action",
+   "id": "e10",
+   "major": false,
+   "num": 13,
+   "pos": 55,
+   "summary": "Romeo spends one night with Juliet before fleeing at dawn.",
+   "title": "Wedding night",
+   "w": 1,
+   "weight": "minor",
+   "x": 55
+  },
+  {
+   "fn": "crisis",
+   "id": "e11",
+   "major": true,
+   "num": 14,
+   "pos": 61,
+   "summary": "Lord Capulet orders Juliet to marry Paris in three days and threatens to disown her.",
+   "title": "Forced match with Paris",
+   "w": 2,
+   "weight": "major",
+   "x": 61
+  },
+  {
+   "fn": "crisis",
+   "id": "e12",
+   "major": false,
+   "num": 15,
+   "pos": 64,
+   "summary": "The Nurse advises Juliet to forget Romeo and marry Paris; Juliet stops confiding in her.",
+   "title": "The Nurse turns",
+   "w": 1,
+   "weight": "minor",
+   "x": 64
+  },
+  {
+   "fn": "rising action",
+   "id": "e13",
+   "major": true,
+   "num": 16,
+   "pos": 69,
+   "summary": "Friar Laurence gives Juliet a potion to fake her death and promises to send word to Romeo.",
+   "title": "The Friar's potion",
+   "w": 2,
+   "weight": "major",
+   "x": 69
+  },
+  {
+   "fn": "rising action",
+   "id": "e14",
+   "major": true,
+   "num": 17,
+   "pos": 76,
+   "summary": "Juliet drinks the potion, is mourned as dead and laid in the Capulet tomb.",
+   "title": "Juliet's false death",
+   "w": 2,
+   "weight": "major",
+   "x": 76
+  },
+  {
+   "fn": "falling action",
+   "id": "e15",
+   "major": false,
+   "num": 18,
+   "pos": 81,
+   "summary": "The Friar's letter never reaches Romeo, who hears only that Juliet is dead.",
+   "title": "The letter fails",
+   "w": 1,
+   "weight": "minor",
+   "x": 81
+  },
+  {
+   "fn": "falling action",
+   "id": "d4",
+   "major": false,
+   "num": 19,
+   "pos": 83,
+   "summary": "In Mantua Romeo buys poison from a poor apothecary and rides for Verona.",
+   "title": "Romeo buys poison",
+   "w": 0.5,
+   "weight": "detail",
+   "x": 83
+  },
+  {
+   "fn": "climax",
+   "id": "e16",
+   "major": false,
+   "num": 20,
+   "pos": 86,
+   "summary": "At the tomb Romeo fights and kills Paris.",
+   "title": "Romeo kills Paris",
+   "w": 1,
+   "weight": "minor",
+   "x": 86
+  },
+  {
+   "fn": "climax",
+   "id": "e17",
+   "major": true,
+   "num": 21,
+   "pos": 91,
+   "summary": "Believing Juliet dead, Romeo drinks poison beside her.",
+   "title": "Romeo's suicide",
+   "w": 2,
+   "weight": "major",
+   "x": 91
+  },
+  {
+   "fn": "climax",
+   "id": "e18",
+   "major": true,
+   "num": 22,
+   "pos": 94,
+   "summary": "Juliet wakes, finds Romeo dead and stabs herself with his dagger.",
+   "title": "Juliet's suicide",
+   "w": 2,
+   "weight": "major",
+   "x": 94
+  },
+  {
+   "fn": "resolution",
+   "id": "d5",
+   "major": false,
+   "num": 23,
+   "pos": 96,
+   "summary": "Friar Laurence tells the Prince and the families about the secret marriage and the failed plan.",
+   "title": "The Friar tells all",
+   "w": 0.5,
+   "weight": "detail",
+   "x": 96
+  },
+  {
+   "fn": "resolution",
+   "id": "e19",
+   "major": true,
+   "num": 24,
+   "pos": 98,
+   "summary": "Hearing the whole story, the grieving Montagues and Capulets end their feud.",
+   "title": "Families reconcile",
+   "w": 2,
+   "weight": "major",
+   "x": 98
+  }
+ ],
+ "chars": [
+  {
+   "id": "c1",
+   "name": "Romeo",
+   "role": "protagonist"
+  },
+  {
+   "id": "c2",
+   "name": "Juliet",
+   "role": "protagonist"
+  },
+  {
+   "id": "c3",
+   "name": "Friar Laurence",
+   "role": "mentor"
+  },
+  {
+   "id": "c4",
+   "name": "Mercutio",
+   "role": "ally"
+  },
+  {
+   "id": "c5",
+   "name": "Tybalt",
+   "role": "antagonist"
+  },
+  {
+   "id": "c6",
+   "name": "The Nurse",
+   "role": "supporting"
+  },
+  {
+   "id": "c7",
+   "name": "Lord Capulet",
+   "role": "supporting"
+  },
+  {
+   "id": "c8",
+   "name": "Paris",
+   "role": "minor"
+  }
+ ],
+ "compared": [
+  "fa",
+  "fb",
+  "fc"
+ ],
+ "consensus": {
+  "all_drop": [
+   "d1",
+   "d3"
+  ],
+  "all_keep": [
+   "e4",
+   "e5",
+   "e6",
+   "e8",
+   "e9",
+   "e11",
+   "e14",
+   "e19"
+  ],
+  "only_one": [
+   [
+    "e2",
+    "fc"
+   ],
+   [
+    "e3",
+    "fb"
+   ],
+   [
+    "d2",
+    "fb"
+   ],
+   [
+    "e10",
+    "fb"
+   ],
+   [
+    "e12",
+    "fb"
+   ],
+   [
+    "d4",
+    "fa"
+   ],
+   [
+    "e17",
+    "fb"
+   ],
+   [
+    "e18",
+    "fb"
+   ],
+   [
+    "d5",
+    "fa"
+   ]
+  ]
+ },
+ "disagree": [
+  {
+   "d": 0.6666666666666666,
+   "dn": 20,
+   "id": "e7"
+  },
+  {
+   "d": 0.6666666666666666,
+   "dn": 20,
+   "id": "e13"
+  },
+  {
+   "d": 0.6666666666666666,
+   "dn": 20,
+   "id": "e18"
+  },
+  {
+   "d": 0.6666666666666666,
+   "dn": 20,
+   "id": "e1"
+  },
+  {
+   "d": 0.6666666666666666,
+   "dn": 20,
+   "id": "e2"
+  },
+  {
+   "d": 0.6666666666666666,
+   "dn": 20,
+   "id": "e10"
+  },
+  {
+   "d": 0.6666666666666666,
+   "dn": 20,
+   "id": "d2"
+  },
+  {
+   "d": 0.6666666666666666,
+   "dn": 20,
+   "id": "d4"
+  },
+  {
+   "d": 0.4666666666666667,
+   "dn": 14,
+   "id": "e17"
+  },
+  {
+   "d": 0.4,
+   "dn": 12,
+   "id": "e3"
+  },
+  {
+   "d": 0.4,
+   "dn": 12,
+   "id": "e12"
+  },
+  {
+   "d": 0.4,
+   "dn": 12,
+   "id": "e15"
+  },
+  {
+   "d": 0.4,
+   "dn": 12,
+   "id": "d5"
+  },
+  {
+   "d": 0.26666666666666666,
+   "dn": 8,
+   "id": "e5"
+  },
+  {
+   "d": 0.26666666666666666,
+   "dn": 8,
+   "id": "e6"
+  },
+  {
+   "d": 0.26666666666666666,
+   "dn": 8,
+   "id": "e8"
+  },
+  {
+   "d": 0.26666666666666666,
+   "dn": 8,
+   "id": "e14"
+  },
+  {
+   "d": 0.26666666666666666,
+   "dn": 8,
+   "id": "e19"
+  },
+  {
+   "d": 0.2,
+   "dn": 6,
+   "id": "e16"
+  }
+ ],
+ "fics": [
+  {
+   "author": "lark_and_nightingale",
+   "beats": [
+    {
+     "id": "e1",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "The same brawl, told in a line.",
+     "num": 1,
+     "o": "e1",
+     "pos": 3,
+     "rel": "same",
+     "shift": 0,
+     "sim": 0.9,
+     "summary": "The servants of the two houses brawl in the square, as in the old story.",
+     "title": "Brawl in the square",
+     "weight": "minor",
+     "x": 3
+    },
+    {
+     "id": "e2",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same meeting, told in summary.",
+     "num": 4,
+     "o": "e4",
+     "pos": 7,
+     "rel": "same",
+     "shift": -11,
+     "sim": 0.92,
+     "summary": "Romeo meets Juliet at the Capulet feast.",
+     "title": "Meeting at the feast",
+     "weight": "major",
+     "x": 7
+    },
+    {
+     "id": "e3",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same balcony vows.",
+     "num": 6,
+     "o": "e5",
+     "pos": 11,
+     "rel": "same",
+     "shift": -13,
+     "sim": 0.9,
+     "summary": "They promise themselves to each other beneath her balcony.",
+     "title": "Balcony promise",
+     "weight": "major",
+     "x": 11
+    },
+    {
+     "id": "e4",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same secret wedding by the Friar.",
+     "num": 8,
+     "o": "e6",
+     "pos": 15,
+     "rel": "same",
+     "shift": -17,
+     "sim": 0.94,
+     "summary": "Friar Laurence marries them in secret.",
+     "title": "Secret wedding",
+     "weight": "major",
+     "x": 15
+    },
+    {
+     "id": "e5",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same death; Romeo's attempt to part them is not shown.",
+     "num": 10,
+     "o": "e7",
+     "pos": 19,
+     "rel": "same",
+     "shift": -23,
+     "sim": 0.88,
+     "summary": "Tybalt kills Mercutio.",
+     "title": "Mercutio killed",
+     "weight": "major",
+     "x": 19
+    },
+    {
+     "id": "e6",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same revenge killing.",
+     "num": 11,
+     "o": "e8",
+     "pos": 22,
+     "rel": "same",
+     "shift": -23,
+     "sim": 0.93,
+     "summary": "Romeo kills Tybalt in return.",
+     "title": "Romeo kills Tybalt",
+     "weight": "major",
+     "x": 22
+    },
+    {
+     "id": "e7",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same exile to Mantua.",
+     "num": 12,
+     "o": "e9",
+     "pos": 25,
+     "rel": "same",
+     "shift": -24,
+     "sim": 0.94,
+     "summary": "The Prince sends Romeo into exile in Mantua.",
+     "title": "Exile to Mantua",
+     "weight": "major",
+     "x": 25
+    },
+    {
+     "id": "e8",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same match with Paris; no threat to disown her.",
+     "num": 14,
+     "o": "e11",
+     "pos": 29,
+     "rel": "same",
+     "shift": -32,
+     "sim": 0.82,
+     "summary": "Lord Capulet promises Juliet to Paris.",
+     "title": "Promised to Paris",
+     "weight": "major",
+     "x": 29
+    },
+    {
+     "id": "e9",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same potion plan.",
+     "num": 16,
+     "o": "e13",
+     "pos": 33,
+     "rel": "same",
+     "shift": -36,
+     "sim": 0.9,
+     "summary": "The Friar gives Juliet the sleeping potion.",
+     "title": "The sleeping potion",
+     "weight": "major",
+     "x": 33
+    },
+    {
+     "id": "e10",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same false death and burial.",
+     "num": 17,
+     "o": "e14",
+     "pos": 37,
+     "rel": "same",
+     "shift": -39,
+     "sim": 0.93,
+     "summary": "Juliet is mourned and laid in the tomb.",
+     "title": "Laid in the tomb",
+     "weight": "major",
+     "x": 37
+    },
+    {
+     "id": "e11",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "Delayed news replaces the lost letter and changes when Romeo arrives.",
+     "num": 18,
+     "o": "e15",
+     "pos": 50,
+     "rel": "altered",
+     "shift": -31,
+     "sim": 0.6,
+     "summary": "A spring storm floods the Mantua road and Balthasar brings the news a day late, so Romeo reaches the vault only at dawn.",
+     "title": "Storm delays Balthasar",
+     "weight": "minor",
+     "x": 50
+    },
+    {
+     "id": "e17",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "Same poison and the same ride to the tomb, told in a line.",
+     "num": 19,
+     "o": "d4",
+     "pos": 55,
+     "rel": "same",
+     "shift": -28,
+     "sim": 0.8,
+     "summary": "Hearing at last that Juliet is dead, Romeo sets out from Mantua with poison.",
+     "title": "Romeo sets out with poison",
+     "weight": "detail",
+     "x": 55
+    },
+    {
+     "id": "e12",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Juliet wakes before Romeo drinks: his suicide is averted.",
+     "num": 21,
+     "o": "e17",
+     "pos": 62,
+     "rel": "inverted",
+     "shift": -29,
+     "sim": 0.55,
+     "summary": "Juliet wakes as Romeo lifts the poison and knocks the vial from his hand.",
+     "title": "Juliet wakes in time",
+     "weight": "major",
+     "x": 62
+    },
+    {
+     "id": "e13",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": true,
+     "note": "Romeo lowers his sword and Paris lives.",
+     "num": 20,
+     "o": "e16",
+     "pos": 72,
+     "rel": "inverted",
+     "shift": -14,
+     "sim": 0.5,
+     "summary": "Paris arrives with a torch; remembering what killing Tybalt cost him, Romeo lowers his sword.",
+     "title": "Romeo spares Paris",
+     "weight": "minor",
+     "x": 72
+    },
+    {
+     "id": "e14",
+     "is_best": false,
+     "kind": "new",
+     "major": true,
+     "moved": false,
+     "note": "The lovers escape Verona together.",
+     "num": null,
+     "o": null,
+     "pos": 82,
+     "rel": "new",
+     "shift": null,
+     "sim": null,
+     "summary": "Romeo and Juliet leave Verona together before sunrise.",
+     "title": "Flight from Verona",
+     "weight": "major",
+     "x": 82
+    },
+    {
+     "id": "e15",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "The truth reaches the Prince in the lovers' own letters, not from the Friar at the tomb.",
+     "num": 23,
+     "o": "d5",
+     "pos": 90,
+     "rel": "altered",
+     "shift": -6,
+     "sim": 0.5,
+     "summary": "From Mantua they write to both houses, and the Friar reads the letters before the Prince.",
+     "title": "Letters to both houses",
+     "weight": "minor",
+     "x": 90
+    },
+    {
+     "id": "e16",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Peace comes from shame at a near-tragedy, not from grief.",
+     "num": 24,
+     "o": "e19",
+     "pos": 97,
+     "rel": "altered",
+     "shift": -1,
+     "sim": 0.66,
+     "summary": "Shamed by how close they came to burying their children, the families make peace and hold an open wedding feast.",
+     "title": "Truce and open wedding",
+     "weight": "major",
+     "x": 97
+    }
+   ],
+   "best": {
+    "d4": "e17",
+    "d5": "e15",
+    "e1": "e1",
+    "e11": "e8",
+    "e13": "e9",
+    "e14": "e10",
+    "e15": "e11",
+    "e16": "e13",
+    "e17": "e12",
+    "e19": "e16",
+    "e4": "e2",
+    "e5": "e3",
+    "e6": "e4",
+    "e7": "e5",
+    "e8": "e6",
+    "e9": "e7"
+   },
+   "charrows": [
+    {
+     "added": [
+      "restrained"
+     ],
+     "f": "c1",
+     "fname": "Romeo",
+     "kept": [
+      "impulsive",
+      "passionate"
+     ],
+     "lost": [
+      "rash"
+     ],
+     "match": 0.76,
+     "motiveSim": 0.8,
+     "name": "Romeo",
+     "note": "Still wants Juliet above all, but now refuses to kill again.",
+     "o": "c1",
+     "renamed": false,
+     "role": "protagonist",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.72
+    },
+    {
+     "added": [
+      "quick-witted"
+     ],
+     "f": "c2",
+     "fname": "Juliet",
+     "kept": [
+      "decisive",
+      "brave",
+      "devoted"
+     ],
+     "lost": [
+      "resourceful"
+     ],
+     "match": 0.865,
+     "motiveSim": 0.85,
+     "name": "Juliet",
+     "note": "Wants a life with Romeo; escape replaces defiance unto death.",
+     "o": "c2",
+     "renamed": false,
+     "role": "protagonist",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.88
+    },
+    {
+     "added": [],
+     "f": "c3",
+     "fname": "Friar Laurence",
+     "kept": [
+      "well-meaning",
+      "scheming"
+     ],
+     "lost": [
+      "cautious",
+      "learned"
+     ],
+     "match": 0.85,
+     "motiveSim": 0.85,
+     "name": "Friar Laurence",
+     "note": "Same aim: reunite the lovers and end the feud.",
+     "o": "c3",
+     "renamed": false,
+     "role": "mentor",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.85
+    },
+    {
+     "added": [],
+     "f": "c4",
+     "fname": "Mercutio",
+     "kept": [
+      "loyal"
+     ],
+     "lost": [
+      "witty",
+      "mercurial",
+      "cynical"
+     ],
+     "match": 0.6,
+     "motiveSim": 0.5,
+     "name": "Mercutio",
+     "note": "Barely characterised; his motive is not shown.",
+     "o": "c4",
+     "renamed": false,
+     "role": "ally",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.7
+    },
+    {
+     "added": [],
+     "f": "c5",
+     "fname": "Tybalt",
+     "kept": [
+      "hot-headed",
+      "vengeful"
+     ],
+     "lost": [
+      "proud",
+      "skilled"
+     ],
+     "match": 0.8,
+     "motiveSim": 0.75,
+     "name": "Tybalt",
+     "note": "Same grudge against Romeo, stated briefly.",
+     "o": "c5",
+     "renamed": false,
+     "role": "antagonist",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.85
+    },
+    {
+     "added": [],
+     "f": null,
+     "fname": null,
+     "kept": [],
+     "lost": [
+      "affectionate",
+      "bawdy",
+      "practical",
+      "talkative"
+     ],
+     "match": null,
+     "motiveSim": null,
+     "name": "The Nurse",
+     "note": "The Nurse does not appear.",
+     "o": "c6",
+     "renamed": false,
+     "role": "supporting",
+     "state": "absent",
+     "status_label": "Absent",
+     "traitSim": null
+    },
+    {
+     "added": [],
+     "f": "c6",
+     "fname": "Lord Capulet",
+     "kept": [
+      "domineering",
+      "proud"
+     ],
+     "lost": [
+      "volatile"
+     ],
+     "match": 0.825,
+     "motiveSim": 0.8,
+     "name": "Lord Capulet",
+     "note": "Same wish to marry Juliet to Paris; ends ashamed rather than bereaved.",
+     "o": "c7",
+     "renamed": false,
+     "role": "supporting",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.85
+    },
+    {
+     "added": [],
+     "f": "c7",
+     "fname": "Paris",
+     "kept": [
+      "courteous"
+     ],
+     "lost": [
+      "conventional",
+      "persistent"
+     ],
+     "match": 0.825,
+     "motiveSim": 0.9,
+     "name": "Paris",
+     "note": "Still wants Juliet, but survives the tomb.",
+     "o": "c8",
+     "renamed": false,
+     "role": "minor",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.75
+    }
+   ],
+   "divergence": "Departs at the vault, about 60% through: Balthasar's delay lets Juliet wake before Romeo drinks, so neither lover dies.",
+   "id": "fa",
+   "label": "Wake Before Dawn",
+   "lane": 0,
+   "moved": [
+    {
+     "again": false,
+     "beat": "e13",
+     "dist": 1,
+     "o": "e16",
+     "phrase": "now comes after",
+     "ref": "e17"
+    }
+   ],
+   "newchars": [
+    {
+     "added": [
+      "loyal",
+      "unlucky"
+     ],
+     "f": "c8",
+     "fname": "Balthasar",
+     "note": "Romeo's servant gains a role: his delay changes the ending."
+    }
+   ],
+   "omit_note": {
+    "d1": "Tybalt's grudge is assumed, never shown.",
+    "d2": "No go-between: the Nurse does not appear.",
+    "d3": "Romeo never refuses the duel; Tybalt simply kills Mercutio.",
+    "e10": "No wedding night.",
+    "e12": "The Nurse never appears, so she cannot turn.",
+    "e18": "Juliet has no reason to take her life.",
+    "e2": "Rosaline is cut; Romeo starts the story ready to fall in love.",
+    "e3": "Paris's suit happens offstage."
+   },
+   "rel": {
+    "d1": "omitted",
+    "d2": "omitted",
+    "d3": "omitted",
+    "d4": "same",
+    "d5": "altered",
+    "e1": "same",
+    "e10": "omitted",
+    "e11": "same",
+    "e12": "omitted",
+    "e13": "same",
+    "e14": "same",
+    "e15": "altered",
+    "e16": "inverted",
+    "e17": "inverted",
+    "e18": "omitted",
+    "e19": "altered",
+    "e2": "omitted",
+    "e3": "omitted",
+    "e4": "same",
+    "e5": "same",
+    "e6": "same",
+    "e7": "same",
+    "e8": "same",
+    "e9": "same"
+   },
+   "sim": {
+    "d4": 0.8,
+    "d5": 0.5,
+    "e1": 0.9,
+    "e11": 0.82,
+    "e13": 0.9,
+    "e14": 0.93,
+    "e15": 0.6,
+    "e16": 0.5,
+    "e17": 0.55,
+    "e19": 0.66,
+    "e4": 0.92,
+    "e5": 0.9,
+    "e6": 0.94,
+    "e7": 0.88,
+    "e8": 0.93,
+    "e9": 0.94
+   },
+   "state": "compared",
+   "state_label": "Compared",
+   "themes": {
+    "added": [
+     "mercy",
+     "chance"
+    ],
+    "dropped": [
+     "fate",
+     "haste",
+     "death"
+    ],
+    "shared": [
+     "love",
+     "feud",
+     "family"
+    ]
+   },
+   "timing": {
+    "biggest": "e10",
+    "drift": 20.4375,
+    "earlier": 15,
+    "later": 0,
+    "mean_shift": -20.4375
+   },
+   "title": "Wake Before Dawn",
+   "v": {
+    "d1": 0.0,
+    "d2": 0.0,
+    "d3": 0.0,
+    "d4": 1.0,
+    "d5": 0.6,
+    "e1": 1.0,
+    "e10": 0.0,
+    "e11": 1.0,
+    "e12": 0.0,
+    "e13": 1.0,
+    "e14": 1.0,
+    "e15": 0.6,
+    "e16": 0.3,
+    "e17": 0.3,
+    "e18": 0.0,
+    "e19": 0.6,
+    "e2": 0.0,
+    "e3": 0.0,
+    "e4": 1.0,
+    "e5": 1.0,
+    "e6": 1.0,
+    "e7": 1.0,
+    "e8": 1.0,
+    "e9": 1.0
+   },
+   "verdict": "A fix-it fic that keeps every major beat of the first two acts almost verbatim, compressed into its first third, then inverts the tragic climax. Motivations stay close to canon; what changes the outcome is chance and Romeo's new restraint."
+  },
+  {
+   "author": "angelica_writes",
+   "beats": [
+    {
+     "id": "e1",
+     "is_best": false,
+     "kind": "new",
+     "major": false,
+     "moved": false,
+     "note": "Invents the Nurse's grief for her own daughter as the root of her choices.",
+     "num": null,
+     "o": null,
+     "pos": 3,
+     "rel": "new",
+     "shift": null,
+     "sim": null,
+     "summary": "The Nurse remembers nursing Juliet after her own daughter Susan died.",
+     "title": "Susan's death",
+     "weight": "minor",
+     "x": 3
+    },
+    {
+     "id": "e2",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "Paris's suit arrives through Lady Capulet and the Nurse, not Capulet.",
+     "num": 3,
+     "o": "e3",
+     "pos": 9,
+     "rel": "altered",
+     "shift": -3,
+     "sim": 0.62,
+     "summary": "Lady Capulet tells the Nurse that Count Paris wants Juliet; the Nurse teases Juliet about husbands.",
+     "title": "Paris's suit",
+     "weight": "minor",
+     "x": 9
+    },
+    {
+     "id": "e3",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same meeting, seen only in its afterglow.",
+     "num": 4,
+     "o": "e4",
+     "pos": 15,
+     "rel": "same",
+     "shift": -3,
+     "sim": 0.82,
+     "summary": "Juliet meets Romeo at the feast and comes home lit like a lantern.",
+     "title": "Juliet meets a Montague",
+     "weight": "major",
+     "x": 15
+    },
+    {
+     "id": "e17",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "The same go-between role, told by the Nurse herself.",
+     "num": 7,
+     "o": "d2",
+     "pos": 19,
+     "rel": "same",
+     "shift": -9,
+     "sim": 0.85,
+     "summary": "The Nurse carries messages between Juliet and the Montague boy.",
+     "title": "Carrying messages",
+     "weight": "detail",
+     "x": 19
+    },
+    {
+     "id": "e4",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": true,
+     "note": "The balcony scene happens offstage; the Nurse keeps watch.",
+     "num": 6,
+     "o": "e5",
+     "pos": 22,
+     "rel": "altered",
+     "shift": -2,
+     "sim": 0.58,
+     "summary": "The Nurse keeps watch at the orchard wall while Juliet and Romeo meet.",
+     "title": "Watch at the orchard wall",
+     "weight": "major",
+     "x": 22
+    },
+    {
+     "id": "e5",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same secret wedding.",
+     "num": 8,
+     "o": "e6",
+     "pos": 29,
+     "rel": "same",
+     "shift": -3,
+     "sim": 0.9,
+     "summary": "The Nurse walks Juliet to Friar Laurence's cell, where he marries them in secret.",
+     "title": "Secret wedding",
+     "weight": "major",
+     "x": 29
+    },
+    {
+     "id": "e6",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Tybalt's death is grieved, not justified; Mercutio is never mentioned.",
+     "num": 11,
+     "o": "e8",
+     "pos": 38,
+     "rel": "altered",
+     "shift": -7,
+     "sim": 0.55,
+     "summary": "News reaches the Nurse in the street: Tybalt is dead by Romeo's hand, and she grieves him.",
+     "title": "Tybalt's death",
+     "weight": "major",
+     "x": 38
+    },
+    {
+     "id": "e7",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same banishment.",
+     "num": 12,
+     "o": "e9",
+     "pos": 43,
+     "rel": "same",
+     "shift": -6,
+     "sim": 0.9,
+     "summary": "Romeo is banished from Verona.",
+     "title": "Romeo banished",
+     "weight": "major",
+     "x": 43
+    },
+    {
+     "id": "e8",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "Same wedding night, arranged by the Nurse.",
+     "num": 13,
+     "o": "e10",
+     "pos": 47,
+     "rel": "same",
+     "shift": -8,
+     "sim": 0.85,
+     "summary": "The Nurse fetches Romeo to Juliet's room on a rope ladder for one night.",
+     "title": "Rope-ladder night",
+     "weight": "minor",
+     "x": 47
+    },
+    {
+     "id": "e9",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same ultimatum from Capulet.",
+     "num": 14,
+     "o": "e11",
+     "pos": 55,
+     "rel": "same",
+     "shift": -6,
+     "sim": 0.9,
+     "summary": "Lord Capulet screams that Juliet will marry Paris or starve in the streets.",
+     "title": "Capulet's ultimatum",
+     "weight": "major",
+     "x": 55
+    },
+    {
+     "id": "e10",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same advice, reframed as protective love rather than betrayal.",
+     "num": 15,
+     "o": "e12",
+     "pos": 61,
+     "rel": "altered",
+     "shift": -3,
+     "sim": 0.6,
+     "summary": "The Nurse tells Juliet to take Paris and forget Romeo, to keep her alive.",
+     "title": "The Nurse urges Paris",
+     "weight": "major",
+     "x": 61
+    },
+    {
+     "id": "e11",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "The potion plan is only glimpsed through Juliet's calm.",
+     "num": 16,
+     "o": "e13",
+     "pos": 70,
+     "rel": "altered",
+     "shift": 1,
+     "sim": 0.45,
+     "summary": "Juliet returns from the Friar's cell strangely calm; the Nurse senses a plan.",
+     "title": "Too calm",
+     "weight": "minor",
+     "x": 70
+    },
+    {
+     "id": "e12",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same false death, from the one who finds her.",
+     "num": 17,
+     "o": "e14",
+     "pos": 76,
+     "rel": "same",
+     "shift": 0,
+     "sim": 0.86,
+     "summary": "The Nurse finds Juliet cold in her bed and wails loudest of all.",
+     "title": "Found cold",
+     "weight": "major",
+     "x": 76
+    },
+    {
+     "id": "e13",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Romeo's suicide is reported, not shown.",
+     "num": 21,
+     "o": "e17",
+     "pos": 85,
+     "rel": "same",
+     "shift": -6,
+     "sim": 0.8,
+     "summary": "The Nurse is told how Romeo drank poison in the vault.",
+     "title": "Romeo drinks poison",
+     "weight": "major",
+     "x": 85
+    },
+    {
+     "id": "e14",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Juliet's death is reported, not shown.",
+     "num": 22,
+     "o": "e18",
+     "pos": 88,
+     "rel": "same",
+     "shift": -6,
+     "sim": 0.82,
+     "summary": "Juliet woke and killed herself with Romeo's dagger.",
+     "title": "Juliet takes the dagger",
+     "weight": "major",
+     "x": 88
+    },
+    {
+     "id": "e15",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Same reconciliation over the bodies.",
+     "num": 24,
+     "o": "e19",
+     "pos": 93,
+     "rel": "same",
+     "shift": -5,
+     "sim": 0.85,
+     "summary": "At the tomb the two fathers clasp hands over the bodies.",
+     "title": "Fathers clasp hands",
+     "weight": "major",
+     "x": 93
+    },
+    {
+     "id": "e16",
+     "is_best": false,
+     "kind": "new",
+     "major": true,
+     "moved": false,
+     "note": "Adds an epilogue of the Nurse's guilt.",
+     "num": null,
+     "o": null,
+     "pos": 98,
+     "rel": "new",
+     "shift": null,
+     "sim": null,
+     "summary": "The Nurse sits alone with Juliet's old cradle, unsure what she should have done.",
+     "title": "Alone in the nursery",
+     "weight": "major",
+     "x": 98
+    }
+   ],
+   "best": {
+    "d2": "e17",
+    "e10": "e8",
+    "e11": "e9",
+    "e12": "e10",
+    "e13": "e11",
+    "e14": "e12",
+    "e17": "e13",
+    "e18": "e14",
+    "e19": "e15",
+    "e3": "e2",
+    "e4": "e3",
+    "e5": "e4",
+    "e6": "e5",
+    "e8": "e6",
+    "e9": "e7"
+   },
+   "charrows": [
+    {
+     "added": [
+      "charming"
+     ],
+     "f": "c3",
+     "fname": "Romeo",
+     "kept": [
+      "passionate",
+      "romantic"
+     ],
+     "lost": [
+      "impulsive",
+      "loyal"
+     ],
+     "match": 0.7749999999999999,
+     "motiveSim": 0.85,
+     "name": "Romeo",
+     "note": "Seen from outside; still wants only Juliet.",
+     "o": "c1",
+     "renamed": false,
+     "role": "protagonist",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.7
+    },
+    {
+     "added": [
+      "radiant",
+      "defiant"
+     ],
+     "f": "c2",
+     "fname": "Juliet",
+     "kept": [
+      "devoted",
+      "brave"
+     ],
+     "lost": [
+      "decisive",
+      "resourceful"
+     ],
+     "match": 0.8400000000000001,
+     "motiveSim": 0.9,
+     "name": "Juliet",
+     "note": "Same desire to be with Romeo.",
+     "o": "c2",
+     "renamed": false,
+     "role": "protagonist",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.78
+    },
+    {
+     "added": [
+      "secretive",
+      "kind"
+     ],
+     "f": "c7",
+     "fname": "Friar Laurence",
+     "kept": [
+      "well-meaning"
+     ],
+     "lost": [
+      "cautious",
+      "scheming",
+      "learned"
+     ],
+     "match": 0.6499999999999999,
+     "motiveSim": 0.6,
+     "name": "Friar Laurence",
+     "note": "His plan is unseen and his motive unstated.",
+     "o": "c3",
+     "renamed": false,
+     "role": "mentor",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.7
+    },
+    {
+     "added": [],
+     "f": null,
+     "fname": null,
+     "kept": [],
+     "lost": [
+      "witty",
+      "mercurial",
+      "cynical",
+      "loyal"
+     ],
+     "match": null,
+     "motiveSim": null,
+     "name": "Mercutio",
+     "note": "Mercutio is cut entirely.",
+     "o": "c4",
+     "renamed": false,
+     "role": "ally",
+     "state": "absent",
+     "status_label": "Absent",
+     "traitSim": null
+    },
+    {
+     "added": [
+      "warm"
+     ],
+     "f": "c4",
+     "fname": "Tybalt",
+     "kept": [
+      "hot-headed"
+     ],
+     "lost": [
+      "proud",
+      "vengeful",
+      "skilled"
+     ],
+     "match": 0.375,
+     "motiveSim": 0.35,
+     "name": "Tybalt",
+     "note": "Recast as a beloved cousin; his grudge against Romeo is never shown.",
+     "o": "c5",
+     "renamed": false,
+     "role": "antagonist",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.4
+    },
+    {
+     "added": [
+      "protective",
+      "grieving"
+     ],
+     "f": "c1",
+     "fname": "The Nurse",
+     "kept": [
+      "affectionate",
+      "practical",
+      "bawdy"
+     ],
+     "lost": [
+      "talkative"
+     ],
+     "match": 0.5,
+     "motiveSim": 0.4,
+     "name": "The Nurse",
+     "note": "Canon's Nurse wants Juliet well married; here she acts from fear of burying another daughter.",
+     "o": "c6",
+     "renamed": false,
+     "role": "supporting",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.6
+    },
+    {
+     "added": [
+      "tyrannical"
+     ],
+     "f": "c5",
+     "fname": "Lord Capulet",
+     "kept": [
+      "domineering",
+      "volatile"
+     ],
+     "lost": [
+      "proud"
+     ],
+     "match": 0.865,
+     "motiveSim": 0.85,
+     "name": "Lord Capulet",
+     "note": "Same demand that Juliet marry Paris.",
+     "o": "c7",
+     "renamed": false,
+     "role": "supporting",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.88
+    },
+    {
+     "added": [
+      "wealthy",
+      "eligible"
+     ],
+     "f": "c8",
+     "fname": "Paris",
+     "kept": [],
+     "lost": [
+      "courteous",
+      "conventional",
+      "persistent"
+     ],
+     "match": 0.8,
+     "motiveSim": 0.9,
+     "name": "Paris",
+     "note": "Same suit for Juliet, seen only as a prospect.",
+     "o": "c8",
+     "renamed": false,
+     "role": "minor",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.7
+    }
+   ],
+   "divergence": "Departs in its first lines with invented backstory (the death of Susan), but the plot holds; the decisive change is the Nurse's motive at the \"marry Paris\" beat, about 60% through.",
+   "id": "fb",
+   "label": "The Nurse's Tale",
+   "lane": 1,
+   "moved": [
+    {
+     "again": false,
+     "beat": "e4",
+     "dist": 1,
+     "o": "e5",
+     "phrase": "now comes after",
+     "ref": "d2"
+    }
+   ],
+   "newchars": [
+    {
+     "added": [
+      "cool",
+      "ambitious"
+     ],
+     "f": "c6",
+     "fname": "Lady Capulet",
+     "note": "Lady Capulet gains a voice as the match-maker."
+    },
+    {
+     "added": [],
+     "f": "c9",
+     "fname": "Susan",
+     "note": "The Nurse's dead daughter, remembered."
+    }
+   ],
+   "omit_note": {
+    "d1": "Tybalt is warm here; his grudge never appears.",
+    "d3": "The duel is only reported, so Romeo's refusal is lost.",
+    "d4": "The poison is reported, never bought.",
+    "d5": "Nobody explains what happened; the Nurse is left guessing.",
+    "e1": "No opening brawl; the feud stays in the background.",
+    "e15": "The lost letter is never explained.",
+    "e16": "Paris's death at the tomb goes unmentioned.",
+    "e2": "Rosaline is never mentioned.",
+    "e7": "Mercutio's death is cut entirely."
+   },
+   "rel": {
+    "d1": "omitted",
+    "d2": "same",
+    "d3": "omitted",
+    "d4": "omitted",
+    "d5": "omitted",
+    "e1": "omitted",
+    "e10": "same",
+    "e11": "same",
+    "e12": "altered",
+    "e13": "altered",
+    "e14": "same",
+    "e15": "omitted",
+    "e16": "omitted",
+    "e17": "same",
+    "e18": "same",
+    "e19": "same",
+    "e2": "omitted",
+    "e3": "altered",
+    "e4": "same",
+    "e5": "altered",
+    "e6": "same",
+    "e7": "omitted",
+    "e8": "altered",
+    "e9": "same"
+   },
+   "sim": {
+    "d2": 0.85,
+    "e10": 0.85,
+    "e11": 0.9,
+    "e12": 0.6,
+    "e13": 0.45,
+    "e14": 0.86,
+    "e17": 0.8,
+    "e18": 0.82,
+    "e19": 0.85,
+    "e3": 0.62,
+    "e4": 0.82,
+    "e5": 0.58,
+    "e6": 0.9,
+    "e8": 0.55,
+    "e9": 0.9
+   },
+   "state": "compared",
+   "state_label": "Compared",
+   "themes": {
+    "added": [
+     "grief",
+     "motherhood",
+     "guilt"
+    ],
+    "dropped": [
+     "feud",
+     "haste"
+    ],
+    "shared": [
+     "love",
+     "family",
+     "fate"
+    ]
+   },
+   "timing": {
+    "biggest": "e17",
+    "drift": 4.533333333333333,
+    "earlier": 13,
+    "later": 1,
+    "mean_shift": -4.4
+   },
+   "title": "The Nurse's Tale",
+   "v": {
+    "d1": 0.0,
+    "d2": 1.0,
+    "d3": 0.0,
+    "d4": 0.0,
+    "d5": 0.0,
+    "e1": 0.0,
+    "e10": 1.0,
+    "e11": 1.0,
+    "e12": 0.6,
+    "e13": 0.6,
+    "e14": 1.0,
+    "e15": 0.0,
+    "e16": 0.0,
+    "e17": 1.0,
+    "e18": 1.0,
+    "e19": 1.0,
+    "e2": 0.0,
+    "e3": 0.6,
+    "e4": 1.0,
+    "e5": 0.6,
+    "e6": 1.0,
+    "e7": 0.0,
+    "e8": 0.6,
+    "e9": 1.0
+   },
+   "verdict": "A point-of-view retelling: most canon beats survive, several moved offstage, and the street violence drops away. The biggest difference is motivational: the Nurse's betrayal becomes protective love."
+  },
+  {
+   "author": "oatmilk_quill",
+   "beats": [
+    {
+     "id": "e1",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "The feud is a business price war, with no violence and no Prince.",
+     "num": 1,
+     "o": "e1",
+     "pos": 4,
+     "rel": "altered",
+     "shift": 1,
+     "sim": 0.5,
+     "summary": "Montague Coffee and Capulet Roasters have fought a price war across one street for twenty years.",
+     "title": "Twenty-year price war",
+     "weight": "minor",
+     "x": 4
+    },
+    {
+     "id": "e2",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "Rosaline becomes Rosie, who ends it by text.",
+     "num": 2,
+     "o": "e2",
+     "pos": 10,
+     "rel": "same",
+     "shift": 2,
+     "sim": 0.75,
+     "summary": "Romeo is dumped by text by Rosie, and Mercutio drags him to open-mic night at Capulet Roasters.",
+     "title": "Dumped by text",
+     "weight": "minor",
+     "x": 10
+    },
+    {
+     "id": "e3",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Meet-cute at an open mic; Tybalt exposes Romeo as in canon.",
+     "num": 4,
+     "o": "e4",
+     "pos": 18,
+     "rel": "same",
+     "shift": 0,
+     "sim": 0.72,
+     "summary": "Romeo hears Juliet sing; they talk until closing and learn each other's surnames when Tybalt throws him out.",
+     "title": "Open-mic night",
+     "weight": "major",
+     "x": 18
+    },
+    {
+     "id": "e4",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "The balcony becomes a fire escape; same mutual confession.",
+     "num": 6,
+     "o": "e5",
+     "pos": 27,
+     "rel": "same",
+     "shift": 3,
+     "sim": 0.8,
+     "summary": "Juliet confesses on the fire escape that she can't stop thinking about him; Romeo, below, says the same.",
+     "title": "Fire-escape confession",
+     "weight": "major",
+     "x": 27
+    },
+    {
+     "id": "e5",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "Secret dating replaces the secret wedding; Larry takes the Friar's place.",
+     "num": 8,
+     "o": "e6",
+     "pos": 33,
+     "rel": "altered",
+     "shift": 1,
+     "sim": 0.4,
+     "summary": "They date in secret, helped by Nell and by Larry, the landlord sick of the feud.",
+     "title": "Dating in secret",
+     "weight": "minor",
+     "x": 33
+    },
+    {
+     "id": "e6",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Mercutio is humiliated, not killed.",
+     "num": 10,
+     "o": "e7",
+     "pos": 42,
+     "rel": "altered",
+     "shift": 0,
+     "sim": 0.45,
+     "summary": "At the city latte-art championship Tybalt humiliates Mercutio in front of the judges.",
+     "title": "Latte-art humiliation",
+     "weight": "major",
+     "x": 42
+    },
+    {
+     "id": "e7",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Romeo's revenge is a hostile review, not a killing.",
+     "num": 11,
+     "o": "e8",
+     "pos": 49,
+     "rel": "altered",
+     "shift": 4,
+     "sim": 0.45,
+     "summary": "Furious, Romeo posts a scathing anonymous review that triggers a health inspection at Capulet Roasters.",
+     "title": "The anonymous review",
+     "weight": "major",
+     "x": 49
+    },
+    {
+     "id": "e15",
+     "is_best": false,
+     "kind": "new",
+     "major": false,
+     "moved": false,
+     "note": "A business consequence with no canon counterpart.",
+     "num": null,
+     "o": null,
+     "pos": 51,
+     "rel": "new",
+     "shift": null,
+     "sim": null,
+     "summary": "The review triggers a health inspection at Capulet Roasters.",
+     "title": "Health inspection",
+     "weight": "detail",
+     "x": 51
+    },
+    {
+     "id": "e8",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Banishment becomes a ban from the block.",
+     "num": 12,
+     "o": "e9",
+     "pos": 55,
+     "rel": "same",
+     "shift": 6,
+     "sim": 0.65,
+     "summary": "When it comes out that Romeo wrote the review, Mr Capulet bans him from the block.",
+     "title": "Banned from the block",
+     "weight": "major",
+     "x": 55
+    },
+    {
+     "id": "e9",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "The arranged match is driven by a merger.",
+     "num": 14,
+     "o": "e11",
+     "pos": 62,
+     "rel": "same",
+     "shift": 1,
+     "sim": 0.7,
+     "summary": "Mr Capulet announces a merger with Paris Coffee Co. and pushes Juliet to date Paris.",
+     "title": "Merger with Paris Co.",
+     "weight": "major",
+     "x": 62
+    },
+    {
+     "id": "e10",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Faking a breakup replaces faking a death.",
+     "num": 17,
+     "o": "e14",
+     "pos": 71,
+     "rel": "altered",
+     "shift": -5,
+     "sim": 0.4,
+     "summary": "Juliet and Romeo fake a public breakup so their families will relax.",
+     "title": "Fake breakup",
+     "weight": "major",
+     "x": 71
+    },
+    {
+     "id": "e11",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": false,
+     "note": "A viral video, like the lost letter, misleads Romeo.",
+     "num": 18,
+     "o": "e15",
+     "pos": 77,
+     "rel": "altered",
+     "shift": -4,
+     "sim": 0.45,
+     "summary": "A viral video of the staged fight convinces Romeo she meant it.",
+     "title": "Viral video",
+     "weight": "minor",
+     "x": 77
+    },
+    {
+     "id": "e12",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "Romeo's despair becomes a public confession instead of suicide.",
+     "num": 21,
+     "o": "e17",
+     "pos": 86,
+     "rel": "inverted",
+     "shift": -5,
+     "sim": 0.35,
+     "summary": "At the merged shop's grand opening Romeo confesses everything to the whole street.",
+     "title": "Speech at the opening",
+     "weight": "major",
+     "x": 86
+    },
+    {
+     "id": "e13",
+     "is_best": true,
+     "kind": "matched",
+     "major": false,
+     "moved": true,
+     "note": "Paris withdraws instead of dying by Romeo's hand.",
+     "num": 20,
+     "o": "e16",
+     "pos": 91,
+     "rel": "inverted",
+     "shift": 5,
+     "sim": 0.35,
+     "summary": "Paris, relieved, admits he never wanted the merger either.",
+     "title": "Paris bows out",
+     "weight": "minor",
+     "x": 91
+    },
+    {
+     "id": "e14",
+     "is_best": true,
+     "kind": "matched",
+     "major": true,
+     "moved": false,
+     "note": "The families unite because the lovers live, not because they die.",
+     "num": 24,
+     "o": "e19",
+     "pos": 97,
+     "rel": "altered",
+     "shift": -1,
+     "sim": 0.55,
+     "summary": "The two families knock through the wall between their cafés and open one shop together.",
+     "title": "One café",
+     "weight": "major",
+     "x": 97
+    }
+   ],
+   "best": {
+    "e1": "e1",
+    "e11": "e9",
+    "e14": "e10",
+    "e15": "e11",
+    "e16": "e13",
+    "e17": "e12",
+    "e19": "e14",
+    "e2": "e2",
+    "e4": "e3",
+    "e5": "e4",
+    "e6": "e5",
+    "e7": "e6",
+    "e8": "e7",
+    "e9": "e8"
+   },
+   "charrows": [
+    {
+     "added": [
+      "petty",
+      "earnest"
+     ],
+     "f": "c1",
+     "fname": "Romeo",
+     "kept": [
+      "impulsive",
+      "romantic"
+     ],
+     "lost": [
+      "rash",
+      "loyal",
+      "passionate"
+     ],
+     "match": 0.675,
+     "motiveSim": 0.75,
+     "name": "Romeo",
+     "note": "Still wants Juliet; revenge for his friend survives as pettiness.",
+     "o": "c1",
+     "renamed": false,
+     "role": "protagonist",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.6
+    },
+    {
+     "added": [
+      "talented",
+      "independent",
+      "strategic"
+     ],
+     "f": "c2",
+     "fname": "Juliet",
+     "kept": [
+      "devoted"
+     ],
+     "lost": [
+      "decisive",
+      "resourceful",
+      "brave"
+     ],
+     "match": 0.71,
+     "motiveSim": 0.8,
+     "name": "Juliet",
+     "note": "Wants Romeo without wrecking the family business.",
+     "o": "c2",
+     "renamed": false,
+     "role": "protagonist",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.62
+    },
+    {
+     "added": [
+      "weary",
+      "pragmatic"
+     ],
+     "f": "c8",
+     "fname": "Larry",
+     "kept": [],
+     "lost": [
+      "well-meaning",
+      "cautious",
+      "scheming",
+      "learned"
+     ],
+     "match": 0.525,
+     "motiveSim": 0.65,
+     "name": "Friar Laurence",
+     "note": "The Friar's peacemaking falls to Larry the landlord.",
+     "o": "c3",
+     "renamed": true,
+     "role": "mentor",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.4
+    },
+    {
+     "added": [
+      "competitive"
+     ],
+     "f": "c3",
+     "fname": "Mercutio",
+     "kept": [
+      "loyal",
+      "witty"
+     ],
+     "lost": [
+      "mercurial",
+      "cynical"
+     ],
+     "match": 0.535,
+     "motiveSim": 0.45,
+     "name": "Mercutio",
+     "note": "Wants a trophy, not to defend Romeo's honour.",
+     "o": "c4",
+     "renamed": false,
+     "role": "ally",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.62
+    },
+    {
+     "added": [
+      "territorial",
+      "competitive"
+     ],
+     "f": "c4",
+     "fname": "Tybalt",
+     "kept": [
+      "proud"
+     ],
+     "lost": [
+      "hot-headed",
+      "vengeful",
+      "skilled"
+     ],
+     "match": 0.7150000000000001,
+     "motiveSim": 0.68,
+     "name": "Tybalt",
+     "note": "Same pride, aimed at the café's reputation.",
+     "o": "c5",
+     "renamed": false,
+     "role": "antagonist",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.75
+    },
+    {
+     "added": [
+      "loyal",
+      "funny"
+     ],
+     "f": "c7",
+     "fname": "Nell",
+     "kept": [],
+     "lost": [
+      "affectionate",
+      "bawdy",
+      "practical",
+      "talkative"
+     ],
+     "match": 0.475,
+     "motiveSim": 0.45,
+     "name": "The Nurse",
+     "note": "The Nurse becomes Nell, a roommate who never wavers.",
+     "o": "c6",
+     "renamed": true,
+     "role": "supporting",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.5
+    },
+    {
+     "added": [
+      "controlling",
+      "business-minded"
+     ],
+     "f": "c5",
+     "fname": "Mr Capulet",
+     "kept": [
+      "domineering"
+     ],
+     "lost": [
+      "volatile",
+      "proud"
+     ],
+     "match": 0.6699999999999999,
+     "motiveSim": 0.62,
+     "name": "Lord Capulet",
+     "note": "Same control over Juliet; the motive is saving the business.",
+     "o": "c7",
+     "renamed": true,
+     "role": "supporting",
+     "state": "present",
+     "status_label": "Faithful",
+     "traitSim": 0.72
+    },
+    {
+     "added": [
+      "polite",
+      "dutiful",
+      "reluctant"
+     ],
+     "f": "c6",
+     "fname": "Paris",
+     "kept": [],
+     "lost": [
+      "courteous",
+      "conventional",
+      "persistent"
+     ],
+     "match": 0.4,
+     "motiveSim": 0.3,
+     "name": "Paris",
+     "note": "Paris never wanted the match.",
+     "o": "c8",
+     "renamed": false,
+     "role": "minor",
+     "state": "present",
+     "status_label": "Changed",
+     "traitSim": 0.5
+    }
+   ],
+   "divergence": "Departs at the very first beat by recasting the feud as a café price war; from the latte-art duel onward every violent beat is softened or reversed.",
+   "id": "fc",
+   "label": "Rival Roasters",
+   "lane": 2,
+   "moved": [
+    {
+     "again": false,
+     "beat": "e13",
+     "dist": 1,
+     "o": "e16",
+     "phrase": "now comes after",
+     "ref": "e17"
+    }
+   ],
+   "newchars": [
+    {
+     "added": [],
+     "f": "c9",
+     "fname": "Rosie",
+     "note": "Rosie stands in for Rosaline."
+    }
+   ],
+   "omit_note": {
+    "d1": "Tybalt throws Romeo out but swears nothing.",
+    "d2": "Nell helps, but no messages are carried.",
+    "d3": "There is no duel to refuse.",
+    "d4": "No poison.",
+    "d5": "Romeo's public speech takes the place of the Friar's account.",
+    "e10": "No wedding night.",
+    "e12": "Nell never wavers, so there is no betrayal.",
+    "e13": "No potion and no go-between plan.",
+    "e18": "Juliet's death is removed.",
+    "e3": "Paris arrives only through the merger."
+   },
+   "rel": {
+    "d1": "omitted",
+    "d2": "omitted",
+    "d3": "omitted",
+    "d4": "omitted",
+    "d5": "omitted",
+    "e1": "altered",
+    "e10": "omitted",
+    "e11": "same",
+    "e12": "omitted",
+    "e13": "omitted",
+    "e14": "altered",
+    "e15": "altered",
+    "e16": "inverted",
+    "e17": "inverted",
+    "e18": "omitted",
+    "e19": "altered",
+    "e2": "same",
+    "e3": "omitted",
+    "e4": "same",
+    "e5": "same",
+    "e6": "altered",
+    "e7": "altered",
+    "e8": "altered",
+    "e9": "same"
+   },
+   "sim": {
+    "e1": 0.5,
+    "e11": 0.7,
+    "e14": 0.4,
+    "e15": 0.45,
+    "e16": 0.35,
+    "e17": 0.35,
+    "e19": 0.55,
+    "e2": 0.75,
+    "e4": 0.72,
+    "e5": 0.8,
+    "e6": 0.4,
+    "e7": 0.45,
+    "e8": 0.45,
+    "e9": 0.65
+   },
+   "state": "compared",
+   "state_label": "Compared",
+   "themes": {
+    "added": [
+     "business",
+     "community"
+    ],
+    "dropped": [
+     "fate",
+     "haste",
+     "death"
+    ],
+    "shared": [
+     "love",
+     "feud",
+     "family"
+    ]
+   },
+   "timing": {
+    "biggest": "e8",
+    "drift": 2.7142857142857144,
+    "earlier": 4,
+    "later": 8,
+    "mean_shift": 0.5714285714285714
+   },
+   "title": "Rival Roasters",
+   "v": {
+    "d1": 0.0,
+    "d2": 0.0,
+    "d3": 0.0,
+    "d4": 0.0,
+    "d5": 0.0,
+    "e1": 0.6,
+    "e10": 0.0,
+    "e11": 1.0,
+    "e12": 0.0,
+    "e13": 0.0,
+    "e14": 0.6,
+    "e15": 0.6,
+    "e16": 0.3,
+    "e17": 0.3,
+    "e18": 0.0,
+    "e19": 0.6,
+    "e2": 1.0,
+    "e3": 0.0,
+    "e4": 1.0,
+    "e5": 1.0,
+    "e6": 0.6,
+    "e7": 0.6,
+    "e8": 0.6,
+    "e9": 1.0
+   },
+   "verdict": "A coffee-shop AU that keeps the romance's skeleton (meet-cute, balcony, secret relationship, arranged match, misleading news) while removing every death. Beats line up surprisingly often; the stakes and the ending are inverted."
+  }
+ ],
+ "logline": "Star-crossed lovers from warring families marry in secret and die when a desperate plan goes wrong.",
+ "name": "Romeo and Juliet: three fics compared",
+ "oauthor": "William Shakespeare (summary)",
+ "osummary": "Two teenagers from feuding Verona families fall in love and marry in secret. A street fight leaves Romeo's friend and Juliet's cousin dead and Romeo banished, while Juliet's father forces a match with Paris. A plan to fake Juliet's death miscarries, both lovers die by suicide, and their deaths end the feud.",
+ "othemes": [
+  "love",
+  "feud",
+  "fate",
+  "haste",
+  "death",
+  "family"
+ ],
+ "otitle": "Romeo and Juliet",
+ "pairs": [
+  {
+   "a": "fa",
+   "agree": 0.582089552238806,
+   "an": 280,
+   "b": "fb",
+   "diffs": [
+    "e7",
+    "e18",
+    "e1",
+    "e10",
+    "d2",
+    "d4",
+    "e17",
+    "e3",
+    "e12",
+    "e15",
+    "d5",
+    "e5",
+    "e8",
+    "e13",
+    "e19",
+    "e16"
+   ],
+   "same": 8
+  },
+  {
+   "a": "fa",
+   "agree": 0.7791044776119402,
+   "an": 148,
+   "b": "fc",
+   "diffs": [
+    "e13",
+    "e2",
+    "d4",
+    "d5",
+    "e6",
+    "e7",
+    "e8",
+    "e14",
+    "e1"
+   ],
+   "same": 15
+  },
+  {
+   "a": "fb",
+   "agree": 0.5761194029850747,
+   "an": 284,
+   "b": "fc",
+   "diffs": [
+    "e18",
+    "e2",
+    "e10",
+    "d2",
+    "e17",
+    "e7",
+    "e13",
+    "e1",
+    "e3",
+    "e12",
+    "e15",
+    "e5",
+    "e6",
+    "e14",
+    "e19",
+    "e16"
+   ],
+   "same": 8
+  }
+ ],
+ "shown_disagree": 13,
+ "themes": [
+  {
+   "canon": true,
+   "cells": {
+    "fa": "kept",
+    "fb": "kept",
+    "fc": "kept"
+   },
+   "key": "love",
+   "label": "love"
+  },
+  {
+   "canon": true,
+   "cells": {
+    "fa": "kept",
+    "fb": "dropped",
+    "fc": "kept"
+   },
+   "key": "feud",
+   "label": "feud"
+  },
+  {
+   "canon": true,
+   "cells": {
+    "fa": "dropped",
+    "fb": "kept",
+    "fc": "dropped"
+   },
+   "key": "fate",
+   "label": "fate"
+  },
+  {
+   "canon": true,
+   "cells": {
+    "fa": "dropped",
+    "fb": "dropped",
+    "fc": "dropped"
+   },
+   "key": "haste",
+   "label": "haste"
+  },
+  {
+   "canon": true,
+   "cells": {
+    "fa": "dropped",
+    "fb": "unlisted",
+    "fc": "dropped"
+   },
+   "key": "death",
+   "label": "death"
+  },
+  {
+   "canon": true,
+   "cells": {
+    "fa": "kept",
+    "fb": "kept",
+    "fc": "kept"
+   },
+   "key": "family",
+   "label": "family"
+  },
+  {
+   "canon": false,
+   "cells": {
+    "fa": "added",
+    "fb": "unlisted",
+    "fc": "unlisted"
+   },
+   "key": "mercy",
+   "label": "mercy"
+  },
+  {
+   "canon": false,
+   "cells": {
+    "fa": "added",
+    "fb": "unlisted",
+    "fc": "unlisted"
+   },
+   "key": "chance",
+   "label": "chance"
+  },
+  {
+   "canon": false,
+   "cells": {
+    "fa": "unlisted",
+    "fb": "added",
+    "fc": "unlisted"
+   },
+   "key": "grief",
+   "label": "grief"
+  },
+  {
+   "canon": false,
+   "cells": {
+    "fa": "unlisted",
+    "fb": "added",
+    "fc": "unlisted"
+   },
+   "key": "motherhood",
+   "label": "motherhood"
+  },
+  {
+   "canon": false,
+   "cells": {
+    "fa": "unlisted",
+    "fb": "added",
+    "fc": "unlisted"
+   },
+   "key": "guilt",
+   "label": "guilt"
+  },
+  {
+   "canon": false,
+   "cells": {
+    "fa": "unlisted",
+    "fb": "unlisted",
+    "fc": "added"
+   },
+   "key": "business",
+   "label": "business"
+  },
+  {
+   "canon": false,
+   "cells": {
+    "fa": "unlisted",
+    "fb": "unlisted",
+    "fc": "added"
+   },
+   "key": "community",
+   "label": "community"
+  }
+ ]
+}

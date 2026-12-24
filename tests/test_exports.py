@@ -1,7 +1,12 @@
 """exports: the CSV, Markdown, HTML and JSON files against the page's builders (exports/golden-exports.json), the print
-figure of P23, and build_export."""
+figure of P23, build_export, and the comparison report kinds (REPORT.md 6.1)."""
 import datetime
+import io
 import re
+import shutil
+import subprocess
+import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -11,10 +16,15 @@ from canon_beat_mapper.example import make_sample
 from canon_beat_mapper.jscompat import lone_to_fffd, parse_json
 from canon_beat_mapper.mapsvg import export_svg, map_svg, pct
 from canon_beat_mapper.model import fics
+from canon_beat_mapper.normalize import hydrate
+from canon_beat_mapper.report import build_report_html, build_report_zip
 from canon_beat_mapper.scoring import compute_all
 from tests.test_mapsvg import fake_measure
 
-KINDS = ('svg', 'html', 'md', 'csv', 'json')
+KINDS = ('svg', 'html', 'md', 'csv', 'json')          # the browser version's kinds (the golden loops)
+REPORT_KINDS = ('report', 'reportzip')
+REPORT_GOLDEN = Path(__file__).parent / 'golden' / 'report'
+EXAMPLE_BASE = 'romeo-and-juliet-three-fics-compared-comparison-report'
 STYLE = 'th{color:#5a606a}@media print{h2{break-before:auto}figure{break-inside:avoid}figure svg{max-width:100%}}'
 P23_STYLE = ('th{color:#5a606a}.prt{display:none}@media print{h2{break-before:auto}figure{break-inside:avoid}'
              'figure svg{max-width:100%}.scr{display:none}.prt{display:block}}')
@@ -134,9 +144,10 @@ def test_build_export_defaults_and_errors():
         _export(p, 'png')
     assert (e.value.status, e.value.code, e.value.message) == (400, 'invalid', 'Unknown export kind.')
     p['stories']['o1']['an'] = None
-    for kind in ('svg', 'html', 'md', 'csv'):
-        with pytest.raises(ApiError, match='Analyse the original first.'):
+    for kind in ('svg', 'html', 'md', 'csv', *REPORT_KINDS):
+        with pytest.raises(ApiError, match='Analyse the original first.') as e:
             _export(p, kind)
+        assert (e.value.status, e.value.code) == (409, 'not_analysed'), kind
     body, ctype, fname = _export(p, 'json')
     assert ctype == 'application/json; charset=utf-8' and fname == 'romeo-and-juliet-three-fics-compared.json'
     assert parse_json(body.decode('utf-8'))['project']['stories']['o1']['an'] is None
@@ -161,12 +172,78 @@ def test_big_positions_are_written_as_javascript_writes_them():
 
 
 def test_mime_and_suffixes():
-    assert tuple(exports.MIME) == KINDS == tuple(exports.SUFFIX)
+    assert tuple(exports.MIME) == tuple(exports.SUFFIX) == KINDS + REPORT_KINDS
+    assert (exports.MIME['report'], exports.MIME['reportzip']) == ('text/html', 'application/zip')
     p = {'name': '  Caf\u00e9 -- \u00dcn\u00efcode!! '}
-    assert [exports.file_name(p, k) for k in KINDS] == ['caf-n-code-beat-map.svg', 'caf-n-code-report.html',
-                                                        'caf-n-code-report.md', 'caf-n-code-beat-matrix.csv',
-                                                        'caf-n-code.json']
+    assert [exports.file_name(p, k) for k in KINDS + REPORT_KINDS] == [
+        'caf-n-code-beat-map.svg', 'caf-n-code-report.html', 'caf-n-code-report.md', 'caf-n-code-beat-matrix.csv',
+        'caf-n-code.json', 'caf-n-code-comparison-report.html', 'caf-n-code-comparison-report.zip']
     assert exports.file_name({}, 'json') == 'story.json'
+    assert exports.file_name({}, 'reportzip') == 'story-comparison-report.zip'
+
+
+# ---------------------------------------------------------------- the comparison report (REPORT.md 6.1)
+
+def _report(p: dict, kind: str, **kw) -> tuple[bytes, str, str]:
+    return _export(p, kind, **{'date_text': '24 December 2026', 'tw': None, **kw})
+
+
+def test_report_export_of_the_example():
+    p = hydrate(make_sample())
+    body, ctype, fname = _report(p, 'report')
+    assert (ctype, fname) == ('text/html; charset=utf-8', EXAMPLE_BASE + '.html')
+    assert body == (REPORT_GOLDEN / 'example-report.html').read_bytes()       # DEFAULT_MEASURE when tw is None
+    assert body == build_report_html(p, '24 December 2026').encode('utf-8')
+    assert body.startswith(b'<!DOCTYPE html>') and b'<script' not in body
+
+
+def test_reportzip_export_of_the_example():
+    p = hydrate(make_sample())
+    body, ctype, fname = _report(p, 'reportzip')
+    assert (ctype, fname) == ('application/zip', EXAMPLE_BASE + '.zip')        # bytes, so no charset
+    assert body == build_report_zip(p, '24 December 2026')
+    with zipfile.ZipFile(io.BytesIO(body)) as z:
+        names = z.namelist()
+        assert names[:3] == [f'{EXAMPLE_BASE}/README.txt', f'{EXAMPLE_BASE}/report.html', f'{EXAMPLE_BASE}/summary.md']
+        assert z.read(f'{EXAMPLE_BASE}/report.html') == _report(p, 'report')[0]
+        assert 'Exported 24 December 2026.' in z.read(f'{EXAMPLE_BASE}/README.txt').decode('utf-8')
+    assert body == _report(p, 'reportzip')[0]                                  # deterministic
+
+
+def test_report_kinds_ignore_zoom_and_fic():
+    p = hydrate(make_sample())
+    for kind in REPORT_KINDS:
+        assert _report(p, kind, zoom=3, fic='fb')[0] == _report(p, kind)[0], kind
+
+
+def test_report_kinds_use_the_measure_and_date_given():
+    p = hydrate(make_sample())
+    assert _report(p, 'report', tw=fake_measure)[0] == build_report_html(p, '24 December 2026', fake_measure).encode()
+    assert b'exported 1/2/2027 from Canon Beat Mapper' in _report(p, 'report', date_text='1/2/2027')[0]
+
+
+def test_report_kinds_without_compared_fanfics_succeed():
+    p = hydrate(make_sample())
+    for f in ('fa', 'fb', 'fc'):
+        p['stories'][f]['al'] = None
+    html = _report(p, 'report')[0].decode('utf-8')
+    assert 'Nothing to show yet: no fanfic has been compared with the original.' in html
+    p['ficIds'] = []
+    for f in ('fa', 'fb', 'fc'):
+        del p['stories'][f]
+    assert 'There are no fanfics in this project yet.' in _report(p, 'report')[0].decode('utf-8')
+    with zipfile.ZipFile(io.BytesIO(_report(p, 'reportzip')[0])) as z:
+        assert z.testzip() is None
+
+
+def test_report_text_is_utf8_with_lone_surrogates_replaced():
+    p = hydrate(make_sample())
+    p['name'] = 'Name \ud83c end'
+    body = _report(p, 'report')[0]
+    assert '<h1>Name \ufffd end</h1>'.encode('utf-8') in body
+    with zipfile.ZipFile(io.BytesIO(_report(p, 'reportzip')[0])) as z:
+        assert all('\ud83c' not in n for n in z.namelist())
+        assert 'Project: Name \ufffd end' in z.read('name-end-comparison-report/README.txt').decode('utf-8')
 
 
 def test_csv_cell():
@@ -224,3 +301,18 @@ def test_example_report_numbers():
     assert len(rows) == 1 + len(p['stories']['o1']['an']['events']) + added + 2
     assert rows[-2] == ''
     assert rows[-1] == ',Similarity,,,,' + ','.join(f"{pct(scores[f]['overall'])},,," for f in ('fa', 'fb', 'fc'))
+
+
+OLD_PYTHONS = [p for p in (shutil.which('python3.10'), shutil.which('python3.11')) if p]
+
+
+@pytest.mark.skipif(not OLD_PYTHONS, reason='no Python 3.10 or 3.11 installed')
+def test_the_package_compiles_on_the_oldest_supported_python():
+    """pyproject says Python 3.10 or later, and exports imports the report package when the program starts, so a
+    3.12-only construct there (an f-string reusing its own quotes inside a field) would stop the whole program."""
+    pkg = Path(exports.__file__).parent
+    files = sorted(str(f) for f in pkg.rglob('*.py'))
+    code = ('import sys\nfor f in sys.argv[1:]:\n    compile(open(f, encoding="utf-8").read(), f, "exec")\n')
+    r = subprocess.run([OLD_PYTHONS[0], '-B', '-c', code, *files], capture_output=True, text=True, timeout=120,
+                       check=False)
+    assert r.returncode == 0, r.stderr

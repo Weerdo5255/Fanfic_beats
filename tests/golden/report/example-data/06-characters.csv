@@ -1,0 +1,29 @@
+Fanfic,Canon character,Role,In the fanfic,Status,Traits match,Motives match,Traits kept,Traits lost,Traits added,Note
+Wake Before Dawn,Romeo,protagonist,Romeo,Changed,0.7200,0.8000,"impulsive, passionate",rash,restrained,"Still wants Juliet above all, but now refuses to kill again."
+Wake Before Dawn,Juliet,protagonist,Juliet,Faithful,0.8800,0.8500,"decisive, brave, devoted",resourceful,quick-witted,Wants a life with Romeo; escape replaces defiance unto death.
+Wake Before Dawn,Friar Laurence,mentor,Friar Laurence,Faithful,0.8500,0.8500,"well-meaning, scheming","cautious, learned",,Same aim: reunite the lovers and end the feud.
+Wake Before Dawn,Mercutio,ally,Mercutio,Faithful,0.7000,0.5000,loyal,"witty, mercurial, cynical",,Barely characterised; his motive is not shown.
+Wake Before Dawn,Tybalt,antagonist,Tybalt,Faithful,0.8500,0.7500,"hot-headed, vengeful","proud, skilled",,"Same grudge against Romeo, stated briefly."
+Wake Before Dawn,The Nurse,supporting,,Absent,,,,"affectionate, bawdy, practical, talkative",,The Nurse does not appear.
+Wake Before Dawn,Lord Capulet,supporting,Lord Capulet,Faithful,0.8500,0.8000,"domineering, proud",volatile,,Same wish to marry Juliet to Paris; ends ashamed rather than bereaved.
+Wake Before Dawn,Paris,minor,Paris,Changed,0.7500,0.9000,courteous,"conventional, persistent",,"Still wants Juliet, but survives the tomb."
+Wake Before Dawn,(new),,Balthasar,New,,,,,"loyal, unlucky",Romeo's servant gains a role: his delay changes the ending.
+The Nurse's Tale,Romeo,protagonist,Romeo,Faithful,0.7000,0.8500,"passionate, romantic","impulsive, loyal",charming,Seen from outside; still wants only Juliet.
+The Nurse's Tale,Juliet,protagonist,Juliet,Faithful,0.7800,0.9000,"devoted, brave","decisive, resourceful","radiant, defiant",Same desire to be with Romeo.
+The Nurse's Tale,Friar Laurence,mentor,Friar Laurence,Faithful,0.7000,0.6000,well-meaning,"cautious, scheming, learned","secretive, kind",His plan is unseen and his motive unstated.
+The Nurse's Tale,Mercutio,ally,,Absent,,,,"witty, mercurial, cynical, loyal",,Mercutio is cut entirely.
+The Nurse's Tale,Tybalt,antagonist,Tybalt,Changed,0.4000,0.3500,hot-headed,"proud, vengeful, skilled",warm,Recast as a beloved cousin; his grudge against Romeo is never shown.
+The Nurse's Tale,The Nurse,supporting,The Nurse,Changed,0.6000,0.4000,"affectionate, practical, bawdy",talkative,"protective, grieving",Canon's Nurse wants Juliet well married; here she acts from fear of burying another daughter.
+The Nurse's Tale,Lord Capulet,supporting,Lord Capulet,Faithful,0.8800,0.8500,"domineering, volatile",proud,tyrannical,Same demand that Juliet marry Paris.
+The Nurse's Tale,Paris,minor,Paris,Faithful,0.7000,0.9000,,"courteous, conventional, persistent","wealthy, eligible","Same suit for Juliet, seen only as a prospect."
+The Nurse's Tale,(new),,Lady Capulet,New,,,,,"cool, ambitious",Lady Capulet gains a voice as the match-maker.
+The Nurse's Tale,(new),,Susan,New,,,,,,"The Nurse's dead daughter, remembered."
+Rival Roasters,Romeo,protagonist,Romeo,Changed,0.6000,0.7500,"impulsive, romantic","rash, loyal, passionate","petty, earnest",Still wants Juliet; revenge for his friend survives as pettiness.
+Rival Roasters,Juliet,protagonist,Juliet,Changed,0.6200,0.8000,devoted,"decisive, resourceful, brave","talented, independent, strategic",Wants Romeo without wrecking the family business.
+Rival Roasters,Friar Laurence,mentor,Larry,Changed,0.4000,0.6500,,"well-meaning, cautious, scheming, learned","weary, pragmatic",The Friar's peacemaking falls to Larry the landlord.
+Rival Roasters,Mercutio,ally,Mercutio,Changed,0.6200,0.4500,"loyal, witty","mercurial, cynical",competitive,"Wants a trophy, not to defend Romeo's honour."
+Rival Roasters,Tybalt,antagonist,Tybalt,Faithful,0.7500,0.6800,proud,"hot-headed, vengeful, skilled","territorial, competitive","Same pride, aimed at the café's reputation."
+Rival Roasters,The Nurse,supporting,Nell,Changed,0.5000,0.4500,,"affectionate, bawdy, practical, talkative","loyal, funny","The Nurse becomes Nell, a roommate who never wavers."
+Rival Roasters,Lord Capulet,supporting,Mr Capulet,Faithful,0.7200,0.6200,domineering,"volatile, proud","controlling, business-minded",Same control over Juliet; the motive is saving the business.
+Rival Roasters,Paris,minor,Paris,Changed,0.5000,0.3000,,"courteous, conventional, persistent","polite, dutiful, reluctant",Paris never wanted the match.
+Rival Roasters,(new),,Rosie,New,,,,,,Rosie stands in for Rosaline.

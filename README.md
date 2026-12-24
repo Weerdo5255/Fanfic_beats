@@ -16,6 +16,7 @@ Paste or load an original text (or a summary) and any number of fanfics. The pro
 - **Analysis tabs.** Per-fic similarity scores, a beat-by-fic matrix, character comparisons (motivations and traits kept, changed or flipped), a written analysis and the source texts.
 - **Projects.** Keep several comparison projects, add fanfics to any of them at any time, copy a fanfic between projects, undo edits.
 - **Exports.** Timeline as PNG or SVG (at the current zoom); full report as HTML or Markdown; beat matrix as CSV; the project as a JSON file that **Open file** reads back in.
+- **Comparison report.** Export → Comparison report (or Report bundle) writes one HTML file with graphs and plain-language summaries of how each fanfic differs from the original and from the others; the bundle adds each graph as SVG and the numbers as CSV.
 - **Analysis engines.** The Claude API, a local (or remote) Ollama model, or the quick offline engine.
 - **Job queue.** Line up as many analyses as you like and keep working while slow models run.
 - **Zoom.** Zoom the timeline in to bring out minor beats and small details, out to see only the major turns.
@@ -78,7 +79,7 @@ python -m canon_beat_mapper [command] [options]
 |---|---|
 | `serve` (the default) | Start the program and serve the page. `--port <n>`, `--host <addr>`, `--open` (open the page in your browser once it runs). |
 | `list` | List the projects in the data folder, newest first. |
-| `export PROJECT --format svg\|html\|md\|csv\|json` | Write one export of a project. `PROJECT` is a project id, `example`, or a project name. `--zoom <z>` sets the map zoom of svg and html exports; `-o <file>` picks the file (`-o -` writes to standard output). |
+| `export PROJECT --format svg\|html\|md\|csv\|json\|report\|reportzip` | Write one export of a project. `PROJECT` is a project id, `example`, or a project name. `--zoom <z>` sets the map zoom of svg and html exports; `-o <file>` picks the file (`-o -` writes to standard output). |
 | `import FILE...` | Add project files (as **Save file** writes them) to the data folder. Stop the program first, or use **Open file** on the page while it runs. |
 
 Every command takes `--env <path>` (the settings file; default `.env` in the current folder) and `--data <dir>` (the data folder, below). `python -m canon_beat_mapper <command> --help` shows the details.
@@ -160,6 +161,14 @@ Use the **−** and **+** buttons or the slider above the map. You can also hold
 - **200% and up:** every beat, down to small details.
 
 Small notches on a line mark beats hidden at the current zoom. Click a notch, or follow a link to a beat in the beat details, and the map zooms in far enough to show it. Drag the map to move along it; the lane names stay pinned at the left.
+
+## The comparison report
+
+**Export → Comparison report** saves one HTML file that shows how each fanfic differs from the original and from the other fanfics, in graphs and plain sentences: the scores, what happens to each canon beat, timing and order, how close the matched beats stay, characters, themes, and how alike the fanfics are. Every graph has its numbers in a table under it. The file needs no internet connection, follows your light or dark mode and prints to PDF (a table too wide for the page prints on landscape pages).
+
+**Export → Report bundle** saves a ZIP with the same report, a Markdown summary, each graph as an SVG image and the numbers behind each graph as CSV files for spreadsheets.
+
+The report covers every fanfic and every beat, whatever the zoom and whichever lanes are switched on. Fanfics that are not compared yet are listed, but only compared fanfics appear in the graphs after the scores. From the command line: `python -m canon_beat_mapper export example --format report` (or `--format reportzip`).
 
 ## Tests
 

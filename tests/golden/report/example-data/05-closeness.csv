@@ -1,0 +1,26 @@
+#,Canon beat,Weight,Wake Before Dawn,The Nurse's Tale,Rival Roasters
+1,Street brawl,minor,0.9000,dropped,0.5000
+2,Romeo pines for Rosaline,minor,dropped,dropped,0.7500
+3,Paris asks for Juliet,minor,dropped,0.6200,dropped
+4,Meeting at the feast,major,0.9200,0.8200,0.7200
+5,Tybalt swears revenge,detail,dropped,dropped,dropped
+6,Balcony vows,major,0.9000,0.5800,0.8000
+7,The Nurse as go-between,detail,dropped,0.8500,dropped
+8,Secret wedding,major,0.9400,0.9000,0.4000
+9,Romeo refuses to fight,detail,dropped,dropped,dropped
+10,Mercutio killed,major,0.8800,dropped,0.4500
+11,Romeo kills Tybalt,major,0.9300,0.5500,0.4500
+12,Romeo banished,major,0.9400,0.9000,0.6500
+13,Wedding night,minor,dropped,0.8500,dropped
+14,Forced match with Paris,major,0.8200,0.9000,0.7000
+15,The Nurse turns,minor,dropped,0.6000,dropped
+16,The Friar's potion,major,0.9000,0.4500,dropped
+17,Juliet's false death,major,0.9300,0.8600,0.4000
+18,The letter fails,minor,0.6000,dropped,0.4500
+19,Romeo buys poison,detail,0.8000,dropped,dropped
+20,Romeo kills Paris,minor,0.5000,dropped,0.3500
+21,Romeo's suicide,major,0.5500,0.8000,0.3500
+22,Juliet's suicide,major,dropped,0.8200,dropped
+23,The Friar tells all,detail,0.5000,dropped,dropped
+24,Families reconcile,major,0.6600,0.8500,0.5500
+,Mean,,0.7919,0.7567,0.5371

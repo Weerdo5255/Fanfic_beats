@@ -18,7 +18,7 @@ from .store import DataDir, DataDirBusy, ProjectStore
 from .undo import UndoStore
 
 CMD = 'python -m canon_beat_mapper'
-KINDS = ('svg', 'html', 'md', 'csv', 'json')
+KINDS = ('svg', 'html', 'md', 'csv', 'json', 'report', 'reportzip')
 
 HELP = '''Canon Beat Mapper
 
@@ -61,11 +61,12 @@ Usage: python -m canon_beat_mapper list [options]
 ''' + COMMON,
     'export': '''Write one export of a project to a file.
 
-Usage: python -m canon_beat_mapper export PROJECT --format svg|html|md|csv|json [options]
+Usage: python -m canon_beat_mapper export PROJECT --format svg|html|md|csv|json|report|reportzip [options]
 
 PROJECT is a project id, "example", or a project name.
 
-  --format <kind>  svg, html, md, csv or json (required)
+  --format <kind>  svg, html, md, csv or json; report (the comparison report, HTML) or reportzip (the report
+                   bundle, ZIP) (required)
   --zoom <z>       Zoom of the map in svg and html exports, 0.5 to 12 (default 1)
   -o <file>        Where to write it; "-" writes to standard output (default: the export's file name in the
                    current folder)
@@ -205,7 +206,7 @@ def _export(opts: dict, pos: list[str]) -> int:
         raise Usage('Name the project to export: its id, "example" or its name.')
     kind = opts.get('--format')
     if kind not in KINDS:
-        raise Usage('--format is required: svg, html, md, csv or json.')
+        raise Usage('--format is required: svg, html, md, csv, json, report or reportzip.')
     try:
         p = hydrate(make_sample()) if pos[0] == EXAMPLE_ID else _find(_data_path(opts), pos[0])
         data, _, name, _ = export_file(p, kind, zoom=zoom_arg(opts.get('--zoom')))

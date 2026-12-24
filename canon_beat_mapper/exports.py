@@ -1,7 +1,9 @@
-"""The export files: beat matrix (CSV), report (Markdown and HTML), beat map (SVG) and project file (JSON).
+"""The export files: beat matrix (CSV), report (Markdown and HTML), beat map (SVG), project file (JSON) and the
+comparison report (HTML, or a ZIP bundle; REPORT.md).
 
 Ports the page's buildCsv, buildMd, buildHtml and doExport. The text of every file equals what fix3 writes for the
 same project, zoom, fanfic and date text; the HTML report also carries the print figure of P23 when the map is zoomed.
+The comparison report is new in the port: it is built by the report package.
 """
 from __future__ import annotations
 
@@ -15,13 +17,14 @@ from .jscompat import UNDEF, esc, from_js, js_json, js_num, js_round, js_str, js
 from .mapsvg import EXPORT_W, export_zoom, finding, map_svg, pct
 from .model import CST, REL, fics, orig
 from .normalize import serialize
+from .report import build_report_html, build_report_zip
 from .scoring import canon_num, compute_all, verdict_for
 from .textmeasure import DEFAULT_MEASURE, Measure
 
 MIME = {'svg': 'image/svg+xml', 'html': 'text/html', 'md': 'text/markdown', 'csv': 'text/csv',
-        'json': 'application/json'}
+        'json': 'application/json', 'report': 'text/html', 'reportzip': 'application/zip'}
 SUFFIX = {'svg': '-beat-map.svg', 'html': '-report.html', 'md': '-report.md', 'csv': '-beat-matrix.csv',
-          'json': '.json'}
+          'json': '.json', 'report': '-comparison-report.html', 'reportzip': '-comparison-report.zip'}
 MONTH = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
          'November', 'December')
 METHOD = ('Similarity = 40% beats kept (same 1, altered 0.6, inverted 0.3; major beats count double, small details '
@@ -334,6 +337,7 @@ def build_export(p: dict, kind: str, *, zoom: Any = 1, fic: str | None = None, d
                  tw: Measure | None = None) -> tuple[bytes, str, str]:
     """One export of a stored project: (file bytes, Content-Type, file name). Every kind but json needs the original
     analysed (409 not_analysed). `zoom` is clamped as for the map; `fic` (the bold lane) defaults to the first fanfic.
+    The comparison report (`report`, `reportzip`) covers every fanfic and beat, so it ignores both.
     Text is written as UTF-8 with lone surrogates replaced by U+FFFD, as a browser writes it to a file."""
     if kind not in MIME:
         raise ApiError(400, 'invalid', 'Unknown export kind.')
@@ -341,6 +345,10 @@ def build_export(p: dict, kind: str, *, zoom: Any = 1, fic: str | None = None, d
         text = project_file(p, now_iso)
     elif not _analysed(p):
         raise ApiError(409, 'not_analysed', 'Analyse the original first.')
+    elif kind == 'reportzip':
+        return build_report_zip(p, date_text, tw), MIME[kind], file_name(p, kind)     # binary: no charset
+    elif kind == 'report':
+        text = build_report_html(p, date_text, tw)
     else:
         sc = compute_all(p)
         if kind == 'csv':

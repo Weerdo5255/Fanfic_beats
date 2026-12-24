@@ -71,6 +71,7 @@ Every file, its contents, and its owner (work package, section 12).
 | `canon_beat_mapper/textmeasure.py` | `TableMeasure`, `fit_text` (2.5) | WP2 |
 | `canon_beat_mapper/mapsvg.py` | export branch of `mapSVG`, `finding` (2.5) | WP2 |
 | `canon_beat_mapper/exports.py` | csv, md, html, project file, names, MIME, `build_export` (2.5, 9) | WP2 |
+| `canon_beat_mapper/report/` | the comparison report: numbers, sentences, tables, graphs, HTML, Markdown and ZIP (9.5, REPORT.md) | after the port |
 | `canon_beat_mapper/llm.py` | LLM pipeline: limits, schemas, prompts, parsing, cleaning, extract, align (2.6) | WP3 |
 | `canon_beat_mapper/providers/__init__.py` | `call_model`, `Sink`, provider dispatch (2.7) | WP3 |
 | `canon_beat_mapper/providers/semaphore.py` | FIFO semaphore with live limit (2.7) | WP3 |
@@ -109,6 +110,7 @@ Every file, its contents, and its owner (work package, section 12).
 | `tests/api/conftest.py`, `tests/api/test_server_port.py`, `tests/api/test_projects_api.py`, `tests/api/test_jobs_api.py`, `tests/api/test_events_api.py`, `tests/test_cli.py` | WP6 tests | WP6 |
 | `tests/browser/conftest.py`, `tests/browser/test_smoke.py` | optional Playwright tests (skipped without Python Playwright) | WP7 |
 | `tests/browser/test_views.py` | optional Playwright check of view.js against `golden-tabs.json` | WP8 |
+| `tests/test_report_*.py`, `tests/browser/test_report.py`, `tests/golden/report/` | the comparison report's tests and goldens (REPORT.md 8) | after the port |
 
 Removed (D26): `server.mjs`, `package.json`, `package-lock.json`, `test/*.mjs` and the old `index.html` at the
 repository root (its content moves to `canon_beat_mapper/web/`). The Node harness scripts stay outside the repository
@@ -1586,10 +1588,11 @@ Notes per route:
   `projectGone`). Creating a project (route 9) and importing (route 15) do the same for the client before they answer.
   Resync fetches (8.4) do not send `open=1` and keep the history.
 - (12) For `example`, the text comes from `make_sample()`.
-- (14) `kind` in `svg, html, md, csv, json` (else 400 invalid `Unknown export kind.`); `zoom` a number (else 1),
-  clamped to [0.5, 12]; `fic` a fanfic id in `ficIds` (else the first fanfic that exists); `date` at most 100 UTF-16
-  units (else cut), default `local_date_text()`. The example can be exported without materializing. Answer headers:
-  `Content-Type` = `MIME[kind] + '; charset=utf-8'` (9.1), `Content-Disposition: attachment;
+- (14) `kind` in `svg, html, md, csv, json, report, reportzip` (else 400 invalid `Unknown export kind.`); `zoom` a
+  number (else 1), clamped to [0.5, 12]; `fic` a fanfic id in `ficIds` (else the first fanfic that exists); `date` at
+  most 100 UTF-16 units (else cut), default `local_date_text()`. `report` and `reportzip` (the comparison report, 9.5)
+  ignore `zoom` and `fic`. The example can be exported without materializing. Answer headers: `Content-Type` =
+  `MIME[kind] + '; charset=utf-8'` (9.1; `reportzip` is `application/zip` alone), `Content-Disposition: attachment;
   filename="<file_name>"` (always ASCII), `Content-Length`, `Cache-Control: no-store`, `nosniff`; for `svg` also
   `X-CBM-Width` and `X-CBM-Height` (`js_num(W)`, `js_num(H)` of `export_svg`, the same text as the root's `width` and
   `height` attributes), which the page needs for `svgToPng` (9.1). Section 9.
@@ -2438,15 +2441,19 @@ json bytes equal fix3's for the same project, zoom, fic and date text; the SVG f
 | `md` | `text/markdown; charset=utf-8` | `<slug>-report.md` | `build_md(p, sc, date_text)` |
 | `csv` | `text/csv; charset=utf-8` | `<slug>-beat-matrix.csv` | `build_csv(p, sc)` |
 | `json` | `application/json; charset=utf-8` | `<slug>.json` | `project_file(p, now_iso)` (texts included, no `rev`) |
+| `report` | `text/html; charset=utf-8` | `<slug>-comparison-report.html` | `report.render.build_report_html(p, date_text, tw)` (9.5) |
+| `reportzip` | `application/zip` | `<slug>-comparison-report.zip` | `report.render.build_report_zip(p, date_text, tw)` (9.5) |
 
-(`MIME` is `exports_ref.MIME`: `image/svg+xml`, `text/html`, `text/markdown`, `text/csv`, `application/json`; the
-HTTP `Content-Type` is that value plus `; charset=utf-8`.) Text bytes: UTF-8 with lone surrogates replaced by U+FFFD (`encode_text`), except `json`, whose
-`JSON.stringify` escapes keep lone surrogates as `\udXXX` text. `png` stays in the page (`svgToPng` with today's
-scale rule and `too_big` toast). `svgToPng(svg, w, h)` needs the map's `W` and `H`, which the page no longer computes:
-the `svg` answer carries them as `X-CBM-Width` and `X-CBM-Height` (5.2 note 14), and the page passes
-`Number(header)`. Tests: `test_projects_api.py` checks that both headers equal the root `<svg>`'s `width` and `height`
-attributes for zoom 0.5, 1 and 12; `test_smoke.py` exports PNG at zoom 0.5, 1 and 12 and checks the image is
-`round(W*k) x round(H*k)` with `k = max(.25, min(2, 16000 / W, sqrt(1.2e8 / (W * H))))` (exports.md 9), opaque white.
+(`MIME` is `exports_ref.MIME`: `image/svg+xml`, `text/html`, `text/markdown`, `text/csv`, `application/json`, then the
+port's `text/html` and `application/zip` for `report` and `reportzip`; the HTTP `Content-Type` is that value plus `;
+charset=utf-8`, except for `reportzip`, whose bytes are a ZIP file.) Text bytes: UTF-8 with lone surrogates replaced by
+U+FFFD (`encode_text`), except `json`, whose `JSON.stringify` escapes keep lone surrogates as `\udXXX` text. `png` stays
+in the page (`svgToPng` with today's scale rule and `too_big` toast). `svgToPng(svg, w, h)` needs the map's `W` and `H`,
+which the page no longer computes: the `svg` answer carries them as `X-CBM-Width` and `X-CBM-Height` (5.2 note 14), and
+the page passes `Number(header)`. Tests: `test_projects_api.py` checks that both headers equal the root `<svg>`'s
+`width` and `height` attributes for zoom 0.5, 1 and 12; `test_smoke.py` exports PNG at zoom 0.5, 1 and 12 and checks the
+image is `round(W*k) x round(H*k)` with `k = max(.25, min(2, 16000 / W, sqrt(1.2e8 / (W * H))))` (exports.md 9), opaque
+white.
 
 ### 9.2 HTML report with the print figure (P23)
 
@@ -2508,18 +2515,23 @@ first.` (`.venv\Scripts\python` on Windows; `app.venv_hint()`).
 between columns; `fanfic` when nf is 1); no projects: `No projects in <data>.` Exit 0. A data folder that does not
 exist is not created: it has no projects.
 
-`export PROJECT --format svg|html|md|csv|json [--zoom Z] [-o FILE] [--env] [--data]`: `PROJECT` is a project id,
-`example`, or a project name (exact, then case-insensitive; more than one match: `More than one project is called
-"<name>": <ids>. Use the id.` exit 1; none: `No project "<PROJECT>" in <data>.` exit 1). `--format` required (else
-`--format is required: svg, html, md, csv or json.` exit 2). `example` never opens the data folder; a data folder
-that does not exist is not created (it has no projects). `--zoom` a number (clamped as the route). The date text is
-`local_date_text()` (`8 December 2026`). `-o FILE` writes there; `-o -` writes to stdout; default: the export's file
-name in the current folder. Not analysed: `Analyse the original first.` exit 1. Success: `Wrote <path>.` on stderr
-(nothing when writing to stdout).
+`export PROJECT --format svg|html|md|csv|json|report|reportzip [--zoom Z] [-o FILE] [--env] [--data]`: `PROJECT` is a
+project id, `example`, or a project name (exact, then case-insensitive; more than one match: `More than one project is
+called "<name>": <ids>. Use the id.` exit 1; none: `No project "<PROJECT>" in <data>.` exit 1). `--format` required
+(else `--format is required: svg, html, md, csv, json, report or reportzip.` exit 2). `example` never opens the data
+folder; a data folder that does not exist is not created (it has no projects). `--zoom` a number (clamped as the route).
+The date text is `local_date_text()` (`8 December 2026`). `-o FILE` writes there; `-o -` writes to stdout; default: the
+export's file name in the current folder (`-o -` with `reportzip` writes the ZIP bytes). Not analysed: `Analyse the
+original first.` exit 1. Success: `Wrote <path>.` on stderr (nothing when writing to stdout).
 
 `import FILE... [--env] [--data]`: takes the data-dir lock (refusal of 3.7, exit 1). Each file is read as UTF-8 and runs
 the import route's rules (5.2 note 15). Per file: `Imported “<name>” as <pid>.` or `<file>: <message>`. Exit 1 if any
 file failed, else 0.
+
+### 9.5 Comparison report
+
+The comparison report (`report`, `reportzip`) is specified in REPORT.md. It is new in the port (no browser-version
+golden); its goldens are made by the port and checked by eye (REPORT.md 8).
 
 ---------------------------------------------------------------------------------------------------------------------
 
@@ -2578,6 +2590,8 @@ Rows marked "unchanged" are listed because their source or trigger changes.
 | status while a project loads | `Loading project…` | unchanged |
 | Engines dialog check | `Checking engines…`, `Nothing has changed.`, `Saving…`, `Not saved: <server message>`, `Not saved: the server answered <status>`, `Testing…`, `The server answered <status>.` | unchanged |
 | Engines dialog, `#engRetry` button | `Check again` | removed (with the server-off branch) |
+| export dialog buttons (new, REPORT.md) | | `Comparison report`, `HTML with graphs and summaries of every difference; prints to PDF`, `Report bundle`, `ZIP with the comparison report, each graph as SVG and the numbers as CSV` |
+| toast, report bundle without downloads (new, REPORT.md) | | `Downloads aren't available in this view. Export the comparison report instead.` |
 
 ### 10.2 Python strings
 
@@ -2606,9 +2620,10 @@ Strings that change against server.mjs and the JS `errMsg`, and new ones:
 | import of a project without a usable name (new) | | `Untitled project` (and ` (imported)` appended on a re-id, as fix3) |
 | new route errors (new, r2) | | `Unknown operation.`, `Unknown job command.` |
 | P17 sub-status (new) | | `Beat matches came back for only some events; asking again…` |
-| CLI (new, 9.4) | | the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not "<val>".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called "<name>": <ids>. Use the id.`; `No project "<PROJECT>" in <data>.`; `--format is required: svg, html, md, csv or json.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>`; `Can't use the data folder <data>: <reason>.`; `If you installed it in .venv, start the program with <python> -m canon_beat_mapper, or activate .venv first.` |
+| CLI (new, 9.4) | | the main help text of 9.4; `Unknown option: <arg>`; `<flag> needs a value.`; `Run: python -m canon_beat_mapper <command> --help`; `--port must be a number from 0 to 65535, not "<val>".`; `Data folder: <path>`; `Claude API: not available. Install the anthropic package (pip install anthropic)`; `<id>  <updated>  <nf> fanfic(s)  <name>`; `No projects in <data>.`; `More than one project is called "<name>": <ids>. Use the id.`; `No project "<PROJECT>" in <data>.`; `--format is required: svg, html, md, csv, json, report or reportzip.`; `Analyse the original first.`; `Wrote <path>.`; `Imported “<name>” as <pid>.`; `<file>: <message>`; `Can't use the data folder <data>: <reason>.`; `If you installed it in .venv, start the program with <python> -m canon_beat_mapper, or activate .venv first.` |
 | cancel of a stalled Claude stream (log only) | | `Cancelling may wait for the next bytes from the Claude API (the SDK hides the socket).` (2.7; logged once) |
 | Claude request body that cannot be encoded (new, 2.7) | | `The request could not be sent: <detail>` (`bad_request`, not retried) |
+| comparison report (new, REPORT.md) | | every text of REPORT.md 2, 3 and 4 (graph titles, legends, tooltips, empty states, sentences, README.txt, method) |
 
 ### 10.3 How completeness is checked (D23)
 
@@ -2773,6 +2788,7 @@ P19-P22 are page-only and have no golden: they are checked by the browser tests 
 | `strings/fix3-literals.json`, `strings/fates.json` (new) | WP1b's string-extraction script (10.3) | `test_strings.py` | every user-visible literal of fix3 index.html and server.mjs with its fate (unchanged, changed, removed) |
 | `constants/shared.json` (new) | a short Node script (WP1b) that evaluates the fix3 constants | `test_shared_constants.py` | the D25 constants (2.1) in Python and in `web/app/base.js` equal fix3's |
 | `tabs/golden-tabs.json` | `tabs-harness/golden.mjs` | `tests/browser/test_views.py` (optional) | view.js tab HTML for 28 scenarios, with the documented differences (B1-B3, W1-W3 of 8.8 `tabSources`, `div` id) |
+| `report/*` (new, not from fix3) | the port: `python -m tests.test_report_golden --regen`, checked by eye (REPORT.md 8) | `test_report_golden.py`, `test_report_data.py` | the comparison report of the example (9.5) |
 
 Allowed deviations in parity checks (D24): NaN `motiveSim` compares as `null`; a surrogate pair cut by truncation loses
 its dangling half. Any other difference fails the test.

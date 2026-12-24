@@ -1,0 +1,25 @@
+#,Canon beat,Weight,Position,Wake Before Dawn,The Nurse's Tale,Rival Roasters,Kept by
+1,Street brawl,minor,3,Same beat,Dropped,Altered,2
+2,Romeo pines for Rosaline,minor,8,Dropped,Dropped,Same beat,1
+3,Paris asks for Juliet,minor,12,Dropped,Altered,Dropped,1
+4,Meeting at the feast,major,18,Same beat,Same beat,Same beat,3
+5,Tybalt swears revenge,detail,20,Dropped,Dropped,Dropped,0
+6,Balcony vows,major,24,Same beat,Altered,Same beat,3
+7,The Nurse as go-between,detail,28,Dropped,Same beat,Dropped,1
+8,Secret wedding,major,32,Same beat,Same beat,Altered,3
+9,Romeo refuses to fight,detail,39,Dropped,Dropped,Dropped,0
+10,Mercutio killed,major,42,Same beat,Dropped,Altered,2
+11,Romeo kills Tybalt,major,45,Same beat,Altered,Altered,3
+12,Romeo banished,major,49,Same beat,Same beat,Same beat,3
+13,Wedding night,minor,55,Dropped,Same beat,Dropped,1
+14,Forced match with Paris,major,61,Same beat,Same beat,Same beat,3
+15,The Nurse turns,minor,64,Dropped,Altered,Dropped,1
+16,The Friar's potion,major,69,Same beat,Altered,Dropped,2
+17,Juliet's false death,major,76,Same beat,Same beat,Altered,3
+18,The letter fails,minor,81,Altered,Dropped,Altered,2
+19,Romeo buys poison,detail,83,Same beat,Dropped,Dropped,1
+20,Romeo kills Paris,minor,86,Inverted,Dropped,Inverted,0
+21,Romeo's suicide,major,91,Inverted,Same beat,Inverted,1
+22,Juliet's suicide,major,94,Dropped,Same beat,Dropped,1
+23,The Friar tells all,detail,96,Altered,Dropped,Dropped,1
+24,Families reconcile,major,98,Altered,Same beat,Altered,3

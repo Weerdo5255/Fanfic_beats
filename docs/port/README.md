@@ -7,6 +7,7 @@ display. These are the documents the port was planned and built from.
 - `DESIGN.md`: the full design (modules, data files, job queue, HTTP API, event stream, page changes, tests and the
   eight work packages in section 12).
 - `spec/`: specs of the JavaScript version, function by function, that the port follows.
+- `REPORT.md`: the comparison report (the `report` and `reportzip` exports), new in the port.
 
 Paths in these documents that start with `/tmp/` or `/home/user/` point at the working folders the port was planned
 in; the JavaScript source they refer to is `index.html` and `server.mjs` at commit 3e0c07b.

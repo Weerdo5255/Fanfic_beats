@@ -3,9 +3,11 @@ fanfics and exports."""
 from __future__ import annotations
 
 import copy
+import io
 import json
 import os
 import re
+import zipfile
 from urllib.parse import quote
 
 import pytest
@@ -271,7 +273,7 @@ def test_import_repairs_bad_data_and_its_view_and_exports_answer(server, client)
     assert r['result']['fixed'] > 0
     view = r['project']
     assert all(re.fullmatch(r'[A-Za-z0-9_-]+', sid) for sid in view['stories'])
-    for kind in ('csv', 'md', 'html', 'svg', 'json'):
+    for kind in ('csv', 'md', 'html', 'svg', 'json', 'report', 'reportzip'):
         assert server.get(f'/api/projects/pbad1/export/{kind}').status == 200, kind
 
 
@@ -342,7 +344,7 @@ def test_svg_export_size_headers(server, zoom):
 
 def test_export_refusals(server, client):
     pid = create(server, client)['pid']
-    for kind in ('svg', 'html', 'md', 'csv'):
+    for kind in ('svg', 'html', 'md', 'csv', 'report', 'reportzip'):
         r = server.get(f'/api/projects/{pid}/export/{kind}')
         assert (r.status, r.code, r.message) == (409, 'not_analysed', 'Analyse the original first.')
     assert server.get(f'/api/projects/{pid}/export/json').status == 200
@@ -353,6 +355,89 @@ def test_export_refusals(server, client):
     assert ('Beat comparison exported ' + 'x' * 100 + ' from').encode() in a.body
     assert b'x' * 101 not in a.body
     assert build_export(p, 'md', date_text='x' * 100, now_iso=NOW)[0] == a.body
+
+
+# ---------------------------------------------------------------- the comparison report (REPORT.md 6.2)
+
+REPORT_DATE = '24 December 2026'
+EXAMPLE_REPORT = 'romeo-and-juliet-three-fics-compared-comparison-report'
+
+
+def _check_report_answer(r, kind: str, base: str) -> None:
+    """The answer headers of a comparison report export: type, file name, the common headers and no map size."""
+    assert r.status == 200, r
+    ext, ctype = ('html', 'text/html; charset=utf-8') if kind == 'report' else ('zip', 'application/zip')
+    assert r.headers['content-type'] == ctype
+    assert r.headers['content-disposition'] == f'attachment; filename="{base}.{ext}"'
+    assert r.headers['cache-control'] == 'no-store' and r.headers['x-content-type-options'] == 'nosniff'
+    assert r.headers['content-length'] == str(len(r.body)) and r.body
+    assert 'x-cbm-width' not in r.headers and 'x-cbm-height' not in r.headers
+
+
+def _zip_texts(body: bytes) -> dict[str, str]:
+    with zipfile.ZipFile(io.BytesIO(body)) as z:
+        assert z.testzip() is None
+        return {n: z.read(n).decode('utf-8') for n in z.namelist() if not n.endswith('.svg')}
+
+
+@pytest.mark.parametrize('kind', ['report', 'reportzip'])
+def test_report_exports_of_the_example(server, kind):
+    p = hydrate(make_sample())
+    r = server.get(f'/api/projects/example/export/{kind}?date={quote(REPORT_DATE)}')
+    _check_report_answer(r, kind, EXAMPLE_REPORT)
+    want, ctype, name = build_export(p, kind, date_text=REPORT_DATE, now_iso=NOW)
+    assert r.body == want and r.headers['content-type'] == ctype
+    assert name == EXAMPLE_REPORT + ('.html' if kind == 'report' else '.zip')
+    if kind == 'report':
+        assert r.body.startswith(b'<!DOCTYPE html>') and b'<script' not in r.body
+        assert f'Comparison report, exported {REPORT_DATE} from Canon Beat Mapper.'.encode() in r.body
+    else:
+        texts = _zip_texts(r.body)
+        assert list(texts)[:3] == [f'{EXAMPLE_REPORT}/{n}' for n in ('README.txt', 'report.html', 'summary.md')]
+        assert f'Exported {REPORT_DATE}.' in texts[f'{EXAMPLE_REPORT}/README.txt']
+        assert texts[f'{EXAMPLE_REPORT}/report.html'].encode('utf-8') == \
+            server.get(f'/api/projects/example/export/report?date={quote(REPORT_DATE)}').body
+    # zoom and fic do not change the report
+    assert server.get(f'/api/projects/example/export/{kind}?zoom=4&fic=fc&date={quote(REPORT_DATE)}').body == r.body
+
+
+def test_report_exports_of_a_stored_project(server, client):
+    p = make_sample()
+    p.update(id='preport1', name='Report test: two compared')
+    p['stories']['fc']['al'] = None             # one fanfic not compared: listed, but not in graphs 2-9
+    assert server.ok('POST', f'/api/import?client={client}', project_file(p))['pid'] == 'preport1'
+    stored = hydrate(copy.deepcopy(p))
+    base = 'report-test-two-compared-comparison-report'
+    for kind in ('report', 'reportzip'):
+        r = server.get(f'/api/projects/preport1/export/{kind}?date={quote(REPORT_DATE)}')
+        _check_report_answer(r, kind, base)
+        assert r.body == build_export(stored, kind, date_text=REPORT_DATE, now_iso=NOW)[0], kind
+    html = server.get('/api/projects/preport1/export/report?date=' + quote(REPORT_DATE)).text
+    assert '<h1>Report test: two compared</h1>' in html and 'Not compared yet' in html
+    texts = _zip_texts(server.get('/api/projects/preport1/export/reportzip?date=' + quote(REPORT_DATE)).body)
+    assert texts[f'{base}/README.txt'].startswith(
+        f'Canon Beat Mapper comparison report\nProject: Report test: two compared\nExported {REPORT_DATE}.\n')
+    assert f'{base}/data/01-scores.csv' in texts and f'{base}/summary.md' in texts
+    # an edit shows in the next export
+    ok_op(server, 'preport1', 'rename', client, name='Renamed report')
+    r = server.get('/api/projects/preport1/export/report')
+    _check_report_answer(r, 'report', 'renamed-report-comparison-report')
+    assert b'<h1>Renamed report</h1>' in r.body
+
+
+def test_report_exports_without_compared_fanfics_and_long_dates(server, client):
+    pid = create(server, client, analyse={'eng': 'quick'})['pid']
+
+    def analysed() -> bool:
+        p = server.ok('GET', f'/api/projects/{pid}?client={client}')['project']
+        return bool(p['stories'][p['originalId']].get('an'))
+    wait_for(analysed, 20, 'the quick analysis')
+    r = server.get(f'/api/projects/{pid}/export/report')
+    assert r.status == 200 and b'There are no fanfics in this project yet.' in r.body
+    r = server.get(f'/api/projects/{pid}/export/reportzip?date=' + quote('y' * 150))
+    assert r.status == 200
+    readme = next(t for n, t in _zip_texts(r.body).items() if n.endswith('/README.txt'))
+    assert f'Exported {"y" * 100}.' in readme and 'y' * 101 not in readme
 
 
 # project files that parse, with the right format, version and id, whose data is not in the shape the program writes

@@ -89,7 +89,30 @@ fix2 `40d84d2` (sha256 as recorded then).
 | `jscompat/stringify.json` | Node v22.23.5 itself | `jscompat-harness`: `python3 check_cases.py /home/user/cbm_py`, then `node stringify.mjs > <out>/stringify.json` | new | `bda3819e6dab20dd38b06b2dd28dd0e34c9ef69ca4228f28fdffb36fe0f6bb0e` |
 | `constants/shared.json` | fix3 | `constants-harness`: `node shared.mjs > <out>/shared.json` | new | `539707787a83fd1e760446b7d34fd45a53ac5293a244780954d349df426c3dcf` |
 | `strings/fix3-literals.json` | fix3 index.html, server.mjs | `strings-harness`: `node extract.mjs > <out>/fix3-literals.json` | new | `d38cd7d813c07cdf618923c170ae757e629195395142ca5a88fe47cd1938d983` |
-| `strings/fates.json` | `docs/port/DESIGN.md` 10.1-10.2 and `fix3-literals.json` | `python3 fates.py /home/user/cbm_py/docs/port/DESIGN.md <out>/fix3-literals.json > <out>/fates.json` | new | `dd4ebc3b00a3dc697b9a6e7b8f4f955f4e7d94a4337fb850cb1e9803c2259769` |
+| `strings/fates.json` | `docs/port/DESIGN.md` 10.1-10.2 and `fix3-literals.json` | `python3 fates.py /home/user/cbm_py/docs/port/DESIGN.md <out>/fix3-literals.json > <out>/fates.json` | new | `08541118e975c643d0dc6fc397ed580c8168ac784a1591c644f77a1c64d316fb` |
+| `report/example-charts/01-scores.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `c75a3e4ea2287b2f191a88735935e65376f647d1c9d0243b1e320b0771ac07cf` |
+| `report/example-charts/02-beat-fates.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `4e015750ba4f0a532168dc92bbc1733c113f4030022c138f1bf2f7b3e1cb1b2a` |
+| `report/example-charts/03-canon-coverage.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `7fddd727ef22ef73ce9fc7087c9450920570518fd4aedc8985dc5318e24105f4` |
+| `report/example-charts/04-timing.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `c5a871244c1984dedd33238a7d548769b519d0ebe923db2872cbc621f7a2101f` |
+| `report/example-charts/05-closeness.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `c99732358d75edc69555e56042e018f93904728e61869d91638ba3e2af6b7096` |
+| `report/example-charts/06-characters.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `8defde4ad4d8193252baf84f0ea2b7d1fa328301463188802dacf967ec907f51` |
+| `report/example-charts/07-themes.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `f73d884f22f29cb5f5363e8762170b0d3a382436a4cb97f84a58bab28c1ea3db` |
+| `report/example-charts/08-agreement.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `52e8635ff6498a7e73fe82ff94977c695c52252d03969464fbfad9fd904dfc16` |
+| `report/example-charts/09-disagreement.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `e6b6aefb5d07d264eee60d190b7cada77dd7c4e8e2366de98928d214379d2110` |
+| `report/example-charts/10-timeline-map.svg` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `87ed404c3769310ca6858302d275fd0017b533888b267e79ca1636233865f31c` |
+| `report/example-data.json` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `45d1ea9bcae9ad91972d2a0ada23c265b7756cca4007855780db2f0c2e6af5f0` |
+| `report/example-data/01-scores.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `42cf0c7ded3d87ef7a13bd12c01d9031d5dadebee114e903f1a751a887eac3b2` |
+| `report/example-data/02-beat-fates.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `e8d4f0df32e94b1e48603ed47563f2bb3446aadb03b60299c8be873ac710e86a` |
+| `report/example-data/03-canon-coverage.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `511d22e2296c8e1f8d14f819439026dfbd5a27a7428619ab2ebbb219e9c004e7` |
+| `report/example-data/04-timing.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `13cda26b1f71c89ebc906481867e0c5bffdcaa2659f545c0862dfdf7f3d0a031` |
+| `report/example-data/05-closeness.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `5ccd831dedf5c8d7b66b7b7e0d498f1a344608505b9b0b9ee2952983ae2e6a88` |
+| `report/example-data/06-characters.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `7a807346d04bb922a82364dd7ea985665db443e0a4786a60c5b940784e6e22d2` |
+| `report/example-data/07-themes.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `04a4d8e670ce541c3882b0bc54e10e6e08a65bbca2c52b708b877b9c1c07678d` |
+| `report/example-data/08-agreement.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `eedcc7545b399401445058919cb847c68f7776496058b9d62dd4a34ac5e6fc58` |
+| `report/example-data/09-disagreement.csv` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `ed67ee6404aff6390e770fba9681c2b18a50e42563b76cb73035c6350a1fd6b4` |
+| `report/example-report.html` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `83372a7584350570e941d06b192ff8af53524bac481540f2bcc673e36fd20d87` |
+| `report/example-summary.md` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `4dc5e57d462a53f7f732fd91a2f5418b627e080ea89581dc4b1e35ac99e1dc02` |
+| `report/example-zip-names.json` | the port (no browser-version source) | from the repository root: `python -m tests.test_report_golden --regen`; checked by eye with `tests/test_report_render_check.py` on 2026-12-24 | new | `86d07366d18fcf53d1480ab3d0eb216b4114003c12eb58efec5b1f63ebe6c7fc` |
 
 Notes on the table:
 
@@ -154,6 +177,16 @@ Notes on the table:
   Rerun after the undo follow-up (2026-12-09): only the `new` text of the `undo toasts (new, D11)` row changed (the
   two toasts now say `changed since, in another tab or by an analysis or comparison`), with the section hash; no
   literal's fate moved.
+  Rerun after the comparison report (2026-12-24): new rows `export dialog buttons (new, REPORT.md)` and `toast,
+  report bundle without downloads (new, REPORT.md)` in 10.1 and `comparison report (new, REPORT.md)` in 10.2, the CLI
+  row's format message (`--format is required: svg, html, md, csv, json, report or reportzip.`), with the section
+  hash; no `changed` or `removed` row changed, so no literal's fate moved.
+- `report/*`: the comparison report's goldens (REPORT.md 8) are not from fix3 and not frozen with the rest: the port
+  makes them with `python -m tests.test_report_golden --regen` (run only on purpose; it first runs checks (a) to (f2)
+  of `test_report_charts.py` on the example and writes nothing if one fails), for the example project at date text
+  `24 December 2026` with `DEFAULT_MEASURE`. They were checked by eye on 2026-12-24 with
+  `python -m tests.test_report_render_check OUT` (screenshots in light and dark, phone, grayscale print and the A4
+  PDF). `report/SOURCE.md` repeats their sha256.
 
 ## Open dependencies (design 13.3), state on 2026-12-09
 

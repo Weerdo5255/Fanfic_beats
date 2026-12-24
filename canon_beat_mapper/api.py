@@ -318,7 +318,8 @@ def post_op(app: App, h: Handler, m: re.Match, q: dict) -> dict | None:
 def export_file(p: dict, kind: str, *, zoom: Any = 1, fic: str | None = None,
                 date_text: str | None = None) -> tuple[bytes, str, str, tuple[str, str] | None]:
     """One export of a project (design 9.1): (bytes, Content-Type, file name, (width, height) of the map for svg).
-    Shared by route 14 and the command line, so both write the same bytes."""
+    Kinds: svg, html, md, csv, json, and the comparison report: report (HTML) and reportzip (the ZIP bundle,
+    REPORT.md). Shared by route 14 and the command line, so both write the same bytes."""
     if kind not in MIME:
         raise _invalid('Unknown export kind.')
     if fic not in p['ficIds'] or not isinstance(p['stories'].get(fic), dict):

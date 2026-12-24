@@ -180,3 +180,10 @@ parity against frozen golden fixtures from the JavaScript, API tests against a l
 and mock Ollama servers), pyproject.toml, requirements.txt, README.md, .env.example. Node files are removed
 (server.mjs, package.json, package-lock.json, test/*.mjs). Browser end-to-end tests run during development with
 Playwright; an optional pytest browser smoke test is skipped when Python Playwright is not installed.
+
+## D27 Comparison report
+New export kinds `report` (one HTML file) and `reportzip` (a ZIP bundle with the HTML, a Markdown summary, each graph
+as SVG and the numbers as CSV), specified in REPORT.md; page, HTTP API and command line, like the other exports.
+Stdlib only and deterministic (the date text is passed in, ZIP entries have fixed timestamps); no JavaScript in the file.
+Colours are the page's relation colours (light altered one step darker, `#c98500`, for 3:1 on white) plus
+palette.md's blue ramp, validated.

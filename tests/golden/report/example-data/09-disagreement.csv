@@ -1,0 +1,20 @@
+#,Canon beat,Weight,Disagreement,Wake Before Dawn,The Nurse's Tale,Rival Roasters
+10,Mercutio killed,major,0.6667,Same beat,Dropped,Altered
+16,The Friar's potion,major,0.6667,Same beat,Altered,Dropped
+22,Juliet's suicide,major,0.6667,Dropped,Same beat,Dropped
+1,Street brawl,minor,0.6667,Same beat,Dropped,Altered
+2,Romeo pines for Rosaline,minor,0.6667,Dropped,Dropped,Same beat
+13,Wedding night,minor,0.6667,Dropped,Same beat,Dropped
+7,The Nurse as go-between,detail,0.6667,Dropped,Same beat,Dropped
+19,Romeo buys poison,detail,0.6667,Same beat,Dropped,Dropped
+21,Romeo's suicide,major,0.4667,Inverted,Same beat,Inverted
+3,Paris asks for Juliet,minor,0.4000,Dropped,Altered,Dropped
+15,The Nurse turns,minor,0.4000,Dropped,Altered,Dropped
+18,The letter fails,minor,0.4000,Altered,Dropped,Altered
+23,The Friar tells all,detail,0.4000,Altered,Dropped,Dropped
+6,Balcony vows,major,0.2667,Same beat,Altered,Same beat
+8,Secret wedding,major,0.2667,Same beat,Same beat,Altered
+11,Romeo kills Tybalt,major,0.2667,Same beat,Altered,Altered
+17,Juliet's false death,major,0.2667,Same beat,Same beat,Altered
+24,Families reconcile,major,0.2667,Altered,Same beat,Altered
+20,Romeo kills Paris,minor,0.2000,Inverted,Dropped,Inverted

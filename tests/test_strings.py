@@ -9,6 +9,7 @@ when a `changed` or `removed` row of the fates table names it.
 from __future__ import annotations
 
 import ast
+import hashlib
 import html
 import json
 import re
@@ -119,6 +120,14 @@ def missing(pool: str, files: list[str]) -> list[str]:
             if (pool, e['text']) not in gone and not found(e, files)]
 
 
+def test_fates_match_the_design() -> None:
+    """fates.json was made from the current DESIGN.md 10.1-10.2 (rerun fates.py as tests/golden/SOURCE.md says when
+    those tables change)."""
+    design = (PKG.parent / 'docs' / 'port' / 'DESIGN.md').read_text('utf-8')
+    section = design[design.index('### 10.1'):design.index('### 10.3')]
+    assert load('fates.json')['sectionSha256'] == hashlib.sha256(section.encode('utf-8')).hexdigest()
+
+
 def test_goldens_have_their_shape() -> None:
     lits, fates = load('fix3-literals.json'), load('fates.json')
     assert lits['placeholder'] == fates['placeholder'] == '<…>'
@@ -160,5 +169,9 @@ def test_new_page_texts_present() -> None:
                  'open a terminal in the Canon Beat Mapper folder, activate its environment if you made one '
                  '(<…>. .venv/bin/activate<…>, Windows <…>.venv\\Scripts\\activate<…>), and run: '
                  '<…>python -m canon_beat_mapper<…> — then open the address it prints (normally '
-                 '<…>http://127.0.0.1:8787/<…>).', 'Try again']:
+                 '<…>http://127.0.0.1:8787/<…>).', 'Try again',
+                 'Comparison report', 'HTML with graphs and summaries of every difference; prints to PDF',
+                 'Report bundle', 'ZIP with the comparison report, each graph as SVG and the numbers as CSV']:
         assert pattern(text)[1].search(page), text
+    dialog = ' '.join(haystacks('web/app/dialogs.js'))
+    assert pattern("Downloads aren't available in this view. Export the comparison report instead.")[1].search(dialog)
