@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -235,11 +236,88 @@ TABLES = (table_scores, table_fates, table_coverage, table_timing, table_closene
 
 # ---------------------------------------------------------------- writing
 
+# The formula guard (4.4, OWASP "CSV injection"): a spreadsheet runs a cell that starts with = + - or @ as a formula,
+# and one that trims leading blanks or drops invisible characters on import sees the sign first, so those are skipped
+# before the sign is looked for. A tab or carriage return as the first character is guarded whatever follows. A text
+# that starts with the apostrophe itself gets one more, so two texts never give the same cell ('=a' and "'=a").
+# Every text cell is quoted, which keeps it one cell for a spreadsheet that splits on commas and on other characters
+# too (LibreOffice's default: comma, semicolon and tab). One that does not split on commas (semicolon or tab only, as
+# Excel does in many locales) cannot see where a quoted cell starts, so it may start a new cell after any ';' or tab
+# and a new row after any line break inside one: there the same guard is put right after that character.
+_GUARD_FIRST = frozenset('\t\r')
+_FORMULA_SIGNS = frozenset('=+-@')
+_SPLITS = frozenset(';\t\r\n')
+_HAS_SPLIT = re.compile('[;\t\r\n]')
+# blank or invisible: whitespace (str.isspace), controls (Cc), the Unicode default-ignorable code points (the BOM,
+# zero width space and joiners, word joiner, soft hyphen, direction marks, Hangul fillers, variation selectors,
+# tags); any other format character (Cf) as well, in _invisible
+_INVISIBLE = re.compile('[\\s\x00-\x1f\x7f-\x9f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f'
+                        '\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufff8'
+                        '\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff]')
+
+
+def _invisible(ch: str) -> bool:
+    return _INVISIBLE.match(ch) is not None or unicodedata.category(ch) == 'Cf'
+
+
+def _formula_sign(ch: str) -> bool:
+    """= + - @, or a character whose compatibility (NFKC) form starts with one. With Unicode 15.1 (Python 3.13) those
+    are U+207A U+207C U+208A U+208C (superscript and subscript plus and equals), U+2A75 U+2A76 (two and three
+    consecutive equals signs), U+FB29 (Hebrew alternative plus sign), U+FE62 U+FE63 U+FE66 U+FE6B (small forms) and
+    U+FF0B U+FF0D U+FF1D U+FF20 (full-width); REPORT.md 4.4 lists the same (test_tables checks it)."""
+    return ch in _FORMULA_SIGNS or unicodedata.normalize('NFKC', ch)[:1] in _FORMULA_SIGNS
+
+
+def _guards(ch: str) -> bool:
+    """A formula sign, or the apostrophe (guarded too, so that the guard never makes two texts the same)."""
+    return ch == "'" or _formula_sign(ch)
+
+
+def _guard_splits(s: str) -> str:
+    """s with an apostrophe right after each ';', tab, carriage return and line feed whose following text, past blank
+    or invisible characters and double quotes, starts with a formula sign or an apostrophe (one pass from the end)."""
+    out = []
+    lead = ''              # the first character after the current one that is not blank, invisible or '"'
+    for ch in reversed(s):
+        if ch in _SPLITS and lead and _guards(lead):
+            out.append("'")
+        out.append(ch)
+        if ch != '"' and not _invisible(ch):
+            lead = ch
+    return ''.join(reversed(out))
+
+
+def formula_guard(s: str) -> str:
+    """A CSV text cell guarded against formulas (4.4). An apostrophe goes in front when its first character is a tab
+    or a carriage return, or its first character that is not blank or invisible is a formula sign or an apostrophe;
+    and right after each ';', tab, carriage return and line feed in it whose following text, past blank or invisible
+    characters and double quotes, starts with one of those. Any other text is unchanged. For CSV only: the HTML report,
+    summary.md and the SVGs show text as is."""
+    out = _guard_splits(s) if _HAS_SPLIT.search(s) else s
+    if s[:1] in _GUARD_FIRST:
+        return "'" + out
+    for ch in s:
+        if _guards(ch):
+            return "'" + out
+        if not _invisible(ch):
+            break
+    return out
+
+
+def csv_cell(s: str) -> str:
+    """A text cell as written (after the formula guard): in double quotes, with each quote doubled, so that a
+    spreadsheet that splits on commas and other characters too (semicolon, tab, space, ...) keeps it one cell; an
+    empty text is left empty, as None."""
+    return '"' + s.replace('"', '""') + '"' if s else ''
+
+
 def _csv_value(v: Any, kind: str) -> str:
+    """A cell as written: a text cell guarded, then quoted; a number formatted by its column's kind, never guarded
+    nor quoted (so a negative number stays a number); None empty."""
     if v is None:
         return ''
     if isinstance(v, str):
-        return v
+        return csv_cell(formula_guard(v))
     if kind == 'ratio':
         return f'{v:.4f}'
     if kind in ('pos', 'points'):
@@ -247,23 +325,12 @@ def _csv_value(v: Any, kind: str) -> str:
     return js_num(v)
 
 
-_CR = re.compile('\r')
-
-
-def csv_cell(s: str) -> str:
-    """exports.csv_cell, which also quotes a cell holding a carriage return."""
-    from ..exports import csv_cell as base
-    out = base(s)
-    if _CR.search(s) and not out.startswith('"'):
-        out = '"' + s.replace('"', '""') + '"'
-    return out
-
-
 def to_csv(tb: Table) -> str:
-    """One header row, then the rows; '\\n' line ends, no BOM, no trailing newline."""
-    lines = [','.join(csv_cell(h) for h in tb.head)]
+    """One header row, then the rows; '\\n' line ends, no BOM, no trailing newline. Every text cell, header cells
+    included, has the formula guard and is quoted; cells written from numbers are neither."""
+    lines = [','.join(csv_cell(formula_guard(h)) for h in tb.head)]
     for r in tb.rows:
-        lines.append(','.join(csv_cell(_csv_value(v, k)) for v, k in zip(r, tb.kinds)))
+        lines.append(','.join(_csv_value(v, k) for v, k in zip(r, tb.kinds)))
     return '\n'.join(lines)
 
 

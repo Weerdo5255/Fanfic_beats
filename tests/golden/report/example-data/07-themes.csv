@@ -1,14 +1,14 @@
-Theme,In the original,Wake Before Dawn,The Nurse's Tale,Rival Roasters,How many
-love,yes,Kept,Kept,Kept,3
-feud,yes,Kept,Dropped,Kept,2
-fate,yes,Dropped,Kept,Dropped,1
-haste,yes,Dropped,Dropped,Dropped,0
-death,yes,Dropped,,Dropped,0
-family,yes,Kept,Kept,Kept,3
-mercy,,Added,,,1
-chance,,Added,,,1
-grief,,,Added,,1
-motherhood,,,Added,,1
-guilt,,,Added,,1
-business,,,,Added,1
-community,,,,Added,1
+"Theme","In the original","Wake Before Dawn","The Nurse's Tale","Rival Roasters","How many"
+"love","yes","Kept","Kept","Kept",3
+"feud","yes","Kept","Dropped","Kept",2
+"fate","yes","Dropped","Kept","Dropped",1
+"haste","yes","Dropped","Dropped","Dropped",0
+"death","yes","Dropped",,"Dropped",0
+"family","yes","Kept","Kept","Kept",3
+"mercy",,"Added",,,1
+"chance",,"Added",,,1
+"grief",,,"Added",,1
+"motherhood",,,"Added",,1
+"guilt",,,"Added",,1
+"business",,,,"Added",1
+"community",,,,"Added",1

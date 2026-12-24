@@ -1,6 +1,7 @@
 """Comparison report output: report.html, summary.md and the ZIP bundle (REPORT.md 4, test list 8.1 test_render)."""
 from __future__ import annotations
 
+import csv
 import io
 import re
 import xml.etree.ElementTree as ET
@@ -8,15 +9,16 @@ import zipfile
 
 import pytest
 
-from canon_beat_mapper.jscompat import lone_to_fffd
+from canon_beat_mapper.jscompat import esc, lone_to_fffd
 from canon_beat_mapper.report import build_report_html, build_report_md, build_report_zip
 from canon_beat_mapper.report import render as R
 from canon_beat_mapper.report import svg as S
+from canon_beat_mapper.report import tables as T
 from canon_beat_mapper.report.charts import CHARTS
 from canon_beat_mapper.report.data import build_report_data
 from canon_beat_mapper.textmeasure import DEFAULT_MEASURE
-from tests.test_report_projects import (example_project, project_none_compared, project_no_fics, project_special,
-                                        project_two_compared, project_zero_events)
+from tests.test_report_projects import (FORMULA_SIGNS, example_project, project_formula_signs, project_none_compared,
+                                        project_no_fics, project_special, project_two_compared, project_zero_events)
 
 DATE = '24 December 2026'
 SECTIONS = ['s-summary', 's-original', 's-scores', 's-beats', 's-timing', 's-closeness', 's-characters', 's-themes',
@@ -195,6 +197,36 @@ def test_readme_text():
     assert files[-1] == "  data/09-disagreement.csv  Numbers for: Where the fanfics disagree most"
     assert len(files) == len(NAMES) - 1
     assert '\r' not in readme
+    assert ('data/        The numbers behind each graph, as CSV files for spreadsheets. Text cells that start with\n'
+            '             = + - or @ have an apostrophe in front so spreadsheets do not run them as formulas; '
+            'so does any\n'
+            '             = + - or @ that follows a semicolon, tab or line break inside a cell.\n\n'
+            'Files:\n') in readme
+
+
+@pytest.mark.parametrize('sign', FORMULA_SIGNS)
+def test_formula_guard_is_for_the_csv_files_only(sign, monkeypatch):
+    """The bundle's CSV files guard text cells that start with a formula sign (4.4); report.html, summary.md, the SVGs
+    and README.txt show the same texts as they are, so they are the same with the guard switched off."""
+    p = project_formula_signs(sign)
+    html, md, zdata = build_report_html(p, DATE), build_report_md(p, DATE), build_report_zip(p, DATE)
+    monkeypatch.setattr(T, 'formula_guard', lambda s: s)
+    assert build_report_html(p, DATE) == html and build_report_md(p, DATE) == md
+    plain = zipfile.ZipFile(io.BytesIO(build_report_zip(p, DATE)))
+    z = zipfile.ZipFile(io.BytesIO(zdata))
+    assert z.namelist() == plain.namelist()
+    for name in z.namelist():
+        if name.endswith('.csv'):
+            assert z.read(name) != plain.read(name), name                      # every table names a fanfic
+        else:
+            assert z.read(name) == plain.read(name), name
+    rows = list(csv.reader(io.StringIO(z.read(f'{BASE}/data/03-canon-coverage.csv').decode(), newline='')))
+    assert rows[0][4] == "'" + sign + 'Wake Before Dawn' and rows[1][1] == "'" + sign + 'Street brawl'
+    if sign not in '\t\r':                    # (a tab or line break is shown as a space or kept as white space)
+        assert esc(sign + 'Wake Before Dawn') in html and esc(sign + 'Street brawl') in html
+        assert R.md(sign + 'Wake Before Dawn') in md
+    for text in (html, md):
+        assert "'" + sign not in text and '&#39;' + esc(sign) not in text
 
 
 def test_html_is_deterministic():

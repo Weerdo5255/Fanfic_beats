@@ -344,7 +344,10 @@ README_HEAD = ('Canon Beat Mapper comparison report\nProject: {name}\nExported {
                'summary.md   The summaries and the score table as Markdown text.\n'
                'charts/      Each graph as an SVG image. In a web browser they follow your light or dark mode. The '
                'timeline map\n             is in light colours only.\n'
-               'data/        The numbers behind each graph, as CSV files for spreadsheets.\n\nFiles:\n')
+               'data/        The numbers behind each graph, as CSV files for spreadsheets. Text cells that start '
+               'with\n             = + - or @ have an apostrophe in front so spreadsheets do not run them as '
+               'formulas; so does any\n             = + - or @ that follows a semicolon, tab or line break inside a '
+               'cell.\n\nFiles:\n')
 
 
 def _readme(d: dict, date_text: str, entries: list[tuple[str, str]]) -> str:

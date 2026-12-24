@@ -1114,10 +1114,50 @@ Each SVG file is `svg.wrap(part, standalone=True)`: it carries `STANDALONE_CSS` 
 and `@media (prefers-color-scheme:dark){:root{dark vars}}`), so it follows the viewer's light or dark mode in a
 browser and falls back to the light presentation attributes elsewhere.
 
-CSV: one header row, then data rows; `\n` line ends, no BOM, no trailing newline (as the beat matrix);
-cells by `exports.csv_cell`, which is extended (by builder A, 5.1) to also quote a cell holding `\r`. Ratios written `f'{v:.4f}'`,
-positions and points `svg.n(v)` (empty when not finite: a drift overflowed from huge hand-edited positions), ints as
-ints, None as empty.
+CSV: one header row, then data rows; `\n` line ends, no BOM, no trailing newline (as the beat matrix). Every text
+cell that is not empty, header cells included, is written by `tables.csv_cell` in double quotes with each `"` doubled
+(after the formula guard below; OWASP: wrap each cell in double quotes), so a spreadsheet that splits on commas and
+on other characters as well (LibreOffice's default separators are comma, semicolon and tab; space, `|` and others
+can be added) keeps it one cell; an empty text, None and every number are written without quotes. `exports.csv_cell`
+(the beat matrix) is unchanged (6.1). Ratios written `f'{v:.4f}'`, positions and points `svg.n(v)` (empty when not
+finite: a drift overflowed from huge hand-edited positions), ints as ints, None as empty.
+
+Formula guard (`tables.formula_guard`, OWASP "CSV injection"): a spreadsheet runs a cell that starts with `=`, `+`, `-`
+or `@` as a formula, so every **text cell** of these CSV files, header cells included (the fanfic labels head columns),
+gets an apostrophe (`'`) in front, before the quoting above, when
+
+- its first character is a tab (U+0009) or a carriage return (U+000D), whatever follows; or
+- its first character that is not blank or invisible is `=`, `+`, `-` or `@`, a character whose NFKC form starts
+  with one of them, or an apostrophe. With Python 3.13 (Unicode 15.1) these NFKC forms are exactly the full-width
+  `＝` U+FF1D, `＋` U+FF0B, `－` U+FF0D and `＠` U+FF20; the small forms U+FE62, U+FE63, U+FE66 and U+FE6B;
+  superscript and subscript plus and equals U+207A, U+207C, U+208A and U+208C; two and three consecutive equals
+  signs U+2A75 and U+2A76; and the Hebrew alternative plus sign U+FB29 (`test_tables.py` checks this list against
+  the code). A text that already starts with an apostrophe gets one more, so that the guard never makes two texts
+  the same cell: `=Juliet` is written `"'=Juliet"` and `'=Juliet` `"''=Juliet"`.
+
+Inside a text cell the same apostrophe goes right after each semicolon, tab, carriage return and line feed whose
+following text, past blank or invisible characters and double quotes, starts with a formula sign or an apostrophe as
+above: `Brawl;=1+1` is written `"Brawl;'=1+1"`, `a; -b` `"a;' -b"`, `a;"=b` `"a;'""=b"`, `a\n=b` `"a\n'=b"`, `a;'b`
+`"a;''b"`; `1. A; 2. B` (graph 8's `Differ most at`), `a;b`, `a; b`, `a,=b` and `a =b` are unchanged. A spreadsheet
+that does not split on commas (on `;` or tab only: Excel opening a CSV file where the list separator is `;`, as in
+many European locales, or LibreOffice set so) cannot see where a quoted cell starts, so it starts a new cell after
+any `;` or tab and a new row after any line break, inside a quoted cell too; each such cell then starts with the
+apostrophe. Not covered: an import that splits on none of comma, semicolon and tab (on spaces only, say) or takes
+another character than `"` as the string delimiter. The guard is one-to-one: dropping the apostrophe at the start and
+the one right after each semicolon, tab, carriage return and line feed that has one gives the text back.
+
+Blank or invisible (skipped before the sign is looked for, since a spreadsheet may trim them on import): whitespace
+(`str.isspace()`: space, U+00A0, U+2000-U+200A, U+3000, line feed and the other line breaks, …), control characters
+(Cc), format characters (Cf: the BOM U+FEFF, U+200B-U+200F, U+2060-U+2064, U+00AD, U+061C, U+180E, …) and the other
+default-ignorable code points (U+034F, U+115F, U+1160, U+17B4, U+17B5, U+180B-U+180F, U+3164, U+FE00-U+FE0F, U+FFA0,
+U+FFF0-U+FFF8, U+E0000-U+E0FFF). The apostrophe goes in front of the whole cell and the text after it is kept as
+it is: `-` is written `"'-"`, `-5` `"'-5"`, ` =1` `"' =1"`, `=a,b` `"'=a,b"`, `@a"b` `"'@a""b"`; `a-b`, `x=y`,
+`10 of 12`, `1. Street brawl` and U+2212 `−5` get no apostrophe (`"a-b"`, `"x=y"`, …). A text cell is a `str`
+value, whatever its column's kind (`dropped` and `no score` in a ratio column are text cells; neither starts with a
+sign). Cells written from numbers (int, ratio, pos and points values, such as the shift `-39` or a ratio `-0.2500`)
+never get the guard nor quotes, so they stay numbers in a spreadsheet. The guard is for these CSV files only:
+report.html, summary.md, the SVGs and README.txt show every text as it is, and the beat matrix (`exports.build_csv`,
+`exports.csv_cell`) keeps the browser version's bytes (DESIGN 9.1).
 
 README.txt (exact, `\n` line ends; in `{name}` and `{date_text}` every line break (`\r\n`, `\r`, `\n`) becomes a
 space, so the header stays three lines):
@@ -1132,7 +1172,9 @@ report.html  The whole report: graphs, summaries and tables. Open it in a web br
 summary.md   The summaries and the score table as Markdown text.
 charts/      Each graph as an SVG image. In a web browser they follow your light or dark mode. The timeline map
              is in light colours only.
-data/        The numbers behind each graph, as CSV files for spreadsheets.
+data/        The numbers behind each graph, as CSV files for spreadsheets. Text cells that start with
+             = + - or @ have an apostrophe in front so spreadsheets do not run them as formulas; so does any
+             = + - or @ that follows a semicolon, tab or line break inside a cell.
 
 Files:
 {one line per entry after README.txt, in ZIP order: '  {path relative to base}  {title}'}
@@ -1169,8 +1211,8 @@ bytes).
 ## 5. Code layout
 
 New package `canon_beat_mapper/report/` (stdlib only; imports `scoring`, `model`, `mapsvg`, `textmeasure`,
-`jscompat`, `exports.csv_cell`/`METHOD`/`file_name` lazily inside functions to avoid an import cycle, since `exports`
-imports `report.render`).
+`jscompat`, `exports.METHOD`/`file_name` lazily inside functions to avoid an import cycle, since `exports` imports
+`report.render`; the report's CSV cells are quoted by its own `tables.csv_cell`, 4.4).
 
 | Module | Public API | Owner |
 |---|---|---|
@@ -1186,15 +1228,16 @@ imports `report.render`).
 the charts once (`build_report_zip` builds `d` and the parts once and passes them to `_html` and `_md`).
 
 Work split, in landing order. **Builder A**: `data.py`, `summary.py`, `tables.py`, `__init__.py` (re-exporting
-`build_report_data` only); the `exports.csv_cell` change for `\r` (6.1, with a check that the beat-matrix goldens are
-unchanged, since `test_tables.py` tests that quoting); `tests/report/bigproject.py`, `test_data.py`, `test_summary.py`,
-`test_tables.py`; the strings, fates.json and docs (6.5). **Builder B**: `svg.py`, `charts.py`, `render.py`, the
-render re-exports in `__init__.py`; the integration of 6.1-6.3 (MIME, SUFFIX, `build_export`, route, CLI) and the
-updates of 8.2; then, after 6.1-6.3, the page buttons and `saveFile` (6.4) and `tests/browser/test_report.py` (until
-the route accepts the kinds the buttons would only answer `Export failed.`); `test_charts.py`, `test_render.py`,
-`test_perf.py`, `test_golden.py`, `regen.py`, `render_check.py`. The dict of 5.2 is the contract: A lands `data.py`
-first (with `test_data.py`); B may start from Appendix A's values with a stub. Neither changes the other's modules
-without telling the other; a needed change to 5.2 is made in this file first.
+`build_report_data` only); the quoting and formula guard of the report's CSV cells (`tables.csv_cell`,
+`tables.formula_guard`, 4.4, 6.1; `exports.csv_cell` and the beat-matrix goldens unchanged);
+`tests/report/bigproject.py`, `test_data.py`, `test_summary.py`, `test_tables.py`; the strings, fates.json and docs
+(6.5). **Builder B**: `svg.py`, `charts.py`, `render.py`, the render re-exports in `__init__.py`; the integration of
+6.1-6.3 (MIME, SUFFIX, `build_export`, route, CLI) and the updates of 8.2; then, after 6.1-6.3, the page buttons and
+`saveFile` (6.4) and `tests/browser/test_report.py` (until the route accepts the kinds the buttons would only answer
+`Export failed.`); `test_charts.py`, `test_render.py`, `test_perf.py`, `test_golden.py`, `regen.py`,
+`render_check.py`. The dict of 5.2 is the contract: A lands `data.py` first (with `test_data.py`); B may start from
+Appendix A's values with a stub. Neither changes the other's modules without telling the other; a needed change to
+5.2 is made in this file first.
 
 ### 5.2 `build_report_data(p)` dict (the contract between the two builders)
 
@@ -1287,8 +1330,9 @@ kinds get `class="n"`.
   for every kind except `reportzip`, which is `application/zip`. `zoom` and `fic` are ignored for both.
 - No compared fanfic (or no fanfic at all): the export succeeds (200) with the empty states of 2.15 and the summaries
   of 3.2 (O1, O8); nothing is refused.
-- `csv_cell` also quotes a cell that holds `\r` (the beat matrix never has one: its goldens stay equal). This one change
-  is builder A's and lands first (5.1).
+- `csv_cell` and `build_csv` stay unchanged (the beat matrix keeps the browser version's bytes, DESIGN 9.1). The
+  report's CSV files quote every text cell with their own `tables.csv_cell` and add the formula guard of 4.4; neither
+  reaches the beat matrix.
 
 ### 6.2 `api.py`
 
@@ -1451,10 +1495,20 @@ on <date>", with sha256.
   titles; three `Romeo and Juliet` by different authors) and `fit_label` keeps ` (by bob)`; a project with two matched
   positions at 1e308 draws (`over 999999 points`). The edge projects of `test_every_part` include those, plus
   `long-tokens` and `big-positions`.
-- `test_tables.py`: column heads and kinds per table; CSV quoting (`"`, `,`, `\n`, `\r`), ratio format `0.7600`,
-  empty CSV for empty graphs is the header row only, with the fanfic columns when fanfics are compared (E2: 3, 5, 9;
-  E4: 7; E5: 9 with one column; E6: 9); HTML escaping of `<&>"'`; a non-finite drift is an empty CSV cell and
-  `over 999999` in HTML.
+- `test_tables.py`: column heads and kinds per table; CSV quoting (every text cell quoted, `"` doubled; an empty
+  text, None and numbers unquoted), ratio format `0.7600`, empty CSV for empty graphs is the header row only, with
+  the fanfic columns when fanfics are compared (E2: 3, 5, 9; E4: 7; E5: 9 with one column; E6: 9); HTML escaping of
+  `<&>"'`; a non-finite drift is an empty CSV cell and `over 999999` in HTML; the formula guard of 4.4: every sign
+  (`= + - @`, tab, CR, full-width and the other compatibility forms) in a title, a fanfic label (header cells), a
+  canon and a fanfic beat title, a character name, role, traits and note, a theme and an author
+  (`project_formula_signs`), after each blank or invisible lead, on a cell that is only `-`; numbers (negative ones
+  included) never guarded; the guard before quoting (comma, quote, `\n`, `\r`); the guard after `;`, tab, CR and LF
+  inside a cell (past blanks, invisible characters and `"`); the guard one-to-one (labels `=X` and `'=X` stay apart);
+  4.4's list of NFKC signs equal to the code's (a scan of every code point); the bundle of
+  `project_separator_formulas` (formulas after `;`, tab, line breaks, `";` and `;"` in titles, roles, notes, themes
+  and an author) read with the separators `,`, `,;\t`, `,; \t|:`, `, ` and `,|` (quotes honoured as LibreOffice or a
+  lenient RFC 4180 reader does) and `;`, tab and `;\t` (also with quotes ignored): no cell runs as a formula; the
+  beat matrix (`exports.build_csv`, `exports.csv_cell`) without it.
 - `test_render.py`: report.html starts with `<!DOCTYPE html>`, has no `<script`, no `src=`/`href=` other than `#…`,
   no `url(` other than `url(#`, no `@import`; has `prefers-color-scheme`, `@media print`, `forced-colors`, every
   section id of 4.2 in order; a project whose names hold `<b>&"'`, `|*_#~`, a URL, a line break, a lone surrogate
@@ -1463,10 +1517,12 @@ on <date>", with sha256.
   (1980, 1, 1, 0, 0, 0) for every entry, `create_system == 3`, `external_attr == 0o100644 << 16`, no directory
   entries, `report.html` entry == the `report` kind bytes, every chart entry == `wrap(part, True)`, README text;
   two builds give equal bytes; a U+202E in a title and in `date_text` reaches no file of the bundle, and a
-  right-to-left title is isolated in the sentences; the required CSS additions of 4.2; the print classes (none in the
-  example, ` wide` for the 12-fanfic tables, ` wide xwide` for a 120-letter author and for 20 fanfic columns);
-  `build_export` of both kinds on positions at 1e308; the emoji-titled project's report and every bundle entry hold
-  no U+FFFD and no unpaired regional indicator before a `…`, the timeline map included (`mend_cuts`, 2.14).
+  right-to-left title is isolated in the sentences; report.html, summary.md, the SVGs and README.txt are the same
+  with the CSV formula guard switched off, and only the CSV entries change (4.4); the required CSS additions of
+  4.2; the print classes (none in the example, ` wide` for the 12-fanfic tables, ` wide xwide` for a 120-letter
+  author and for 20 fanfic columns); `build_export` of both kinds on positions at 1e308; the emoji-titled project's
+  report and every bundle entry hold no U+FFFD and no unpaired regional indicator before a `…`, the timeline map
+  included (`mend_cuts`, 2.14).
 - `test_perf.py`: the big project's report and bundle within the limits of 7 (20 s hard limit), size under 8 MB.
 - Goldens (`test_golden.py`): `example-report.html`, `example-summary.md`, `example-charts/*.svg`,
   `example-data/*.csv`, `example-zip-names.json` (the entry list) equal the code's output for the example at date text
@@ -1699,3 +1755,13 @@ proposed. Rejected or changed proposals, one line each:
   page's fitting and its copy in the report drops the half character a cut leaves, `mend_cuts`); graph 1's figures
   read as the next meter's; huge positions crashed the report (capped text); long words widened the page on a phone;
   a bidi override in a title mirrored whole sentences (controls dropped, right-to-left text isolated).
+- CSV formula injection (OWASP "CSV injection"), added on request (2026-12-24): taken for the bundle's CSV files
+  only. Their text cells, header cells included, get the apostrophe guard of 4.4 (numbers never, so they stay
+  numbers); the beat matrix keeps the browser version's bytes (DESIGN 9.1), and the HTML report, summary.md and the
+  SVGs show texts as they are.
+- Review of the CSV guard (2026-12-24), fixed: a `;` or tab inside an unquoted text cell let a spreadsheet that splits
+  on it (LibreOffice's default separators are comma, semicolon and tab) start a new cell with the `=` after it, so
+  every text cell is quoted now, and for imports that split on `;` or tab only (and so cannot see the quotes) the
+  apostrophe also goes after a `;`, tab or line break that a sign follows; the apostrophe made the labels `=X` and
+  `'=X` the same cell, so a text that starts with an apostrophe gets one more; 4.4's list of NFKC signs left out
+  U+2A75, U+2A76 and U+FB29, which the code guards (the list is complete now and checked by a test).

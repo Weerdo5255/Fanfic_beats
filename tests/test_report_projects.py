@@ -388,6 +388,69 @@ def project_big_positions() -> dict:
     return p
 
 
+# the first characters that make a CSV text cell get the formula guard (REPORT.md 4.4)
+FORMULA_SIGNS = ['=', '+', '-', '@', '\t', '\r', '\uff1d', '\uff0b', '\uff0d', '\uff20']
+
+
+def project_formula_signs(sign: str) -> dict:
+    """The example with user texts that start with `sign`: every fanfic title (so every fanfic label, which also heads
+    columns), an author, a canon beat title, a fanfic beat title, a character name, role, kept trait and note, the
+    original's first theme (where the comparisons list it too) and an added theme."""
+    p = example_project()
+    st = p['stories']
+    o = st['o1']['an']
+    fa = st['fa']
+    for fid in p['ficIds']:
+        st[fid]['title'] = sign + st[fid]['title']
+    fa['author'] = sign + fa['author']
+    o['events'][0]['title'] = sign + o['events'][0]['title']
+    fa['an']['events'][0]['title'] = sign + fa['an']['events'][0]['title']
+    o['chars'][0]['name'] = sign + o['chars'][0]['name']
+    o['chars'][0]['role'] = sign + o['chars'][0]['role']
+    ac = fa['al']['chars'][0]
+    ac['kept'][0] = sign + ac['kept'][0]
+    ac['note'] = sign + ac['note']
+    theme = o['themes'][0]
+    o['themes'][0] = sign + theme
+    for fid in p['ficIds']:
+        th = st[fid]['al']['themes']
+        for part in ('shared', 'dropped'):
+            th[part] = [sign + t if t == theme else t for t in th[part]]
+    fa['al']['themes']['added'][0] = sign + fa['al']['themes']['added'][0]
+    return p
+
+
+# a formula after a separator in the middle of a text (REPORT.md 4.4): a spreadsheet that splits on that separator
+# starts a new cell with it unless the text cell is quoted, and one that does not split on commas (';' or tab only)
+# starts one after any ';' or tab and a new row after any line break, quoted or not; '";' and ';"' try to end or skip
+# the quotes
+SEPARATOR_FORMULAS = {'beat1': "Brawl;=cmd|' /C calc'!A0", 'beat2': 'Rosaline\t=1+1', 'beat3': 'Paris\r\n@13;x',
+                      'role': 'protagonist;=2+3', 'role2': 'x;"=11+11;', 'fa': 'Juliet Lives;=4+4',
+                      'fb': 'Nurse =5+5', 'fc': 'Roasters|=6+6', 'fbeat': 'Lark:@SUM(1)', 'fbbeat': '";=10+10;',
+                      'note': 'calm,=7+7\n=12+12;\n- bullet', 'theme': 'mercy;-8+8', 'author': 'ann\t+9+9'}
+
+
+def project_separator_formulas() -> dict:
+    """The example with the SEPARATOR_FORMULAS texts as canon beat 1-3's titles, character 1's and 2's roles, the
+    fanfic titles, fa's and fb's first beat titles, fa's first character note, its first added theme and its author."""
+    p = example_project()
+    st = p['stories']
+    o = st['o1']['an']
+    fa = st['fa']
+    t = SEPARATOR_FORMULAS
+    for i in range(3):
+        o['events'][i]['title'] = t[f'beat{i + 1}']
+    o['chars'][0]['role'], o['chars'][1]['role'] = t['role'], t['role2']
+    for fid in p['ficIds']:
+        st[fid]['title'] = t[fid]
+    fa['an']['events'][0]['title'] = t['fbeat']
+    st['fb']['an']['events'][0]['title'] = t['fbbeat']
+    fa['al']['chars'][0]['note'] = t['note']
+    fa['al']['themes']['added'][0] = t['theme']
+    fa['author'] = t['author']
+    return p
+
+
 RENDER_CASES = {
     'example': example_project, 'big': make_big_project, 'none-compared': project_none_compared,
     'one-fic': project_one_fic, 'mixed': project_mixed, 'two-compared': project_two_compared,
@@ -420,3 +483,10 @@ def test_edge_projects_are_normalized():
         p = make()
         q, fixes = normalize_import(copy.deepcopy(p))
         assert fixes == 0, make.__name__
+    for sign in FORMULA_SIGNS:
+        p = project_formula_signs(sign)
+        q, fixes = normalize_import(copy.deepcopy(p))
+        assert fixes == 0 and q == p, repr(sign)
+    p = project_separator_formulas()
+    q, fixes = normalize_import(copy.deepcopy(p))
+    assert fixes == 0 and q == p
